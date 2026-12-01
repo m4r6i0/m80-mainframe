@@ -33,7 +33,6 @@ async function escolherRaiz(context, atual) {
 }
 
 async function instalar(context, { origem } = {}) {
-  if (process.platform !== 'win32') { vscode.window.showWarningMessage('M80: the component installer supports Windows only for now.'); return; }
   const base = opcoesBase(context);
   let plano;
   try { plano = nucleo.planejar(base); } catch (e) { vscode.window.showErrorMessage('M80: install package not found in this extension (' + e.message + ').'); return; }
@@ -46,7 +45,7 @@ async function instalar(context, { origem } = {}) {
   }
   const modoAuto = r.botao === AUTO;
   if (r.botao !== 'Install' && !modoAuto) { if (origem === 'ativacao') await context.globalState.update('m80.adiado', plano.manifesto.assinatura); return; }
-  const raiz = await escolherRaiz(context, (plano.instalado && plano.instalado.raiz) || 'C:/source');
+  const raiz = await escolherRaiz(context, (plano.instalado && plano.instalado.raiz) || nucleo.raizPadrao({}));
   if (!raiz) return;
   let res;
   try { res = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'M80: installing components...' }, () => nucleo.aplicar({ ...base, raiz, modoAuto })); }

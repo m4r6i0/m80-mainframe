@@ -20,7 +20,7 @@ const CONFIG = path.join(os.homedir(), '.claude', 'hooks', 'm80', 'config.json')
 let CFG = {};
 try { CFG = JSON.parse(fs.readFileSync(CONFIG, 'utf8')); } catch { /* no config: uses the defaults below */ }
 const MODELO = process.env.M80_TEMPLATE || CFG.modelo || path.join(os.homedir(), '.claude', 'm80', 'projeto-modelo');
-const RAIZ = path.resolve(process.env.M80_RAIZ || CFG.raiz || 'C:/source');
+const RAIZ = path.resolve(process.env.M80_RAIZ || CFG.raiz || (process.platform === 'win32' ? 'C:/source' : path.join(os.homedir(), 'source')));
 const PASTAS = ['.analisys', '.report', '.code', '.files', '.scripts', '.sessions', '.claude/agents', '.claude/skills', '.claude/skills/m80-faxina', '.claude/docs'];
 const AVISADOS = path.join(os.homedir(), '.claude', 'hooks', 'm80', 'avisados.json');
 

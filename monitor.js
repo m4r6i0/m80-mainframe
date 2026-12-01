@@ -74,11 +74,12 @@ function rodar(nome, enviar) {
   let cmd, args;
   if (nome.endsWith('.js')) { cmd = 'node'; args = [arq]; }
   else if (nome.endsWith('.sh')) { cmd = bashDoGit(); args = [arq]; }
-  else { cmd = 'powershell'; args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', arq]; }
+  // .ps1: Windows PowerShell on Windows, PowerShell 7 (pwsh) on Linux and macOS
+  else { cmd = process.platform === 'win32' ? 'powershell' : 'pwsh'; args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', arq]; }
   const ex = { id: ++seq, nome, inicio: Date.now(), fim: null, codigo: null, saida: '', proc: null };
   let proc;
   try {
-    proc = spawn(cmd, args, { cwd: r, windowsHide: true, env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' } });
+    proc = spawn(cmd, args, { cwd: r, windowsHide: true, detached: process.platform !== 'win32', env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' } });
   } catch (err) {
     ex.fim = Date.now(); ex.codigo = -1; ex.saida = `could not start: ${err.message}\n`;
     execucoes.push(ex); enviar(); return;
@@ -97,8 +98,10 @@ function rodar(nome, enviar) {
 function parar(id) {
   const ex = execucoes.find(e => e.id === id);
   if (!ex || !ex.proc) return false;
-  // the process may have grandchildren (Git's bash is a launcher): kills the whole tree
-  execFile('taskkill', ['/PID', String(ex.proc.pid), '/T', '/F'], { windowsHide: true }, () => {});
+  // the process may have grandchildren (Git's bash is a launcher): kills the whole tree.
+  // Windows: taskkill /T; Linux and macOS: the script runs in its own process group (detached), so the whole group gets SIGTERM
+  if (process.platform === 'win32') execFile('taskkill', ['/PID', String(ex.proc.pid), '/T', '/F'], { windowsHide: true }, () => {});
+  else { try { process.kill(-ex.proc.pid, 'SIGTERM'); } catch { try { ex.proc.kill('SIGTERM'); } catch { /* already gone */ } } }
   return true;
 }
 
@@ -138,12 +141,29 @@ function conversas(context) {
   return { abertas, arquivadas: arquivo.slice(-3), totalAbas: total, limiteAbas: vscode.workspace.getConfiguration('workbench.editor.limit').get('value') };
 }
 
-// memory of the VS Code processes (tasklist, every 10 s)
+// memory of the VS Code processes (every 10 s): tasklist on Windows, ps on Linux and macOS
 let memoriaCode = null;
 let medidaEm = 0;
 function medirMemoriaCode() {
   if (Date.now() - medidaEm < 10000) return;
   medidaEm = Date.now();
+  if (process.platform !== 'win32') {
+    // ps: resident memory in KB and the command name; VS Code is "code" on Linux and "Code" / "Code Helper..." / "Electron" on macOS
+    execFile('ps', ['-A', '-o', 'rss=,comm='], { timeout: 10000 }, (err, out) => {
+      if (err || !out) return;
+      // each line: "<rss in KB> <command>"; the command may be a full path (macOS) and may contain spaces ("Code Helper (Renderer)")
+      const ehCode = nome => { const base = nome.split('/').pop(); return base === 'code' || base === 'Code' || base === 'Electron' || base.startsWith('Code Helper'); };
+      let kb = 0;
+      for (const bruta of out.split(String.fromCharCode(10))) {
+        const linha = bruta.trim(), esp = linha.indexOf(' ');
+        if (esp < 1) continue;
+        const rss = Number(linha.slice(0, esp)), nome = linha.slice(esp + 1).trim();
+        if (rss && ehCode(nome)) kb += rss;
+      }
+      if (kb) memoriaCode = Math.round(kb / 1024 / 1024 * 10) / 10;
+    });
+    return;
+  }
   execFile('tasklist', ['/FI', 'IMAGENAME eq Code.exe', '/FO', 'CSV', '/NH'], { windowsHide: true }, (err, out) => {
     if (err || !out) return;
     let kb = 0;

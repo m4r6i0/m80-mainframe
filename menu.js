@@ -33,7 +33,7 @@ async function rodarScript() {
   const item = await vscode.window.showQuickPick(lista, { title: 'M80: run script' });
   if (!item) return;
   const rel = path.join('.scripts', item).split(path.sep).join('/');
-  const cmd = item.endsWith('.js') ? `node ${rel}` : item.endsWith('.sh') ? `bash ${rel}` : `powershell -File ${rel}`;
+  const cmd = item.endsWith('.js') ? `node ${rel}` : item.endsWith('.sh') ? `bash ${rel}` : `${process.platform === 'win32' ? 'powershell' : 'pwsh'} -File ${rel}`;
   const term = vscode.window.createTerminal({ name: `M80 ${item}`, cwd: r });
   term.show();
   term.sendText(cmd);

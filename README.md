@@ -2,7 +2,7 @@
 
 ![The M80 Console while Claude Code works: live map of tools, the Arcade window and the event log](images/console.gif)
 
-Retro 1980s, mainframe, cyber and clean modern themes for VS Code, a live console for [Claude Code](https://claude.com/claude-code), and a one-click installer for the M80 Claude Code components. Windows 10/11, VS Code 1.85 or newer.
+Retro 1980s, mainframe, cyber and clean modern themes for VS Code, a live console for [Claude Code](https://claude.com/claude-code), and a one-click installer for the M80 Claude Code components. Windows 10/11, Linux and macOS, VS Code 1.85 or newer.
 
 M80 Mainframe has three parts. You can use the first two without Claude Code.
 
@@ -104,13 +104,13 @@ On the first run the extension **asks** whether to install these. Nothing is wri
 | **23 Claude themes** | The same looks, for Claude Code's own interface. |
 | **8 IBM VGA fonts** | Px437 and PxPlus IBM VGA/EGA/MDA, for the retro looks. |
 
-Where it writes (all under your user profile): `~/.claude/hooks/m80/`, `~/.claude/themes/`, `~/.claude/m80/` and your user fonts. It **merges** hooks, the plugin and a local marketplace into `~/.claude/settings.json`, keeps everything that was already there and saves a backup next to it. It runs `claude plugin install m80-motor@m80` through the Claude CLI.
+Where it writes (all under your user profile): `~/.claude/hooks/m80/`, `~/.claude/themes/`, `~/.claude/m80/` and your user fonts folder (Windows: `%LOCALAPPDATA%MicrosoftWindowsFonts`, registered for your user only; Linux: `~/.local/share/fonts`, followed by `fc-cache`; macOS: `~/Library/Fonts`). It **merges** hooks, the plugin and a local marketplace into `~/.claude/settings.json`, keeps everything that was already there and saves a backup next to it. It runs `claude plugin install m80-motor@m80` through the Claude CLI.
 
 **Auto mode is off by default.** The pop-up has two install buttons: **Install** (no change to your permission mode) and **Install + auto mode**, which also sets Claude Code's `defaultMode` to `auto` and turns on its task-list variables (`CLAUDE_CODE_ENABLE_TODO_TOOLS`, `CLAUDE_CODE_ENABLE_TASKS`). Auto mode lets Claude run without asking for each permission, so choose it only if you want that. Uninstalling leaves these two settings as they are, so remove them yourself if you turned them on.
 
 To remove everything: **M80: Uninstall components**. Your own settings stay. Projects already created keep their files.
 
-The installer works on **Windows only** for now. Themes and the console do not need it.
+The installer works on **Windows, Linux and macOS** (tested on Windows and Linux; macOS uses the same code but has not been tested on a real Mac yet). New projects go under `C:/source` on Windows and `~/source` on Linux and macOS by default; you can pick another folder when installing. The installer needs `node` and the `claude` command on the PATH that VS Code sees. Themes and the console do not need it.
 
 ## Settings
 
@@ -137,7 +137,8 @@ The installer works on **Windows only** for now. Themes and the console do not n
 
 ## Requirements
 
-- Windows 10 or 11, VS Code 1.85 or newer.
+- Windows 10 or 11, Linux or macOS, VS Code 1.85 or newer.
+- On Linux and macOS, running `.ps1` scripts from the Scripts tab needs PowerShell (`pwsh`); `.js` and `.sh` scripts run as they are.
 - For the Claude components: [Claude Code](https://claude.com/claude-code) installed (the `claude` command). Third-party Claude plugins (superpowers, context7 and others) are **not** included and not required.
 
 ## Credits and licenses

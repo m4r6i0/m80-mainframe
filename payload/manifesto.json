@@ -1,8 +1,8 @@
 {
- "extensao": "1.21.5",
+ "extensao": "1.22.2",
  "template": 21,
  "motor": "1.8.2",
- "assinatura": "3063dd0fd2561b4e",
+ "assinatura": "01a8f3bcc4191321",
  "arquivos": {
   "fontes/Px437_IBM_EGA_8x14.ttf": "c16cf00ae5f0d3b206bdf9d2b4fb360248f768aee4ddb3ef3106a7d5bcd06f00",
   "fontes/Px437_IBM_MDA.ttf": "71bc49099eb001a7abe3ae228bcf84fe6a49345e76fda18f110bd47837746aa7",
@@ -14,7 +14,7 @@
   "fontes/PxPlus_IBM_VGA_9x16.ttf": "632f4409b32af37e5bbd5adc683c0f4a53d4a7b4707943c9f52a1eb3bfab14e3",
   "hooks/continuidade.js": "95cc3360b00fa12b713babe19ebed1ec80be5c2d445bade4978ab7643ae2cf58",
   "hooks/guardiao-regras.js": "17d761f21dd0d5bd494b21f6c5acd687ebcfa8dc17d770f25e0d9b9479ac4850",
-  "hooks/iniciar-projeto.js": "9f0df2a889c9ec28289a4082201e8531242cc3c5e7293ea65af0b0b4190bc809",
+  "hooks/iniciar-projeto.js": "d7ada9254bd2ed9aaa4b40db778108e6a1e109378988ecb825c7e708ad400abb",
   "hooks/m80-comum.js": "1e2ea217ef178e4adca801828dc9234c94559fd54303d63797a80584f36aee68",
   "hooks/portao-tarefa.js": "cc6955a122d3ec30e9980b891e066243fdaa7b4a5f21cdce87a707ff9cb0e78c",
   "hooks/verificar-afirmacoes.js": "a7d4f8b84656265d902daa02c2faf721dc1af9f21ab6b921113f45d551f7cc48",

@@ -1,8 +1,9 @@
 'use strict';
 // Core of the M80 installer: installs OUTSIDE the extension what it carries bundled in payload/ (global hooks, project template,
 // m80-motor plugin, Claude themes, IBM fonts) and records everything in ~/.claude/m80/instalado.json so it can be undone.
-// It does not use the VS Code API: it can be tested with a fake HOME (see .scripts/testar-instalador.js). Windows only for now
-// (fonts and registry); the rest already uses os.homedir() and portable paths.
+// It does not use the VS Code API: it can be tested with a fake HOME (see .scripts/testar-instalador.js). Works on Windows, Linux
+// and macOS: only the fonts depend on the system (Windows: user fonts folder + HKCU registry; Linux: ~/.local/share/fonts + fc-cache;
+// macOS: ~/Library/Fonts). The default projects folder is C:/source on Windows and ~/source elsewhere.
 //
 // Safety rules:
 //  - nothing is written until the layer above (instalador.js) has asked for confirmation;
@@ -22,18 +23,27 @@ const HOOKS = {
   PreToolUse: [['Bash|PowerShell|Edit|Write|MultiEdit', 'guardiao-regras.js', 10]]
 };
 const RTK = 'command -v rtk >/dev/null 2>&1 && rtk hook claude || true';
+const posix = p => p.split(/[\\/]/).join('/');
+const plataformaDe = o => o.plataforma || process.platform;
+// user fonts folder of each system (no administrator rights needed on any of them)
+function pastaFontes(o, home) {
+  const p = plataformaDe(o);
+  if (p === 'win32') return path.join(o.localAppData || process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Microsoft', 'Windows', 'Fonts');
+  if (p === 'darwin') return path.join(home, 'Library', 'Fonts');
+  return path.join(o.xdgDataHome || process.env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'fonts');
+}
+// default folder for new projects: C:/source on Windows, ~/source on Linux and macOS
+const raizPadrao = o => plataformaDe(o) === 'win32' ? 'C:/source' : posix(path.join(o.home || os.homedir(), 'source'));
 
 function caminhos(o) {
   const home = o.home || os.homedir();
   const claude = path.join(home, '.claude');
-  const local = o.localAppData || process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
-  return { home, claude, local, m80: path.join(claude, 'm80'), hooks: path.join(claude, 'hooks', 'm80'), temas: path.join(claude, 'themes'),
-    fontes: path.join(local, 'Microsoft', 'Windows', 'Fonts'), settings: path.join(claude, 'settings.json'), instalado: path.join(claude, 'm80', 'instalado.json'),
+  return { home, claude, plataforma: plataformaDe(o), m80: path.join(claude, 'm80'), hooks: path.join(claude, 'hooks', 'm80'), temas: path.join(claude, 'themes'),
+    fontes: pastaFontes(o, home), settings: path.join(claude, 'settings.json'), instalado: path.join(claude, 'm80', 'instalado.json'),
     modelo: path.join(claude, 'm80', 'projeto-modelo'), marketplace: path.join(claude, 'm80', 'marketplace') };
 }
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const lerJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
-const posix = p => p.split(path.sep).join('/');
 function listar(dir, base = dir) { if (!fs.existsSync(dir)) return []; return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? listar(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name))]); }
 function copiarArvore(de, para) { for (const rel of listar(de)) { fs.mkdirSync(path.dirname(path.join(para, rel)), { recursive: true }); fs.copyFileSync(path.join(de, rel), path.join(para, rel)); } }
 function trocarPasta(de, para, c) { // replaces a folder that belongs only to M80 (always inside ~/.claude/m80)
@@ -85,12 +95,15 @@ function gravarJsonAtomico(arq, obj) {
   const tmp = arq + '.m80-tmp'; fs.writeFileSync(tmp, txt); fs.renameSync(tmp, arq);
 }
 const executar = (cmd, o) => o.exec ? o.exec(cmd) : new Promise(res => exec(cmd, { windowsHide: true, timeout: 120000 }, (e, out, err) => res({ code: e ? (e.code || 1) : 0, out: String(out || '') + String(err || '') })));
-const registrarFonte = (nome, arq, o) => o.reg ? o.reg.add(nome, arq) : executar('reg add "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "' + nome + '" /t REG_SZ /d "' + arq + '" /f', o);
-const removerFonteReg = (nome, o) => o.reg ? o.reg.del(nome) : executar('reg delete "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "' + nome + '" /f', o);
+// only Windows keeps a registry of user fonts; Linux and macOS find a font by its folder
+const registrarFonte = (nome, arq, o) => plataformaDe(o) !== 'win32' ? Promise.resolve({ code: 0 }) : o.reg ? o.reg.add(nome, arq) : executar('reg add "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "' + nome + '" /t REG_SZ /d "' + arq + '" /f', o);
+const removerFonteReg = (nome, o) => plataformaDe(o) !== 'win32' ? Promise.resolve({ code: 0 }) : o.reg ? o.reg.del(nome) : executar('reg delete "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "' + nome + '" /f', o);
 
 async function aplicar(o) {
   const c = caminhos(o), m = manifestoEmbarcado(o.payload), rel = [], avisos = [];
-  const raiz = path.resolve(o.raiz || 'C:/source');
+  // an absolute folder (C:/x, D:\x or /home/x) is kept as it is on any system; only a relative one is resolved
+  const absoluta = r => r.startsWith('/') || (/^[A-Za-z]:/.test(r) && (r[2] === '/' || r.charCodeAt(2) === 92));
+  const raiz = !o.raiz ? raizPadrao(o) : posix(absoluta(o.raiz) ? o.raiz : path.resolve(o.raiz));
   fs.mkdirSync(c.claude, { recursive: true });
   // 1) backup of the settings
   let backup = null;
@@ -106,13 +119,15 @@ async function aplicar(o) {
   const temas = listar(path.join(o.payload, 'temas-claude')); fs.mkdirSync(c.temas, { recursive: true });
   for (const f of temas) fs.copyFileSync(path.join(o.payload, 'temas-claude', f), path.join(c.temas, f));
   rel.push(temas.length + ' Claude themes in ' + c.temas);
-  // 4) fonts (per user: the user fonts folder + HKCU registry)
+  // 4) fonts (per user: Windows = user fonts folder + HKCU registry; Linux = ~/.local/share/fonts; macOS = ~/Library/Fonts)
   const fontes = listar(path.join(o.payload, 'fontes')); fs.mkdirSync(c.fontes, { recursive: true });
   for (const f of fontes) {
     const de = path.join(o.payload, 'fontes', f), para = path.join(c.fontes, f);
     if (!fs.existsSync(para) || sha(para) !== sha(de)) try { fs.copyFileSync(de, para); } catch (e) { avisos.push('font in use, not replaced: ' + f); }
     const r = await registrarFonte(nomeFonte(f), para, o); if (r && r.code) avisos.push('font registration failed: ' + f);
   }
+  // Linux: refresh the font cache so VS Code sees the new fonts (fc-cache comes with fontconfig; skipped if it is not there)
+  if (c.plataforma === 'linux' && fontes.length) { const r = await executar('command -v fc-cache >/dev/null 2>&1 && fc-cache -f "' + posix(c.fontes) + '" || true', o); if (r && r.code) avisos.push('fc-cache failed; run: fc-cache -f'); }
   rel.push(fontes.length + ' IBM fonts in ' + c.fontes);
   // 5) Claude settings
   const antes = lerJson(c.settings), existia = fs.existsSync(c.settings);
@@ -159,4 +174,4 @@ async function desfazer(o) {
   return { relatorio: rel, avisos: [] };
 }
 
-module.exports = { planejar, aplicar, desfazer, mesclarSettings, manifestoEmbarcado, lerInstalado, caminhos, nomeFonte, PLUGIN };
+module.exports = { planejar, aplicar, desfazer, mesclarSettings, manifestoEmbarcado, lerInstalado, caminhos, nomeFonte, raizPadrao, PLUGIN };
