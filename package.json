@@ -2,7 +2,7 @@
   "name": "m80-mainframe",
   "displayName": "M80 Mainframe",
   "description": "Retro 80s and modern VS Code themes, a live console for Claude Code (map, arcade, costs, context) and a one-click installer for the M80 Claude Code components. Windows.",
-  "version": "1.17.10",
+  "version": "1.21.5",
   "publisher": "m80-mainframe-id",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -77,6 +77,36 @@
         "label": "M80 Quarterdeck Manifest",
         "uiTheme": "vs-dark",
         "path": "./themes/manifest.json"
+      },
+      {
+        "label": "M80 z/OS SDSF 3270",
+        "uiTheme": "vs-dark",
+        "path": "./themes/sdsf.json"
+      },
+      {
+        "label": "M80 Neon District",
+        "uiTheme": "vs-dark",
+        "path": "./themes/neon.json"
+      },
+      {
+        "label": "M80 SOC Watch",
+        "uiTheme": "vs-dark",
+        "path": "./themes/soc.json"
+      },
+      {
+        "label": "M80 Red Cell",
+        "uiTheme": "vs-dark",
+        "path": "./themes/red.json"
+      },
+      {
+        "label": "M80 Zero Trust",
+        "uiTheme": "vs",
+        "path": "./themes/zero.json"
+      },
+      {
+        "label": "M80 Cipher Ledger",
+        "uiTheme": "vs-dark",
+        "path": "./themes/cipher.json"
       },
       {
         "label": "M80 Graphite",
@@ -162,6 +192,36 @@
         "label": "M80 Quarterdeck Manifest Soft",
         "uiTheme": "vs-dark",
         "path": "./themes/manifest-suave.json"
+      },
+      {
+        "label": "M80 z/OS SDSF 3270 Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/sdsf-suave.json"
+      },
+      {
+        "label": "M80 Neon District Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/neon-suave.json"
+      },
+      {
+        "label": "M80 SOC Watch Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/soc-suave.json"
+      },
+      {
+        "label": "M80 Red Cell Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/red-suave.json"
+      },
+      {
+        "label": "M80 Zero Trust Soft",
+        "uiTheme": "vs",
+        "path": "./themes/zero-suave.json"
+      },
+      {
+        "label": "M80 Cipher Ledger Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/cipher-suave.json"
       },
       {
         "label": "M80 Graphite Soft",
@@ -264,6 +324,10 @@
         "title": "M80: Look F7 Quarterdeck Manifest"
       },
       {
+        "command": "m80.visual.sdsf",
+        "title": "M80: Look F8 z/OS SDSF 3270"
+      },
+      {
         "command": "m80.abrirMenu",
         "title": "M80: Open menu"
       },
@@ -312,6 +376,10 @@
       {
         "command": "m80.visual.manifest",
         "key": "ctrl+alt+f7"
+      },
+      {
+        "command": "m80.visual.sdsf",
+        "key": "ctrl+alt+f8"
       },
       {
         "command": "m80.abrirMenu",
@@ -418,7 +486,13 @@
             "fosforo",
             "lotus",
             "norton",
-            "moderna"
+            "moderna",
+            "sdsf",
+            "neon",
+            "soc",
+            "red",
+            "zero",
+            "cipher"
           ],
           "enumDescriptions": [
             "Automatic: picks from the theme colors (M80 looks have their own shape)",
@@ -426,10 +500,78 @@
             "Glowing outlines and scan lines, monochrome",
             "1-2-3 Spreadsheet: regions as named ranges",
             "Commander: panels with the title in the frame",
-            "Modern: clean cards and the theme accent (used by the Modern themes)"
+            "Modern: clean cards and the theme accent (used by the Modern themes)",
+            "SDSF 3270: text screens with agents as jobs (used by the z/OS SDSF 3270 theme)",
+            "Neon District: holo frames and neon glow (used by the Neon District theme)",
+            "SOC Watch: dense SIEM panels with a severity stripe (used by the SOC Watch theme)",
+            "Red Cell: operation dossier with outlined tabs and dashed rules (used by the Red Cell theme)",
+            "Zero Trust: clean cards with rounded corners and pill tabs (used by the Zero Trust theme)",
+            "Cipher Ledger: ledger lines, gold hash columns, underlined active tab, almost no frame (used by the Cipher Ledger theme)"
           ],
           "default": "auto",
           "description": "Shape of the M80 Console interface. Colors always come from the active theme."
+        },
+        "m80.barra": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "dbase",
+            "scoreboard",
+            "lotus",
+            "turbo",
+            "medidor",
+            "moderna",
+            "fosforo",
+            "ambar",
+            "papel",
+            "sdsf",
+            "neon",
+            "soc",
+            "red",
+            "zero",
+            "cipher"
+          ],
+          "default": "auto",
+          "description": "Claude bar (EXEC / model / CTX above the message box): auto follows the look; any other value keeps that bar in every look. /m80-barra in the chat does the same; the most recent choice wins."
+        },
+        "m80.temaClaude": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "acompanha"
+          ],
+          "enumDescriptions": [
+            "Leave the Claude terminal theme as it is (chosen with /theme)",
+            "Switching the look also switches the Claude terminal theme (custom:<look>) in ~/.claude/settings.json"
+          ],
+          "default": "manual",
+          "description": "Claude terminal theme when the look changes."
+        },
+        "m80.monitor.janela": {
+          "type": "string",
+          "enum": [
+            "tema",
+            "arcade"
+          ],
+          "enumDescriptions": [
+            "The window of the theme (SDSF 3270 and the Cyber themes bring their own)",
+            "The Arcade games"
+          ],
+          "default": "tema",
+          "description": "Window beside the Map for themes that bring their own window."
+        },
+        "m80.monitor.vista": {
+          "type": "string",
+          "enum": [
+            "tema",
+            "classica"
+          ],
+          "enumDescriptions": [
+            "The Map view of the theme (SDSF 3270 and the Cyber themes bring their own)",
+            "The classic views chosen in Map layout"
+          ],
+          "default": "tema",
+          "description": "Map view for themes that bring their own view."
         },
         "m80.efeitos.animar": {
           "type": "string",

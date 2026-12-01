@@ -3,6 +3,7 @@
   "base": "dark",
   "overrides": {
     "claude": "#52c7ff",
+    "claudeShimmer": "#B1E6FF",
     "text": "#d3e6ee",
     "inactive": "#86a7b6",
     "subtle": "#86a7b6",

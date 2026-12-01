@@ -12,7 +12,8 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 import type { Estilo, Painel } from '../types'
-import { agrupar, pecasDaBarra } from './barra'
+import { agrupar, estiloDoTema, pecasDaBarra } from './barra'
+import { pecasDoIndicador, temIndicador } from './indicador'
 
 type Modo = 'auto' | 'economico' | 'normal' | 'maximo' | 'fixo'
 type Classe = 'continuacao' | 'simples' | 'normal' | 'complexo'
@@ -81,7 +82,7 @@ let ultima: Decisao | undefined
 let ultimoCusto = ''
 
 // ---------- barra de status ao vivo ----------
-const ESTILOS: readonly Estilo[] = ['dbase', 'scoreboard', 'lotus', 'turbo', 'medidor', 'moderna', 'auto']
+const ESTILOS: readonly Estilo[] = ['dbase', 'scoreboard', 'lotus', 'turbo', 'medidor', 'moderna', 'fosforo', 'ambar', 'papel', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher', 'auto']
 const PAINEL_INICIAL: Painel = {
   estado: 'pronto', modo: 'auto', modelo: '', effort: '', ctx: null, custo: null,
   ferramenta: '', detalhe: '', inicio: 0, agora: 0, quadro: 0, ferramentas: 0,
@@ -89,6 +90,11 @@ const PAINEL_INICIAL: Painel = {
 const painelA = atom({ plugin: 'm80-motor', key: 'painel' } as const, PAINEL_INICIAL)
 const estiloA = atom({ plugin: 'm80-motor', key: 'estilo' } as const, 'auto' as Estilo)
 let temaModerno = false
+let temaId = '' // id of the M80 look (clipper, neon, graphite...) written by the extension; '' outside the M80 looks
+// bar chosen in the Settings tab (m80.barra) and when; /m80-barra keeps its own choice and time: the most recent one wins
+let barraCfg: Estilo = 'auto'
+let barraCfgEm = 0
+let estiloEm = 0
 let lerTemaEm = 0
 let relogio: { cancel: () => void } | undefined
 let barraDesenhada = false
@@ -106,9 +112,23 @@ async function lerTema($: any) {
     const arq = await caminhoDoArquivo($)
     if (!arq) return
     const f = arq.slice(0, arq.lastIndexOf('/')) + '/m80-tema.json'
-    if (!(await $.fs.exists(f))) { temaModerno = false; return }
-    temaModerno = JSON.parse(String(await $.fs.read(f))).moderno === true
+    if (!(await $.fs.exists(f))) { temaModerno = false; temaId = ''; return }
+    const j = JSON.parse(String(await $.fs.read(f)))
+    temaModerno = j.moderno === true
+    temaId = typeof j.id === 'string' ? j.id : ''
+    barraCfg = (ESTILOS as readonly string[]).includes(j.barra) ? j.barra : 'auto'
+    barraCfgEm = Number(j.barraEm) || 0
   } catch { /* no file: default style */ }
+}
+
+// the bar choice: the most recent between /m80-barra (plugin store) and the Settings tab (m80-tema.json); "auto" follows the look
+async function escolhaAtual($: any): Promise<Estilo> {
+  const comando = await read($, estiloA)
+  return barraCfgEm > estiloEm ? barraCfg : comando
+}
+async function estiloEmUso($: any): Promise<Estilo> {
+  const e = await escolhaAtual($)
+  return e === 'auto' ? estiloDoTema(temaId, temaModerno) : e
 }
 
 function ligarRelogio($: any) {
@@ -352,14 +372,15 @@ export const register: Register = on => {
     await $.command.register({ name: 'm80-continuar', description: 'Writes the final note and hands the work over to a new conversation' })
     await $.command.register({
       name: 'm80-barra',
-      description: 'Estilo da barra de status M80: dbase, scoreboard, lotus, turbo, medidor, moderna ou auto (moderna nos temas atuais)',
-      argumentHint: '[dbase|scoreboard|lotus|turbo|medidor|moderna|auto]',
+      description: 'M80 bar: auto (follows the look) or a fixed style (dbase, turbo, medidor, fosforo, ambar, papel, sdsf, neon, soc, red, zero, cipher, moderna...)',
+      argumentHint: '[auto|dbase|scoreboard|lotus|turbo|medidor|moderna|fosforo|ambar|papel|sdsf|neon|soc|red|zero|cipher]',
     })
     try {
       const e2 = await $.store.get('estilo')
       if (typeof e2 === 'string' && (ESTILOS as readonly string[]).includes(e2)) await update($, estiloA, () => e2 as Estilo)
+      estiloEm = Number(await $.store.get('estiloEm')) || 0
     } catch {
-      // default: dbase
+      // default: auto
     }
     await pintarStatus($)
     return r
@@ -377,23 +398,42 @@ export const register: Register = on => {
 
   on('command.run', { command: 'm80-barra' }, async ($, e) => {
     const pedido = e.args.trim().toLowerCase()
-    if (!pedido) return { text: `Current bar: ${await read($, estiloA)}. Options: ${ESTILOS.join(', ')}.`, isTextDisplayOnly: true }
+    if (!pedido) return { text: `Current bar: ${await escolhaAtual($)} (in use: ${await estiloEmUso($)}). Options: ${ESTILOS.join(', ')}.`, isTextDisplayOnly: true }
     if (!(ESTILOS as readonly string[]).includes(pedido)) {
-      return { text: `Estilo desconhecido: ${pedido}. Use um destes: ${ESTILOS.join(', ')}.`, isTextDisplayOnly: true }
+      return { text: `Unknown style: ${pedido}. Use one of: ${ESTILOS.join(', ')}.`, isTextDisplayOnly: true }
     }
     await update($, estiloA, () => pedido as Estilo)
+    estiloEm = Date.now()
     await $.store.set('estilo', pedido)
-    return { text: `Barra M80: ${pedido}.`, isTextDisplayOnly: true }
+    await $.store.set('estiloEm', estiloEm)
+    return { text: `M80 bar: ${pedido}${pedido === 'auto' ? ' (follows the look)' : ''}.`, isTextDisplayOnly: true }
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const p = await read($, painelA)
-    const escolhido = await read($, estiloA)
-    const estilo: Estilo = escolhido === 'auto' ? (temaModerno ? 'moderna' : 'dbase') : escolhido
+    const estilo = await estiloEmUso($)
     const colunas = Math.max(40, Number((e.props as any).bodyColumns) || 100)
     const { Box, Text } = $.ui.resolve(e) as any
     if (!barraDesenhada) { barraDesenhada = true; $.ui.status(undefined) }
     const pecas = agrupar(pecasDaBarra(estilo, p, colunas))
+    return (
+      <Box flexDirection="row" flexWrap="nowrap">
+        {pecas.map(x => (
+          <Text mono color={x.cor} backgroundColor={x.fundo} bold={x.negrito}>{x.t}</Text>
+        ))}
+      </Box>
+    )
+  })
+
+  // "Working" line: in an M80 look, replaces "✻ Spinning…" with the look's own indicator (approved on 2026-11-29: what it is doing,
+  // activity bar, elapsed time and the trail of this turn's actions). Outside the M80 looks, Claude Code's own line stays (next).
+  on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
+    void lerTema($)
+    if (!temIndicador(temaId)) return next(e)
+    const p = await read($, painelA)
+    const feitas = eventos.filter(ev => ev.agente === 'principal' && ev.ini >= p.inicio && ev.fim != null).map(ev => ev.tool)
+    const { Box, Text } = $.ui.resolve(e) as any
+    const pecas = agrupar(pecasDoIndicador(temaId, p, feitas))
     return (
       <Box flexDirection="row" flexWrap="nowrap">
         {pecas.map(x => (

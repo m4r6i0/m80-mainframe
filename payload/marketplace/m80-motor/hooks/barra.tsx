@@ -185,8 +185,116 @@ function estiloModerna(p: Painel, colunas: number): Peca[] {
   return pecas
 }
 
+// ---------- bars of the new looks (approved on 2026-11-29, mockup .code/prototipos/2026-11-29-barra-motor-temas.html) ----------
+const blocos = (n: number, tot: number, cheio: string, vazio: string, cores: [string, string]): Peca[] =>
+  [{ t: cheio.repeat(n), cor: cores[0] }, { t: vazio.repeat(Math.max(0, tot - n)), cor: cores[1] }]
+const cheiosCtx = (p: Painel) => Math.round((Math.max(0, Math.min(100, p.ctx ?? 0)) / 100) * 10)
+const pct = (p: Painel) => String(p.ctx ?? '--')
+const est3 = (p: Painel, pronto: string, pensando: string, trabalhando: string, erro = 'ERROR') =>
+  p.estado === 'pronto' ? pronto : p.estado === 'pensando' ? pensando : p.estado === 'erro' ? erro : trabalhando
+// what it is doing, at the end of the bar, cut to what is left of the width
+function cauda(base: Peca[], p: Painel, colunas: number, cor: string, prefixo = '', maiusc = false): Peca[] {
+  const usado = base.reduce((n, x) => n + x.t.length, 0)
+  const sobra = Math.floor(colunas * 0.8) - usado - prefixo.length - 2
+  if (sobra >= 8) { const a = acao(p, sobra); base.push({ t: prefixo + (maiusc ? a.toUpperCase() : a), cor }) }
+  return base
+}
+
+// phosphor / amber: one color with a dim tone, like the monochrome monitors
+function estiloMono(p: Painel, colunas: number, cor: string, dim: string): Peca[] {
+  const base: Peca[] = [
+    { t: '[' + est3(p, 'READY', 'THINK', 'EXEC', 'ERROR').padEnd(5) + '] ', cor, negrito: true },
+    { t: `${modelo(p)}·${p.effort.toUpperCase()}  `, cor }, { t: 'CTX ', cor: dim }, ...blocos(cheiosCtx(p), 10, '█', '░', [cor, dim]),
+    { t: ` ${pct(p)}%  `, cor }, { t: `$${custo(p)}  `, cor }, { t: `${tempo(p)}  `, cor: dim },
+  ]
+  return cauda(base, p, colunas, cor, '', true)
+}
+// LapLink: blue ink on white paper
+function estiloPapel(p: Painel, colunas: number): Peca[] {
+  const azul = '#0000AA'
+  const base: Peca[] = [
+    { t: ' ' + est3(p, 'READY', 'THINK', 'EXEC') + ' ', cor: '#FFFFFF', fundo: azul, negrito: true },
+    { t: `  ${modelo(p)} · ${p.effort}   CTX ${pct(p)}% `, cor: azul }, ...blocos(cheiosCtx(p), 10, '■', '□', [azul, '#8888CC']),
+    { t: `   US$ ${custo(p)}   `, cor: azul }, { t: `${tempo(p)}   `, cor: '#555577' },
+  ]
+  return cauda(base, p, colunas, '#555577')
+}
+// z/OS SDSF: the session as a job (priority, CPU time, cost)
+function estiloSdsf(p: Painel, colunas: number): Peca[] {
+  const base: Peca[] = [
+    { t: est3(p, 'READY', 'THINK', 'EXEC ', 'ABEND') + ' ', cor: '#000000', fundo: p.estado === 'erro' ? '#FF4040' : '#3CF53C' },
+    { t: ' JOB M80 ', cor: '#3BE6E6' }, { t: modelo(p) + ' ', cor: '#F4F4F4' }, { t: `PRTY ${p.effort.toUpperCase()} `, cor: '#3BE6E6' },
+    { t: 'CTX ', cor: '#3BE6E6' }, ...blocos(cheiosCtx(p), 10, '█', '░', ['#3CF53C', '#0E4A0E']), { t: ` ${pct(p)}% `, cor: '#FFE64D' },
+    { t: `CPU ${tempo(p)} `, cor: '#3BE6E6' }, { t: `COST $${custo(p)} `, cor: '#FF72D0' },
+  ]
+  return cauda(base, p, colunas, '#3CF53C', '====> ', true)
+}
+function estiloNeon(p: Painel, colunas: number): Peca[] {
+  const base: Peca[] = [
+    { t: '◢ ' + est3(p, 'READY', 'THINK', 'EXEC') + ' ◣', cor: '#120018', fundo: '#FF2BD6', negrito: true },
+    { t: `  ${modelo(p)} `, cor: '#00E5FF', negrito: true }, { t: `⟨${p.effort.toUpperCase()}⟩  CTX `, cor: '#9D8CC9' },
+    ...blocos(cheiosCtx(p), 10, '▰', '▱', ['#FF2BD6', '#3A2466']), { t: ` ${pct(p)}%  `, cor: '#ECE6FF' },
+    { t: `¤${custo(p)}  `, cor: '#F5FF3B' }, { t: `${tempo(p)}  `, cor: '#00E5FF' },
+  ]
+  return cauda(base, p, colunas, '#9D8CC9', '» ')
+}
+function estiloSoc(p: Painel, colunas: number): Peca[] {
+  const base: Peca[] = [
+    { t: ' ' + est3(p, 'NOMINAL', 'ANALYZING', 'ACTIVE', 'ALERT') + ' ', cor: '#07111F', fundo: p.estado === 'pronto' ? '#2FD27A' : p.estado === 'erro' ? '#FF4D5E' : '#FFB020', negrito: true },
+    { t: `  ${modelo(p)} `, cor: '#FFFFFF', fundo: '#3D8BFF' }, { t: '  LOAD ', cor: '#7F93B3' },
+    ...blocos(cheiosCtx(p), 10, '▮', '▯', ['#19D3C5', '#1E3556']), { t: ` ${pct(p)}%  `, cor: '#D6E2F5' },
+    { t: `COST $${custo(p)}  `, cor: '#FFB020' }, { t: `T+${tempo(p)}  `, cor: '#7F93B3' },
+  ]
+  return cauda(base, p, colunas, '#D6E2F5', 'EVT ')
+}
+function estiloRed(p: Painel, colunas: number): Peca[] {
+  const base: Peca[] = [
+    { t: '■ ' + est3(p, 'STANDBY', 'PLANNING', 'ENGAGED', 'BURNED'), cor: '#E0262F', negrito: true },
+    { t: `  OP ${modelo(p)}/${p.effort.toUpperCase()}  `, cor: '#E9E4D8' }, { t: 'CTX [', cor: '#9C948A' },
+    ...blocos(cheiosCtx(p), 10, '■', '□', ['#E0262F', '#3A3232']), { t: `] ${pct(p)}%  `, cor: '#9C948A' },
+    { t: `BUDGET $${custo(p)}  `, cor: '#FF7A1A' }, { t: `${tempo(p)}  `, cor: '#9C948A' },
+  ]
+  return cauda(base, p, colunas, '#E9E4D8')
+}
+function estiloZero(p: Painel, colunas: number): Peca[] {
+  const base: Peca[] = [
+    { t: ' ' + est3(p, '✓ Ready', '● Verifying', '● Working', '✗ Denied') + ' ', cor: '#FFFFFF', fundo: p.estado === 'pronto' ? '#0F8A5F' : p.estado === 'erro' ? '#C93030' : '#2F62E8', negrito: true },
+    { t: `  ${modelo(p)} · ${p.effort}  `, cor: '#14202E' }, { t: 'Context ', cor: '#5D6B7C' },
+    ...blocos(cheiosCtx(p), 10, '━', '━', ['#2F62E8', '#CFD8E3']), { t: ` ${pct(p)}%  `, cor: '#14202E' },
+    { t: `US$ ${custo(p)}  `, cor: '#A35F00' }, { t: `${tempo(p)}  `, cor: '#5D6B7C' },
+  ]
+  return cauda(base, p, colunas, '#5D6B7C')
+}
+function estiloCipher(p: Painel, colunas: number): Peca[] {
+  const base: Peca[] = [
+    { t: est3(p, '◆ SEALED', '◇ HASHING', '◈ SIGNING', '✕ REJECTED') + '  ', cor: '#E8B54A', negrito: true },
+    { t: `${modelo(p)}:${p.effort.toUpperCase()}  `, cor: '#E6E9EC' }, { t: 'CTX ', cor: '#8B95A1' },
+    ...blocos(cheiosCtx(p), 10, '▰', '▱', ['#4FD1C5', '#2B3338']), { t: ` ${pct(p)}%  `, cor: '#E6E9EC' },
+    { t: `Ξ ${custo(p)}  `, cor: '#E8B54A' }, { t: `#${812400 + p.ferramentas}  `, cor: '#8B95A1' },
+  ]
+  return cauda(base, p, colunas, '#8B95A1')
+}
+
+// "auto": the bar that goes with each M80 look (approved on 2026-11-29); the 10 current looks and any other theme use "moderna"/"dbase"
+const BARRA_DO_TEMA: Record<string, Estilo> = {
+  clipper: 'dbase', turbo: 'turbo', norton: 'medidor', fosforo: 'fosforo', ambar: 'ambar', laplink: 'papel', manifest: 'dbase', sdsf: 'sdsf',
+  neon: 'neon', soc: 'soc', red: 'red', zero: 'zero', cipher: 'cipher',
+}
+export function estiloDoTema(id: string, moderno: boolean): Estilo {
+  return BARRA_DO_TEMA[id] ?? (moderno ? 'moderna' : 'dbase')
+}
+
 export function pecasDaBarra(estilo: Estilo, p: Painel, colunas: number): Peca[] {
   switch (estilo) {
+    case 'fosforo': return estiloMono(p, colunas, '#33FF33', '#1A8C1A')
+    case 'ambar': return estiloMono(p, colunas, '#FFB000', '#7A5400')
+    case 'papel': return estiloPapel(p, colunas)
+    case 'sdsf': return estiloSdsf(p, colunas)
+    case 'neon': return estiloNeon(p, colunas)
+    case 'soc': return estiloSoc(p, colunas)
+    case 'red': return estiloRed(p, colunas)
+    case 'zero': return estiloZero(p, colunas)
+    case 'cipher': return estiloCipher(p, colunas)
     case 'scoreboard': return estiloScoreboard(p, colunas)
     case 'lotus': return estiloLotus(p, colunas)
     case 'turbo': return estiloTurbo(p, colunas)

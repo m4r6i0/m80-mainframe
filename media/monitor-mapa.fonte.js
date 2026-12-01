@@ -11,7 +11,8 @@ let T = TEMAS.manifest, anima = true; // P (effect palette) is declared in the s
 
 // ---------- theme from VS Code ----------
 // M80 visual → shape; any other theme → automatic shape (configurable in m80.monitor.forma)
-const FORMA_DO_VISUAL = [[/^M80 (Graphite|Midnight|Daylight|Porcelain|Forest|Dusk|Ember|Ocean|Contrast|Mist)/i, 'moderna'], [/clipper|manifest/i, 'manifest'], [/turbo|norton/i, 'norton'], [/phosphor|fosforo|f[oó]sforo|amber|ambar|âmbar/i, 'fosforo'], [/laplink/i, 'lotus']];
+const FORMA_FORCADA = [[/SDSF 3270/i, 'sdsf'], [/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher']];
+const FORMA_DO_VISUAL = [[/SDSF 3270/i, 'sdsf'], [/^M80 (Graphite|Midnight|Daylight|Porcelain|Forest|Dusk|Ember|Ocean|Contrast|Mist)/i, 'moderna'], [/clipper|manifest/i, 'manifest'], [/turbo|norton/i, 'norton'], [/phosphor|fosforo|f[oó]sforo|amber|ambar|âmbar/i, 'fosforo'], [/laplink/i, 'lotus']];
 function corCss(nome) {
   let v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
   if (!v) return null;
@@ -22,7 +23,9 @@ function corCss(nome) {
   return /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(v) ? v : null;
 }
 function temaDoVSCode(nomeTema, formaPedida) {
-  let forma = formaPedida && formaPedida !== 'auto' ? formaPedida : null;
+  // SDSF 3270 and the Cyber themes bring their own view and shape, above the saved shape (decision of 2026-11-28)
+  const forcada = FORMA_FORCADA.find(([re]) => re.test(nomeTema || ''));
+  let forma = forcada ? forcada[1] : formaPedida && formaPedida !== 'auto' ? formaPedida : null;
   if (!forma) for (const [re, f] of FORMA_DO_VISUAL) if (re.test(nomeTema || '')) { forma = f; break; }
   if (!forma) forma = 'auto';
   const fundo = corCss('--vscode-panel-background') || corCss('--vscode-editor-background') || '#1e1e1e';
@@ -38,6 +41,9 @@ function temaDoVSCode(nomeTema, formaPedida) {
   if (t.forma === 'manifest') Object.assign(t, { p1: '#f4f8f0', p2: '#d6ecd2', pt: '#222222', furo: '#999999', a: TEMAS.manifest.a.slice() });
   // modern shape: only the frame follows the theme; tool colors (used by the views and by the radar) stay the default ones
   if (t.forma === 'moderna') t.a = TEMAS.manifest.a.slice();
+  // SDSF 3270: black screen, the 7 colors of the terminal; the frame follows the VS Code colors of the theme (normal or soft)
+  if (CY_PAL[t.forma]) { const p = CY_PAL[t.forma]; Object.assign(t, { painel: p.panel, tela: p.deep, barra: p.bar, barraT: p.fg, a: [p.a3, p.good, p.a2, p.a1, p.bad, p.mu], p1: p.panel, p2: p.bar, pt: p.fg, furo: p.mu, sombra: '#000000' }); }
+  if (t.forma === 'sdsf') Object.assign(t, { painel: fundo, tela: '#000000', barra: fundo, barraT: tinta, a: ['#FFE64D', '#3CF53C', '#6F8CFF', '#FF72D0', '#FF4040', '#3BE6E6'], p1: fundo, p2: fundo, pt: tinta, furo: tinta, sombra: '#000000' });
   t.nome = (nomeTema || 'active theme') + ' · ' + t.forma;
   return t;
 }
@@ -59,7 +65,7 @@ function aplicarTema(nomeTema, formaPedida) {
   if (exp) exp.textContent = SIMBOLO[T.forma] + ' session';
   pintarRegioes();
 }
-const SIMBOLO = { manifest: '☻', fosforo: '@', lotus: '▶', norton: '►', moderna: '●' };
+const SIMBOLO = { manifest: '☻', fosforo: '@', lotus: '▶', norton: '►', moderna: '●', sdsf: '■', neon: '◆', soc: '◉', red: '■', zero: '◎', cipher: '◆' };
 
 /*@@EFEITOS@@*/
 
@@ -549,7 +555,7 @@ function atualizar(d) {
   for (const q in exploradores) if (q.startsWith('sub-') && !ativos.some(a => 'sub-' + a.id === q)) remover(q);
   // live maps: updates the state and redraws the mounted layout
   sincronizar(d);
-  if (document.getElementById(ID_DO_LAYOUT[layoutAtual])) DESENHO[layoutAtual]();
+  if (layoutAtual === 'sdsf') desenharSdsf(); else if (document.getElementById(ID_DO_LAYOUT[layoutAtual])) DESENHO[layoutAtual]();
 }
 
 // ---------- arcade window ----------
@@ -571,7 +577,7 @@ function quadroFx(agora) {
   if (EF[efSel].continuo) { // continuous game: step and draw every frame, no scenes
     fxAtual = null; const dt = Math.min(.05, Math.max(0, (agora - ultC) / 1000)); ultC = agora;
     const j = jogoDe(efSel), g = telaDe(cv); g.quadro++;
-    try { j.step(dt); j.draw(g); g.fim(); } catch (err) { delete jogos[efSel]; }
+    try { j.step(dt); j.draw(g); g.fim(); if (T.forma === 'sdsf') cor3270(cv); } catch (err) { delete jogos[efSel]; }
     const t = EF[efSel].nome.toUpperCase(), ft = document.getElementById('fx-t'); if (ft && ft.textContent !== t) ft.textContent = t;
     return;
   }
@@ -595,7 +601,7 @@ function quadroParado() {
   if (EF[efSel].continuo) { // without animation: the game advances 7 s at once and stays frozen on that frame
     const ch = efSel + '#' + (cv && cv.isConnected); if (paradoEm === ch) return; paradoEm = ch; delete win.dataset.vazio;
     const j = jogoDe(efSel); if (!j.quente) { j.quente = true; ['Read', 'Edit', 'Bash'].forEach(t => j.tool(t)); for (let n = 0; n < 420; n++) j.step(1 / 60); }
-    const g = telaDe(cv); g.quadro++; j.draw(g); g.fim(); const ft = document.getElementById('fx-t'); if (ft) ft.textContent = EF[efSel].nome.toUpperCase(); return;
+    const g = telaDe(cv); g.quadro++; j.draw(g); g.fim(); if (T.forma === 'sdsf') cor3270(cv); const ft = document.getElementById('fx-t'); if (ft) ft.textContent = EF[efSel].nome.toUpperCase(); return;
   }
   const chave = efSel + ultimaFerr + (cv && cv.isConnected);
   if (paradoEm === chave && fxG && fxG.ctx.canvas === cv) return;
@@ -611,33 +617,406 @@ function laco(ms) {
     if (layoutAtual === 'arvore' && ms - ultimaArvore > 90 && document.getElementById('svg-arvore')) { ultimaArvore = ms; arvoreFluida(); }
     if (DESENHA80[layoutAtual] && ms - ultimaArvore > 33) { ultimaArvore = ms; vista80(layoutAtual); } // ~30 frames per second
   } else quadroParado();
+  // Cyber themes: ~30 frames per second, or one per second when animations are off
+  if (CY[layoutAtual] && ms - ultimaCy > (anima ? 33 : 1000)) { ultimaCy = ms; cyQuadro(ms / 1000); }
   requestAnimationFrame(laco);
 }
 requestAnimationFrame(laco);
+
+// ---------- SDSF 3270 view (theme "M80 z/OS SDSF 3270"): agents are jobs, tools are a summary table ----------
+// The theme brings its own view instead of the four graphic ones (decision of 2026-11-28). Text only; colors come from the terminal ANSI colors of the theme.
+const SDSF_MARCA = '<div class="mock mock-sdsf" id="mk-sdsf"><div class="area sdsf" id="sdsf-area" role="region" aria-label="SDSF agent display"></div><div class="jogo"><div class="ct">ARCADE</div><div class="tela"><canvas width="480" height="270"></canvas></div></div></div>';
+const sdsfEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const sdsfPad = (s, n) => sdsfEsc(String(s).padEnd(n).slice(0, n));
+const sdsfCorta = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+const sdsfRpad = (s, n) => sdsfEsc(String(s).padStart(n).slice(-n));
+const sdsfBarra = (v, n) => { const k = Math.max(0, Math.min(n, Math.round(n * (v || 0) / 100))); return '\u2588'.repeat(k) + '\u2591'.repeat(n - k); };
+const sdsfRelogio = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+let sdsfUltimo = '';
+function desenharSdsf() {
+  const el = document.getElementById('sdsf-area'); if (!el) return;
+  const ag = E.agentes, ln = h => '<div class="sl">' + h + '</div>';
+  const estado = a => a.id === 'principal' ? (a.parou ? 'WAIT' : 'ACTIVE') : (a.fim == null ? 'ACTIVE' : 'DONE');
+  let h = ln('<span class="t">SDSF AGENT DISPLAY  SY01</span>  <span class="t">LINE 1-' + ag.length + ' (' + ag.length + ')</span>');
+  h += ln('<span class="t">COMMAND INPUT ===&gt;</span> <span class="w u">' + '&nbsp;'.repeat(14) + '</span> <span class="t">SCROLL ===&gt;</span> <span class="p">PAGE</span>');
+  h += ln('<span class="t"> NP AGENT          STATUS   MODEL    EFFORT ACTIONS CTX           COST</span>');
+  for (const a of ag) {
+    const st = estado(a), cl = st === 'ACTIVE' ? 'g' : st === 'WAIT' ? 'y' : 'p';
+    const ctx = a.id === 'principal' ? Math.round(a.ctx || 0) : null;
+    h += ln(' <span class="w">   ' + sdsfPad(String(a.nome || 'agent').toUpperCase().replace(/\s+/g, '-'), 14) + '</span> <span class="' + cl + '">' + sdsfPad(st, 8) + '</span> ' + sdsfPad(a.modelo || '--', 8) + ' ' + sdsfPad(a.esforco || '', 6) + ' <span class="w">' + sdsfRpad(a.acoes || 0, 7) + '</span> '
+      + (ctx == null ? sdsfPad('--', 13) : sdsfBarra(ctx, 8) + ' <span class="y">' + sdsfRpad(ctx, 3) + '%</span>') + ' <span class="r">' + sdsfRpad(a.id === 'principal' ? '$' + (a.custo || 0).toFixed(2) : '--', 7) + '</span>');
+  }
+  h += '<div class="sl sep"></div>';
+  const por = {};
+  for (const f of E.ferr) { const t = por[f.tool] || (por[f.tool] = { n: 0, rod: 0, erro: 0, alvo: '' }); t.n++; if (f.fim == null) t.rod++; if (f.ok === false) t.erro++; t.alvo = f.alvo || t.alvo; }
+  const lista = Object.entries(por).sort((x, y) => y[1].n - x[1].n).slice(0, 8);
+  h += ln('<span class="t">SDSF TOOL SUMMARY  ALL AGENTS</span>  <span class="t">LINES 1-' + lista.length + ' (' + Object.keys(por).length + ')</span>');
+  h += ln('<span class="t"> NP TOOL         COUNT  RUN  ERR  LAST TARGET</span>');
+  if (!lista.length) h += ln('<span class="b">    NO TOOL USED YET</span>');
+  for (const [t, v] of lista) h += ln(' <span class="w">   ' + sdsfPad(t, 12) + '</span> ' + sdsfRpad(v.n, 5) + '  <span class="' + (v.rod ? 'y' : 'g') + '">' + sdsfRpad(v.rod, 3) + '</span>  <span class="' + (v.erro ? 'r' : 'g') + '">' + sdsfRpad(v.erro, 3) + '</span>  <span class="t">' + sdsfEsc(sdsfCorta(v.alvo, 40)) + '</span>');
+  const p = ag[0], agora1 = [...E.ferr].reverse().find(f => f.fim == null);
+  h += '<div class="sl sep"></div>';
+  h += ln('<span class="b"> JOBS: ' + ag.filter(a => estado(a) === 'ACTIVE').length + ' ACTIVE  ' + ag.filter(a => estado(a) !== 'ACTIVE').length + ' OTHER   ELAPSED ' + sdsfRelogio(agora() - p.ini) + '   NOW ' + sdsfEsc(agora1 ? agora1.tool + ' ' + sdsfCorta(agora1.alvo, 30) : 'IDLE') + '</span>');
+  if (h !== sdsfUltimo) { sdsfUltimo = h; el.innerHTML = h; }
+}
+// Arcade in the SDSF theme: every game keeps its drawing and is repainted with the 7 colors of the 3270
+const PAL3270 = [[0, 0, 0], [60, 245, 60], [59, 230, 230], [255, 230, 77], [255, 64, 64], [255, 114, 208], [244, 244, 244], [111, 140, 255]];
+let lut3270 = null;
+function cor3270(cv) {
+  try {
+    if (!lut3270) {
+      lut3270 = new Uint8Array(32768);
+      for (let i = 0; i < 32768; i++) {
+        const r = ((i >> 10) & 31) * 8 + 4, g = ((i >> 5) & 31) * 8 + 4, b = (i & 31) * 8 + 4; let m = 1e9, k0 = 0;
+        PAL3270.forEach((p, k) => { const x = (r - p[0]) ** 2 * 2 + (g - p[1]) ** 2 * 4 + (b - p[2]) ** 2 * 3; if (x < m) { m = x; k0 = k; } });
+        lut3270[i] = k0;
+      }
+    }
+    const c = cv.getContext('2d'), im = c.getImageData(0, 0, cv.width, cv.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const p = PAL3270[lut3270[((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3)]]; d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = 255; }
+    c.putImageData(im, 0, 0);
+  } catch (err) { /* canvas not readable: the game stays in its own colors */ }
+}
+
+// ---------- Cyber themes (approved on 2026-11-28, mockup .code/prototipos/2026-11-28-temas-cyber.html) ----------
+// Each one brings its own Map and its own window beside it (the Arcade comes back with m80.monitor.janela = arcade).
+// The drawing code is the mockup's, fed with the real actions (E.ferr) instead of the mockup simulator.
+const CY_PAL = {
+  soc: { bg: '#07111f', panel: '#0c1a2d', bar: '#10223a', deep: '#050d18', line: '#1e3556', fg: '#d6e2f5', fg2: '#ffffff', mu: '#7f93b3', a1: '#3d8bff', a2: '#19d3c5', a3: '#ffb020', good: '#2fd27a', warn: '#ffb020', bad: '#ff4d5e' },
+  red: { bg: '#0f0e0e', panel: '#161414', bar: '#1d1a1a', deep: '#0a0909', line: '#3a3232', fg: '#e9e4d8', fg2: '#ffffff', mu: '#9c948a', a1: '#e0262f', a2: '#ff7a1a', a3: '#e9e4d8', good: '#7fd08a', warn: '#ff7a1a', bad: '#ff3b3b' },
+  zero: { bg: '#eef2f6', panel: '#ffffff', bar: '#e3e9f0', deep: '#f7f9fb', line: '#cfd8e3', fg: '#14202e', fg2: '#0b1520', mu: '#5d6b7c', a1: '#2f62e8', a2: '#0f8a5f', a3: '#a35f00', good: '#0f8a5f', warn: '#a35f00', bad: '#c93030' },
+  cipher: { bg: '#101315', panel: '#15191c', bar: '#1b2024', deep: '#0c0f11', line: '#2b3338', fg: '#e6e9ec', fg2: '#ffffff', mu: '#8b95a1', a1: '#e8b54a', a2: '#4fd1c5', a3: '#c9a7ff', good: '#4fd1c5', warn: '#e8b54a', bad: '#ff6b6b' },
+  neon: { bg: '#0b0716', panel: '#120b24', bar: '#1a0f33', deep: '#07040f', line: '#3a2466', fg: '#ece6ff', fg2: '#ffffff', mu: '#9d8cc9', a1: '#ff2bd6', a2: '#00e5ff', a3: '#f5ff3b', good: '#3dffb0', warn: '#f5ff3b', bad: '#ff4d6d' },
+};
+const CY_NOMES = { neon: ['SKYLINE', 'ICE BREAKER'], soc: ['NETWORK TOPOLOGY', 'THREAT FEED'], red: ['KILL CHAIN', 'PACKET SNIFFER'], zero: ['TRUST ZONES', 'HANDSHAKE'], cipher: ['LEDGER CHAIN', 'HASH MINER'] };
+let cyJanela = 'tema', cyFonteAtual = 'Consolas, monospace', ultimaCy = 0, cyN = 0;
+const cyCor = k => (CY_PAL[layoutAtual] || CY_PAL.neon)[k];
+const cyAlfa = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+function cyTexto(c, s, x, y, cr, tam, al) { c.fillStyle = cr; c.font = (tam || 11) + 'px ' + cyFonteAtual; c.textAlign = al || 'left'; c.fillText(s, x, y); }
+function cyPrep(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c, w, h };
+}
+function cyHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, '0'); }
+// the columns of the Map: Root, up to 4 project folders, Terminal (Bash, PowerShell) and Internet (Web)
+const cyColunas = () => ['raiz'].concat(pastas.slice(0, 4), ['terminal', 'internet']);
+const cyRotulo = p => p === 'raiz' ? 'ROOT' : String(p).toUpperCase().slice(0, 10);
+function cyPasta(f) { if (/^(Bash|PowerShell)$/.test(f.tool)) return 'terminal'; if (/^Web/.test(f.tool)) return 'internet'; const p = String(f.alvo || '').split('/')[0]; return pastas.slice(0, 4).includes(p) ? p : 'raiz'; }
+function cyAgente(id) { const i = E.agentes.findIndex(a => a.id === id), a = E.agentes[i]; return { id: id === 'principal' ? 'MAIN' : String((a && a.nome) || 'agent').slice(0, 12), cor: ['a1', 'a2', 'a3'][Math.max(0, i) % 3] }; }
+const cyObj = new Map();
+const CS = { ev: [], atividade: {}, ultimo: null };
+function cyEventos(t) {
+  const agD = Date.now(), vivos = new Set();
+  CS.ev = E.ferr.filter(f => f.fim != null).map(f => {
+    vivos.add(f.id); let o = cyObj.get(f.id);
+    if (!o) {
+      o = { n: ++cyN, ag: cyAgente(f.ag), tool: f.tool, pasta: cyPasta(f), alvo: f.alvo || '', ok: f.ok !== false, h: cyHash(f.id), t: t - (agD - f.fim) / 1000 };
+      cyObj.set(f.id, o);
+      if (agD - f.fim < 3000) { CS.ultimo = o; const m = CY[layoutAtual]; if (m && m.jan.ev) m.jan.ev(o); if (m && m.mapa.ev) m.mapa.ev(o); }
+    }
+    return o;
+  });
+  if (cyObj.size > 300) for (const k of [...cyObj.keys()]) if (!vivos.has(k)) cyObj.delete(k);
+  CS.atividade = {}; for (const e of CS.ev) CS.atividade[e.pasta] = (CS.atividade[e.pasta] || 0) + 1;
+}
+const cyAgentes = () => E.agentes.slice(0, 3).map(a => cyAgente(a.id));
+const CY = {
+  red: {
+    // kill chain: seven columns of the attack chain; each finished tool falls in its step (Read/Grep/Glob/Web = Recon, Write = Weaponize,
+    // Agent = Deliver, Edit = Exploit, Bash = Install, PowerShell = C2, others = Actions); agents are operators moving along the columns
+    mapa: {
+      fases: ['RECON', 'WEAPONIZE', 'DELIVER', 'EXPLOIT', 'INSTALL', 'C2', 'ACTIONS'],
+      fase(tool) { return ({ Read: 0, Grep: 0, Glob: 0, WebFetch: 0, WebSearch: 0, Write: 1, NotebookEdit: 1, Agent: 2, Task: 2, Edit: 3, Bash: 4, PowerShell: 5 })[tool] ?? 6; },
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        const n = this.fases.length, cw = w / n, top = 62;
+        this.fases.forEach((f, i) => {
+          c.fillStyle = i % 2 ? '#121010' : '#0d0b0b'; c.fillRect(i * cw, top, cw, h - top);
+          cyTexto(c, f, i * cw + cw / 2, top + 14, cyCor('fg'), 11, 'center');
+          c.strokeStyle = cyCor('line'); c.setLineDash([3, 3]); c.beginPath(); c.moveTo(i * cw, top); c.lineTo(i * cw, h); c.stroke(); c.setLineDash([]);
+        });
+        const col = Array.from({ length: n }, () => []);
+        for (const e of CS.ev.slice(-60)) col[this.fase(e.tool)].push(e);
+        const cabe = Math.max(1, Math.floor((h - top - 32) / 22));
+        col.forEach((lista, i) => lista.slice(-cabe).forEach((e, j) => {
+          const y = top + 26 + j * 22, x = i * cw + 6, novo = t - e.t < .8;
+          c.fillStyle = e.ok ? (novo ? cyCor('a1') : '#2a2020') : cyCor('bad'); c.fillRect(x, y, cw - 12, 17);
+          const max = Math.max(3, Math.floor((cw - 18) / 6.4)), base = String(e.alvo).split(String.fromCharCode(92)).pop().split('/').pop(), room = max - e.tool.length - 1, s = room >= base.length ? e.tool + ' ' + base : (room > 2 ? e.tool + ' …' + base.slice(-(room - 1)) : e.tool.slice(0, max));
+          const k = anima && novo ? Math.floor(s.length * Math.min(1, (t - e.t) / .5)) : s.length;
+          cyTexto(c, s.slice(0, k), x + 4, y + 12, '#f3eee4', 10);
+        }));
+        cyAgentes().forEach((a, k) => { let ult = null; for (let j = CS.ev.length - 1; j >= 0; j--) if (CS.ev[j].ag.id === a.id) { ult = CS.ev[j]; break; } if (!ult) return;
+          const x = this.fase(ult.tool) * cw + cw / 2 + (k - 1) * 32;
+          c.fillStyle = cyCor(a.cor); c.beginPath(); c.moveTo(x, 28); c.lineTo(x + 6, 40); c.lineTo(x - 6, 40); c.fill(); cyTexto(c, a.id.slice(0, 4).toUpperCase(), x, 52, cyCor(a.cor), 9, 'center'); });
+        if (!CS.ev.length) cyTexto(c, 'operation started · waiting for the first action', w / 2, h / 2 + 20, cyCor('mu'), 11, 'center');
+        if (CS.ultimo && !CS.ultimo.ok && anima && t - CS.ultimo.t < .4) { c.fillStyle = cyAlfa(cyCor('bad'), .12); c.fillRect(0, 0, w, h); }
+      } },
+    // packet sniffer (proposal B approved on 2026-12-01, .code/prototipos/2026-12-01-sniffer-red.html): the last packets in a list
+    // (no., time, source, destination, protocol, length, tool and target), the newest selected; below, its 16-byte hexdump
+    jan: {
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        // in the order the tools finished (end time, then number): the newest is always the last row and Time only grows
+        const ordem = CS.ev.slice().sort((a, b) => a.t - b.t || a.n - b.n), e = ordem[ordem.length - 1];
+        if (!e) { cyTexto(c, 'listening…', w / 2, h / 2, cyCor('mu'), 11, 'center'); return; }
+        const cols = cyColunas(), dst = p => '10.0.8.' + (11 + Math.max(0, cols.indexOf(p.pasta))), k = w / 874;
+        const X = [12, 62, 132, 252, 352, 410, 460].map((x, i) => i ? Math.round(x * Math.max(.62, k)) : x);
+        c.fillStyle = cyCor('bar'); c.fillRect(0, 0, w, 22); ['No.', 'Time', 'Source', 'Destination', 'Proto', 'Len', 'Info'].forEach((s, i) => cyTexto(c, s, X[i], 15, cyCor('mu'), 10));
+        const lh = 19, nl = Math.max(2, Math.min(7, Math.floor((h * .5 - 22) / lh))), lista = ordem.slice(-nl), t0 = ordem.length ? ordem[0].t : 0;
+        const larg = Math.max(6, Math.floor((w - X[6] - 8) / 6.6));
+        lista.forEach((p, i) => { const y = 22 + i * lh, sel = p === e, len = 40 + (p.n * 37) % 900;
+          if (sel) { c.fillStyle = cyCor('a1'); c.fillRect(0, y, w, lh); } else if (!p.ok) { c.fillStyle = cyAlfa(cyCor('a1'), .16); c.fillRect(0, y, w, lh); }
+          const cor = sel ? '#ffffff' : p.ok ? cyCor('fg') : cyCor('a2'), yy = y + 13;
+          cyTexto(c, String(p.n), X[0], yy, cor, 11); cyTexto(c, Math.max(0, p.t - t0).toFixed(3), X[1], yy, cor, 11); cyTexto(c, '10.0.8.' + 5, X[2], yy, cor, 11);
+          cyTexto(c, dst(p), X[3], yy, cor, 11); cyTexto(c, p.pasta === 'internet' ? 'TLS' : 'TCP', X[4], yy, cor, 11); cyTexto(c, String(len), X[5], yy, cor, 11);
+          cyTexto(c, ((p.ok ? '' : '[RST] ') + p.tool + ' ' + String(p.alvo).split(String.fromCharCode(92)).pop().split('/').pop()).slice(0, larg), X[6], yy, cor, 11); });
+        const yd = 22 + nl * lh + 8; c.strokeStyle = cyCor('line'); c.setLineDash([3, 3]); c.beginPath(); c.moveTo(0, yd); c.lineTo(w, yd); c.stroke(); c.setLineDash([]);
+        const nb = w >= 560 ? 16 : 8, cw = 7.2, xh = 70, xa = xh + nb * 3 * cw + (nb > 8 ? cw : 0) + 14, linhas = Math.max(1, Math.floor((h - yd - 10) / 15));
+        for (let i = 0; i < linhas; i++) { const o = i * nb, b = Array.from({ length: nb }, (_, j) => cyHash(e.h + o + j).slice(0, 2)), y = yd + 18 + i * 15;
+          cyTexto(c, o.toString(16).padStart(4, '0'), 12, y, cyCor('mu'), 11);
+          b.forEach((v, j) => cyTexto(c, v, xh + j * 3 * cw + (j > 7 ? cw : 0), y, cyCor('fg'), 11));
+          cyTexto(c, '│ ' + b.map(v => { const n = parseInt(v, 16); return n > 32 && n < 127 ? String.fromCharCode(n) : '.'; }).join(''), xa, y, cyCor('mu'), 11); }
+      } },
+  },
+  soc: {
+    // network topology, "discovery + sub-networks" (approved on 2026-11-29, .code/prototipos/2026-11-29-topologia-soc.html):
+    // starts with MAIN only; a place shows up the first time Claude touches it ("NEW HOST"); a folder inside another hangs from it,
+    // and the upper folder becomes a hub (double border, number of children). Packets run MAIN -> hub -> sub-folder.
+    // Up to 3 folder levels; more than 4 children on a hub show "+N". The network starts empty when the panel opens.
+    mapa: { nos: {}, pacotes: [],
+      cadeia(e) {
+        if (/^(Bash|PowerShell)$/.test(e.tool)) return ['TERMINAL'];
+        if (/^Web/.test(e.tool)) return ['INTERNET'];
+        const partes = String(e.alvo || '').replace(/\\/g, '/').split('/').filter(Boolean);
+        const dirs = partes.length > 1 && !/[*?]/.test(partes[0]) ? partes.slice(0, -1).slice(0, 3) : [];
+        return dirs.length ? dirs.map((_, i) => dirs.slice(0, i + 1).join('/')) : ['ROOT'];
+      },
+      registrar(e, t, fresco) {
+        if (e.reg) return; e.reg = true;
+        const cad = this.cadeia(e);
+        cad.forEach((id, i) => { if (!this.nos[id]) { this.nos[id] = { id, pai: i ? cad[i - 1] : null, filhos: [], n: 0, ult: 0, nasce: fresco ? t : t - 10, nome: id.split('/').pop() }; if (i) this.nos[cad[i - 1]].filhos.push(id); } });
+        const alvo = this.nos[cad[cad.length - 1]]; alvo.n++; alvo.ult = fresco ? t : 0; alvo.erro = !e.ok;
+        if (fresco) this.pacotes.push({ cad, t0: t, atraso: 0, ok: e.ok, ag: e.ag });
+      },
+      ev(e) { this.registrar(e, performance.now() / 1000, true); },
+      folhas(id) { const f = this.nos[id].filhos.slice(0, 4); return f.length ? f.reduce((s, x) => s + this.folhas(x), 0) : 1; },
+      layout(w, h) {
+        const raw = {}, raizes = Object.values(this.nos).filter(x => !x.pai).map(x => x.id), tot = Math.max(6, raizes.reduce((s, r) => s + this.folhas(r), 0));
+        const ANEL = [0, 1.35, 2.3, 3.2, 4.1];
+        let a0 = -Math.PI / 2 - Math.PI / tot;
+        const pos = (id, ini, fim, nivel) => { const a = (ini + fim) / 2; raw[id] = { x: Math.cos(a) * ANEL[nivel] * 1.9, y: Math.sin(a) * ANEL[nivel], a };
+          let s = ini; for (const c of this.nos[id].filhos.slice(0, 4)) { const span = (fim - ini) * this.folhas(c) / this.folhas(id); pos(c, s, s + span, nivel + 1); s += span; } };
+        for (const r of raizes) { const span = 2 * Math.PI * this.folhas(r) / tot; pos(r, a0, a0 + span, 1); a0 += span; }
+        const pts = Object.values(raw).concat([{ x: 0, y: 0 }]);
+        const x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+        const mx = 56, my = 40, top = 24, k = Math.min((w - 2 * mx) / Math.max(x1 - x0, 3), (h - top - 2 * my) / Math.max(y1 - y0, 1.8), 150);
+        const ox = w / 2 - (x0 + x1) / 2 * k, oy = top + (h - top) / 2 - (y0 + y1) / 2 * k;
+        const out = { MAIN: { x: ox, y: oy }, esc: Math.max(.72, Math.min(1, k / 120)) };
+        for (const id in this.nos) { const p = raw[id]; out[id] = p ? { x: ox + p.x * k, y: oy + p.y * k, a: p.a } : null; }
+        return out;
+      },
+      draw(c, w, h, t) {
+        for (const e of CS.ev) this.registrar(e, t, false); // what happened while the Map was not on screen shows up without animation
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        c.strokeStyle = cyAlfa(cyCor('line'), .55); c.lineWidth = 1; for (let x = 0; x < w; x += 24) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y < h; y += 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+        const L = this.layout(w, h), cx = L.MAIN.x, cy = L.MAIN.y, ids = Object.keys(this.nos), ponto = id => (id ? L[id] : L.MAIN);
+        for (const id of ids) { const n = this.nos[id], p = L[id]; if (!p) continue; const o = ponto(n.pai), k = Math.min(1, (t - n.nasce) / .7);
+          c.strokeStyle = cyAlfa(cyCor('a1'), n.pai ? .3 : .38); c.lineWidth = 1; c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(o.x + (p.x - o.x) * k, o.y + (p.y - o.y) * k); c.stroke(); }
+        this.pacotes = this.pacotes.filter(p => t - p.t0 < 3);
+        for (const pk of this.pacotes) { const pts = [L.MAIN].concat(pk.cad.map(id => L[id])).filter(Boolean), seg = pts.length - 1; const k = (t - pk.t0 - pk.atraso) / (.55 * seg);
+          if (k <= 0 || k >= 1 || seg < 1) continue; const f = k * seg, i = Math.floor(f), r = f - i, a = pts[i], b = pts[i + 1];
+          c.fillStyle = pk.ok ? cyCor(pk.ag.cor) : cyCor('bad'); c.beginPath(); c.arc(a.x + (b.x - a.x) * r, a.y + (b.y - a.y) * r, 3.5, 0, 7); c.fill(); }
+        for (const id of ids) { const n = this.nos[id], p = L[id]; if (!p) continue; const nasc = Math.min(1, Math.max(0, (t - n.nasce - .5) / .4)); if (nasc <= 0) continue;
+          const hub = n.filhos.length > 0, e = L.esc, wb = (hub ? 92 : 78) * e, hb = 13 * e, chegou = n.ult ? t - n.ult - .55 : 99;
+          if (chegou > 0 && chegou < .8 && anima) { c.strokeStyle = cyAlfa(n.erro ? cyCor('bad') : cyCor('a2'), 1 - chegou / .8); c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, 16 + chegou * 30, 0, 7); c.stroke(); }
+          c.globalAlpha = nasc; c.fillStyle = cyCor('panel'); c.strokeStyle = n.erro && chegou < 3 ? cyCor('bad') : hub ? cyCor('a1') : cyCor('a2'); c.lineWidth = 1.5;
+          c.beginPath(); c.rect(p.x - wb / 2, p.y - hb, wb, 2 * hb); c.fill(); c.stroke();
+          if (hub) { c.beginPath(); c.rect(p.x - wb / 2 - 3, p.y - hb - 3, wb + 6, 2 * hb + 6); c.stroke(); }
+          cyTexto(c, cyRotulo(n.nome), p.x, p.y + 4, cyCor('fg'), Math.round(10 * e), 'center'); c.globalAlpha = 1;
+          if (t - n.nasce < 3.5) { c.fillStyle = cyCor('a3'); c.fillRect(p.x - 31, p.y - hb - 18, 62, 13); cyTexto(c, 'NEW HOST', p.x, p.y - hb - 8, cyCor('deep'), 9, 'center'); }
+          cyTexto(c, (hub ? 'HUB · ' + n.filhos.length + ' sub · ' : '') + n.n + ' evt', p.x, p.y + hb + 12, hub ? cyCor('a1') : cyCor('mu'), Math.round(9 * e), 'center');
+          if (n.filhos.length > 4) cyTexto(c, '+' + (n.filhos.length - 4), p.x + Math.cos(p.a) * 70, p.y + Math.sin(p.a) * 40, cyCor('a3'), 11, 'center'); }
+        c.fillStyle = cyCor('a1'); c.beginPath(); c.arc(cx, cy, 15, 0, 7); c.fill(); cyTexto(c, 'MAIN', cx, cy + 4, '#ffffff', 10, 'center');
+        cyAgentes().slice(1).forEach((a, k) => { const ang = t * (k ? -.7 : .9) + k * 3; const x = cx + Math.cos(ang) * 30, y = cy + Math.sin(ang) * 30; c.fillStyle = cyCor(a.cor); c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); });
+        if (!ids.length) cyTexto(c, 'session started · waiting for the first action', cx, cy + 46, cyCor('mu'), 11, 'center');
+      } },
+    // threat feed: the latest actions as alerts (an error is HIGH, a command or web access is MED, the rest LOW) and events per 3 s
+    jan: {
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h); const lista = CS.ev.slice(-Math.max(3, Math.floor((h - 70) / 20))).reverse();
+        lista.forEach((e, i) => { const sev = !e.ok ? 'HIGH' : /Bash|PowerShell|Web/.test(e.tool) ? 'MED' : 'LOW'; const y = 22 + i * 20; const k = sev === 'HIGH' ? 'bad' : sev === 'MED' ? 'warn' : 'good';
+          if (i === 0 && sev === 'HIGH' && anima && t - e.t < .6) { c.fillStyle = cyAlfa(cyCor('bad'), .2); c.fillRect(0, y - 13, w, 18); }
+          c.fillStyle = cyAlfa(cyCor(k), .2); c.fillRect(8, y - 11, 38, 15); cyTexto(c, sev, 27, y, cyCor(k), 9, 'center');
+          cyTexto(c, (e.tool + ' ' + e.alvo).slice(0, Math.floor((w - 60) / 6.2)), 52, y, cyCor('fg'), 10); });
+        if (!lista.length) cyTexto(c, 'no events yet', w / 2, h / 2, cyCor('mu'), 11, 'center');
+        const bins = Array(20).fill(0); for (const e of CS.ev) { const b = 19 - Math.floor((t - e.t) / 3); if (b >= 0 && b < 20) bins[b]++; }
+        const base = h - 10, max = Math.max(3, ...bins); c.strokeStyle = cyCor('a2'); c.lineWidth = 1.5; c.beginPath(); bins.forEach((v, i) => { const x = 10 + i * (w - 20) / 19, y = base - v / max * 40; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+        cyTexto(c, 'events / 3 s', w - 8, base - 44, cyCor('mu'), 9, 'right');
+      } },
+  },
+  neon: {
+    mapa: { drones: {}, chuva: Array.from({ length: 90 }, () => [Math.random(), Math.random(), .4 + Math.random()]),
+      draw(c, w, h, t) {
+        const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#13072a'); g.addColorStop(1, '#05020c'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+        if (anima) { c.strokeStyle = cyAlfa(cyCor('a2'), .18); c.lineWidth = 1; for (const d of this.chuva) { const x = d[0] * w, y = ((d[1] + t * .35 * d[2]) % 1) * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3, y + 12); c.stroke(); } }
+        const cols = cyColunas(), base = h - 34, larg = w / cols.length;
+        cols.forEach((p, i) => {
+          const x = i * larg + larg * .18, lw = larg * .64, alt = Math.min(base - 40, 50 + Math.log2((CS.atividade[p] || 0) + 1) * 26), y = base - alt;
+          c.fillStyle = '#160a2e'; c.fillRect(x, y, lw, alt);
+          const ativo = CS.ultimo && CS.ultimo.pasta === p && t - CS.ultimo.t < 1.2;
+          c.strokeStyle = ativo ? cyCor('a1') : cyAlfa(cyCor('a2'), .7); c.lineWidth = ativo ? 2.5 : 1.2; c.shadowColor = c.strokeStyle; c.shadowBlur = ativo ? 14 : 6; c.strokeRect(x, y, lw, alt); c.shadowBlur = 0;
+          for (let yy = y + 8; yy < base - 6; yy += 10) for (let xx = x + 6; xx < x + lw - 6; xx += 9) { const on = (Math.sin(xx * 7.1 + yy * 3.3 + i) + 1) / 2 > .55; if (on) { c.fillStyle = cyAlfa((xx + yy) % 3 ? cyCor('a3') : cyCor('a2'), .55); c.fillRect(xx, yy, 4, 3); } }
+          cyTexto(c, cyRotulo(p), x + lw / 2, base + 16, cyCor('mu'), 10, 'center');
+        });
+        c.strokeStyle = cyCor('a1'); c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, base); c.lineTo(w, base); c.stroke();
+        cyAgentes().forEach((a, k) => {
+          let ult = null; for (let j = CS.ev.length - 1; j >= 0; j--) if (CS.ev[j].ag.id === a.id) { ult = CS.ev[j]; break; }
+          const i = ult ? Math.max(0, cols.indexOf(ult.pasta)) : k % cols.length;
+          const tx = i * larg + larg / 2 + Math.sin(t * .7 + k * 2) * larg * .22, ty = 40 + k * 22; const d = this.drones[a.id] || (this.drones[a.id] = { x: tx, y: ty, r: [] });
+          d.x += (tx - d.x) * (anima ? .06 : 1); d.y += (ty + Math.sin(t * 1.6 + k) * 9 - d.y) * (anima ? .1 : 1); d.r.push([d.x, d.y]); if (d.r.length > 24) d.r.shift();
+          c.strokeStyle = cyAlfa(cyCor(a.cor), .5); c.lineWidth = 2; c.beginPath(); d.r.forEach(([x, y], j) => j ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+          c.fillStyle = cyCor(a.cor); c.shadowColor = cyCor(a.cor); c.shadowBlur = 12; c.beginPath(); c.arc(d.x, d.y, k ? 4 : 6, 0, 7); c.fill(); c.shadowBlur = 0;
+          cyTexto(c, a.id, d.x + 9, d.y + 4, cyCor(a.cor), 10);
+        });
+        if (CS.ultimo && !CS.ultimo.ok && t - CS.ultimo.t < .35 && anima) {
+          const dpr = c.canvas.width / w;
+          for (let k = 0; k < 6; k++) { const y = Math.random() * h; c.drawImage(c.canvas, 0, y * dpr, c.canvas.width, 16, (Math.random() - .5) * 20, y, w, 8); }
+          cyTexto(c, 'SIGNAL LOST', w / 2, h / 2, cyCor('bad'), 22, 'center');
+        }
+      } },
+    jan: { aneis: [0, 0, 0, 0].map(() => ({ a: Math.random() * 6, al: false })), cheio: 0,
+      ev(e) { const r = this.aneis.find(x => !x.al); if (r) r.al = true; if (this.aneis.every(x => x.al) && !this.cheio) this.cheio = performance.now() / 1000; },
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h); const cx = w / 2, cy = h / 2, esc = Math.min(1, h / 190);
+        if (this.cheio && t - this.cheio > 1.4) { this.aneis.forEach(r => { r.al = false; r.a = Math.random() * 6; }); this.cheio = 0; }
+        this.aneis.forEach((r, i) => { const R = (22 + i * 16) * esc; if (!r.al && anima) r.a += .01 * (i % 2 ? -1 : 1) * (1 + i * .4); const a0 = r.al ? -Math.PI / 2 + .35 : r.a;
+          c.strokeStyle = r.al ? cyCor('a1') : cyAlfa(cyCor('a2'), .6); c.lineWidth = 6 * esc; c.shadowColor = c.strokeStyle; c.shadowBlur = r.al ? 12 : 0; c.beginPath(); c.arc(cx, cy, R, a0, a0 + Math.PI * 2 - .7); c.stroke(); c.shadowBlur = 0; });
+        cyTexto(c, this.cheio ? 'ACCESS GRANTED' : this.aneis.filter(r => r.al).length + '/4 ICE', cx, h - 10, this.cheio ? cyCor('a3') : cyCor('mu'), 12, 'center');
+        if (CS.ultimo) cyTexto(c, String(CS.ultimo.tool).toUpperCase().slice(0, 10), cx, cy + 4, cyCor('fg'), 11, 'center');
+      } },
+  },
+  zero: {
+    // trust zones: concentric Internet, Perimeter, Project and Core; each finished tool is a request that crosses the gates to the zone
+    // of its target (Web = Internet, Bash/PowerShell = Perimeter, .claude = Core, the rest = Project); every gate shows the check (ok or denied)
+    mapa: { req: [], zonas: ['INTERNET', 'PERIMETER', 'PROJECT', 'CORE'],
+      zona(e) { return /^Web/.test(e.tool) ? 0 : e.pasta === '.claude' ? 3 : /^(Bash|PowerShell)$/.test(e.tool) ? 1 : 2; },
+      ev(e) { this.req.push({ e, z: this.zona(e), t0: e.t }); },
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        const top = 26, cx = w / 2, cy = top + (h - top - 18) / 2;
+        const caixas = this.zonas.map((z, i) => { const k = 1 - i * .23; return [cx - w * .46 * k, cy - (h - top - 18) * .46 * k, w * .92 * k, (h - top - 18) * .92 * k]; });
+        caixas.forEach(([x, y, ww, hh], i) => {
+          c.fillStyle = ['#ffffff', '#f2f6fb', '#e8f0fb', '#dfe9fb'][i]; c.strokeStyle = '#9fb0c4'; c.lineWidth = 1.5;
+          c.beginPath(); c.roundRect(x, y, ww, hh, 14); c.fill(); c.stroke();
+          cyTexto(c, this.zonas[i], x + 10, y + 16, cyCor('mu'), 10);
+        });
+        this.req = this.req.filter(r => t - r.t0 < 2.2);
+        for (const r of this.req) {
+          const k = anima ? Math.min(1, (t - r.t0) / 1.4) : 1, alvo = r.z;
+          const ang = (r.e.n * 1.7) % 6.28, rx = Math.cos(ang), ry = Math.sin(ang);
+          const ext = caixas[0], dist = [ext[2] / 2, ext[3] / 2], fim = caixas[alvo], df = [fim[2] / 2 * .6, fim[3] / 2 * .6];
+          const x = cx + rx * (dist[0] + (df[0] - dist[0]) * k), y = cy + ry * (dist[1] + (df[1] - dist[1]) * k);
+          for (let g = 1; g <= alvo; g++) { const cg = caixas[g], gx = cx + rx * cg[2] / 2, gy = cy + ry * cg[3] / 2; if (k <= g / (alvo + .5)) continue;
+            const negado = !r.e.ok && g === alvo; c.fillStyle = negado ? cyCor('bad') : cyCor('good'); c.beginPath(); c.arc(gx, gy, 6, 0, 7); c.fill(); cyTexto(c, negado ? '×' : '✓', gx, gy + 4, '#ffffff', 10, 'center'); }
+          c.fillStyle = cyCor(r.e.ag.cor); if (anima) { c.shadowColor = c.fillStyle; c.shadowBlur = 8; } c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); c.shadowBlur = 0;
+        }
+        if (!CS.ev.length) cyTexto(c, 'zero trust · waiting for the first request', cx, cy + 4, cyCor('mu'), 11, 'center');
+        cyTexto(c, 'every request is verified at every gate', cx, h - 6, cyCor('mu'), 10, 'center');
+      } },
+    // handshake: the four steps of an authorization (Request, Identity, Policy, Token) light up at each tool; the token validity shrinks
+    jan: { t0: 0, e: null,
+      ev(e) { this.t0 = e.t; this.e = e; },
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h); const P = ['REQUEST', 'IDENTITY', 'POLICY', 'TOKEN'];
+        const k = this.e ? (anima ? Math.min(4, Math.floor((t - this.t0) / .35) + 1) : 4) : 0, passo = Math.max(30, (h - 56) / 4), alt = Math.min(40, passo - 14);
+        P.forEach((p, i) => { const y = 14 + i * passo; const on = i < k, negado = this.e && !this.e.ok && i === 2 && on;
+          c.fillStyle = on ? (negado ? cyCor('bad') : cyCor('a1')) : cyCor('bar'); c.beginPath(); c.roundRect(16, y, w - 32, alt, alt / 2); c.fill();
+          cyTexto(c, (on ? (negado ? '× ' : '✓ ') : '· ') + p, 30, y + alt / 2 + 4, on ? '#ffffff' : cyCor('mu'), 11);
+          if (i < 3) { c.strokeStyle = '#8a97a8'; c.lineWidth = 2; c.beginPath(); c.moveTo(34, y + alt); c.lineTo(34, y + passo); c.stroke(); } });
+        if (this.e) cyTexto(c, String(this.e.tool), w - 24, 14 + alt / 2 + 4, k ? '#ffffff' : cyCor('mu'), 10, 'right');
+        const ttl = this.e ? Math.max(0, 1 - (t - this.t0) / 6) : 0; c.fillStyle = cyCor('bar'); c.fillRect(16, h - 16, w - 32, 6); c.fillStyle = cyCor('good'); c.fillRect(16, h - 16, (w - 32) * ttl, 6);
+        cyTexto(c, this.e ? 'token ttl' : 'no request yet', 16, h - 22, cyCor('mu'), 9);
+      } },
+  },
+  cipher: {
+    // ledger chain: each finished tool becomes a block in a chain running to the left (height, tool, agent, short hash);
+    // the new block comes in pending and gains confirmations as the next ones arrive
+    mapa: {
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        const bw = 128, gap = 26, bh = 100, y = Math.max(34, (h - 22) / 2 - bh / 2 + 12), lista = CS.ev.slice(-Math.ceil(w / (bw + gap)) - 1);
+        const topo = CS.ev.length ? CS.ev[CS.ev.length - 1].n : 0;
+        const desliza = CS.ultimo && anima ? Math.max(0, 1 - (t - CS.ultimo.t) / .6) : 0;
+        lista.forEach((e, i) => {
+          const x = w - 20 - (lista.length - i) * (bw + gap) + desliza * (bw + gap);
+          const conf = topo - e.n, pend = conf < 2;
+          if (i) { c.strokeStyle = cyCor('line'); c.lineWidth = 2; c.beginPath(); c.moveTo(x - gap, y + bh / 2); c.lineTo(x, y + bh / 2); c.stroke(); }
+          c.fillStyle = cyCor('panel'); c.strokeStyle = !e.ok ? cyCor('bad') : pend ? cyCor('a1') : cyCor('line'); c.lineWidth = pend || !e.ok ? 1.8 : 1; c.beginPath(); c.roundRect(x, y, bw, bh, 4); c.fill(); c.stroke();
+          cyTexto(c, '#' + (812400 + e.n), x + 8, y + 16, cyCor('a1'), 11);
+          cyTexto(c, String(e.tool).slice(0, 16), x + 8, y + 34, cyCor('fg'), 11); cyTexto(c, e.ag.id, x + 8, y + 50, cyCor(e.ag.cor), 10);
+          cyTexto(c, '0x' + e.h.slice(0, 10), x + 8, y + 70, cyCor('mu'), 10);
+          cyTexto(c, !e.ok ? 'rejected' : pend ? 'pending' : conf + ' conf', x + 8, y + 88, !e.ok ? cyCor('bad') : pend ? cyCor('a1') : cyCor('good'), 10);
+        });
+        if (!CS.ev.length) cyTexto(c, 'genesis · waiting for the first block', w / 2, y + bh / 2 + 4, cyCor('mu'), 11, 'center');
+        cyTexto(c, 'HEIGHT ' + (812400 + topo) + '   VALIDATORS ' + cyAgentes().length + '   TX/MIN ' + Math.min(99, CS.ev.filter(e => t - e.t < 60).length), 12, h - 10, cyCor('mu'), 10);
+      } },
+    // hash miner: nonce counter spinning and hash scrambling; at each finished tool a hash with leading zeros is "mined" and the block closes
+    jan: { achou: 0, e: null,
+      ev(e) { this.achou = e.t; this.e = e; },
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h); const cx = w / 2, k = Math.min(1, h / 200), y0 = Math.max(26, h / 2 - 80 * k);
+        const nonce = Math.floor((anima ? t : 1) * 48271) % 4294967295;
+        cyTexto(c, 'NONCE', cx, y0 + 6, cyCor('mu'), 10, 'center'); cyTexto(c, String(nonce).padStart(10, '0'), cx, y0 + 30, cyCor('a1'), 20, 'center');
+        const minerado = this.e && t - this.achou < 1.5;
+        const hh = minerado ? '0000' + this.e.h + cyHash(this.e.h).slice(0, 4) : cyHash(String(nonce)) + cyHash(String(nonce + 1)).slice(0, 8);
+        cyTexto(c, hh.slice(0, 16), cx, y0 + 68 * k + 10, minerado ? cyCor('good') : cyCor('fg'), 12, 'center');
+        cyTexto(c, minerado ? 'BLOCK #' + (812400 + this.e.n) + ' MINED' : 'searching…', cx, y0 + 96 * k + 10, minerado ? cyCor('good') : cyCor('mu'), 12, 'center');
+        if (minerado) cyTexto(c, this.e.tool + ' · ' + this.e.ag.id, cx, y0 + 118 * k + 10, cyCor('a2'), 11, 'center');
+      } },
+  },
+};
+function cyMarca(f) {
+  const arc = cyJanela === 'arcade';
+  return '<div class="mock mock-cy" id="mk-cy"><div class="area cy"><canvas id="cv-cy" aria-label="Map ' + CY_NOMES[f][0] + '"></canvas><div class="cy-tt"><span>MAP · ' + CY_NOMES[f][0] + '</span><span id="cy-n"></span></div></div>' +
+    '<div class="jogo"><div class="ct">' + (arc ? 'ARCADE' : CY_NOMES[f][1]) + '</div><div class="tela"><canvas width="480" height="270"' + (arc ? '' : ' id="cy-jan"') + '></canvas></div></div></div>';
+}
+function cyQuadro(t) {
+  const m = CY[layoutAtual]; if (!m) return;
+  cyFonteAtual = ((getComputedStyle(document.body).getPropertyValue('--vscode-editor-font-family') || '').trim() || 'Consolas') + ', Consolas, monospace';
+  cyEventos(t);
+  const cv = document.getElementById('cv-cy'); if (cv) { const { c, w, h } = cyPrep(cv); m.mapa.draw(c, w, h, t); }
+  const cj = document.getElementById('cy-jan'); if (cj) { const { c, w, h } = cyPrep(cj); m.jan.draw(c, w, h, t); }
+  const n = document.getElementById('cy-n'); if (n) n.textContent = CS.ev.length + ' actions';
+}
 
 function montar(el, layout) {
   fxG = null;
   for (const q in exploradores) delete exploradores[q];
   // Tree or Radar, with the markup copied from the document; the layout game canvas becomes the arcade screen
-  layoutAtual = MARCAS[layout] && layout !== 'arvore' ? layout : 'sinotico'; // a saved "arvore" becomes the signal box panel
-  el.innerHTML = MARCAS[layoutAtual];
-  const cv = el.querySelector('.jogo canvas');
+  layoutAtual = layout === 'sdsf' || CY[layout] ? layout : MARCAS[layout] && layout !== 'arvore' ? layout : 'sinotico'; // a saved "arvore" becomes the signal box panel
+  el.innerHTML = layoutAtual === 'sdsf' ? SDSF_MARCA : CY[layoutAtual] ? cyMarca(layoutAtual) : MARCAS[layoutAtual];
+  const cv = el.querySelector('.jogo canvas:not(#cy-jan)');
   if (cv) { cv.id = 'fx-cv'; cv.parentElement.id = 'fxwin'; }
-  DESENHO[layoutAtual]();
+  sdsfUltimo = '';
+  ultimaCy = 0;
+  (layoutAtual === 'sdsf' ? desenharSdsf : CY[layoutAtual] ? () => cyQuadro(performance.now() / 1000) : DESENHO[layoutAtual])();
 }
 const JANELA = '<div class="fxwin" id="fxwin" data-vazio><div class="ft" id="fx-t">ARCADE</div><canvas id="fx-cv" width="480" height="270"></canvas></div>';
 // theme and shape also apply outside the Map (the Settings tab shows the preview with them)
-function aplicar(d) { if (d) { raizProjeto = d.raiz || ''; aplicarTema(d.tema && d.tema.nome, d.tema && d.tema.forma); } }
+function aplicar(d) { if (d) { raizProjeto = d.raiz || ''; cyJanela = (d.config && d.config.janela) === 'arcade' ? 'arcade' : 'tema'; aplicarTema(d.tema && d.tema.nome, d.tema && d.tema.forma); } }
 
 P = paleta();
 window.M80Mapa = {
   montar, atualizar, fim, previa, aplicar, escolherEfeito, resumo: resumoVista,
   janela: () => JANELA,
   layouts: () => LAYOUTS,
-  formas: () => [['auto', 'Automatic (from theme)'], ['manifest', 'Manifest (CGA)'], ['fosforo', 'Phosphor'], ['lotus', '1-2-3 Spreadsheet'], ['norton', 'Commander'], ['moderna', 'Modern']],
+  formas: () => [['auto', 'Automatic (from theme)'], ['manifest', 'Manifest (CGA)'], ['fosforo', 'Phosphor'], ['lotus', '1-2-3 Spreadsheet'], ['norton', 'Commander'], ['moderna', 'Modern'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon District'], ['soc', 'SOC Watch'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher Ledger']],
   efeitos: () => ORDEM.map(k => [k, EF[k].nome, EF[k].insp]),
   existe: k => !!EF[k],
   animar: v => { anima = !!v; },
   tema: () => T,
+  propria: f => f === 'sdsf' || !!CY[f],
 };
 })();

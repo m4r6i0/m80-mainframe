@@ -1,0 +1,20 @@
+{
+  "name": "Red Cell",
+  "base": "dark",
+  "overrides": {
+    "claude": "#E0262F",
+    "claudeShimmer": "#F19DA1",
+    "text": "#E9E4D8",
+    "inactive": "#9C948A",
+    "subtle": "#9C948A",
+    "promptBorder": "#E0262F",
+    "permission": "#FF7A1A",
+    "suggestion": "#FF7A1A",
+    "success": "#7FD08A",
+    "error": "#FF3B3B",
+    "warning": "#FF7A1A",
+    "diffAdded": "#1E3A24",
+    "diffRemoved": "#4A1A1A",
+    "userMessageBackground": "#161414"
+  }
+}

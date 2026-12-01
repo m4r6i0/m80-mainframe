@@ -1,0 +1,20 @@
+{
+  "name": "SDSF 3270",
+  "base": "dark",
+  "overrides": {
+    "claude": "#3CF53C",
+    "claudeShimmer": "#A7FBA7",
+    "text": "#3CF53C",
+    "inactive": "#6F8CFF",
+    "subtle": "#6F8CFF",
+    "promptBorder": "#3BE6E6",
+    "permission": "#3BE6E6",
+    "suggestion": "#FFE64D",
+    "success": "#3CF53C",
+    "error": "#FF4040",
+    "warning": "#FFE64D",
+    "diffAdded": "#0E4A0E",
+    "diffRemoved": "#5A1010",
+    "userMessageBackground": "#0A1A0A"
+  }
+}

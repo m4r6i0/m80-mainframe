@@ -119,6 +119,145 @@ const VISUAIS = [
       border: '#000000', focus: '#FFAA00', input: ['#FFFFFF', '#000000'], widget: ['#0000AA', '#FFFFFF'],
       panel: '#0000AA', term: ['#0000AA', '#FFFFFF'], activity: ['#000000', '#AAAAAA']
     }
+  },
+  {
+    // 2026-11-28: z/OS SDSF on an IBM 3270 terminal (mockup .code/prototipos/2026-11-28-tema-sdsf-3270.html, based on .files/2026-11-27-tema-novo-sdsf-3270.png).
+    // The 7 colors of the 3270: green = data, turquoise = titles, yellow = highlight, red = alert, pink = value, blue = support, white = input.
+    id: 'sdsf', tecla: 'F8', rotulo: 'SDSF 3270', nome: 'M80 z/OS SDSF 3270', exibir: 'M80 z/OS SDSF 3270', mainframe: true,
+    descricao: 'IBM 3270 terminal running SDSF: black, green data, turquoise titles, action bar and COMMAND INPUT ===>',
+    tipo: 'dark', fonte: 'Cascadia Mono', cursor: 'block', piscar: 'blink',
+    neutroSuave: '#0C140C',
+    ansi: {
+      'terminal.ansiBlack': '#000000', 'terminal.ansiBlue': '#6F8CFF', 'terminal.ansiGreen': '#3CF53C', 'terminal.ansiCyan': '#3BE6E6',
+      'terminal.ansiRed': '#FF4040', 'terminal.ansiMagenta': '#FF72D0', 'terminal.ansiYellow': '#FFE64D', 'terminal.ansiWhite': '#F4F4F4',
+      'terminal.ansiBrightBlack': '#4A5A4A', 'terminal.ansiBrightBlue': '#9CB0FF', 'terminal.ansiBrightGreen': '#7DFF7D', 'terminal.ansiBrightCyan': '#7DF2F2',
+      'terminal.ansiBrightRed': '#FF7A7A', 'terminal.ansiBrightMagenta': '#FF9CE0', 'terminal.ansiBrightYellow': '#FFF08A', 'terminal.ansiBrightWhite': '#FFFFFF'
+    },
+    c: {
+      bg: '#000000', fg: '#3CF53C', kw: '#3BE6E6', str: '#FFE64D', num: '#FF72D0', cm: '#6F8CFF', fn: '#F4F4F4', type: '#3BE6E6',
+      sel: '#0E4A0E', cur: '#3CF53C', lineNo: '#3BE6E6',
+      title: ['#000000', '#3BE6E6'], menu: ['#000000', '#3BE6E6'], menuSel: ['#3BE6E6', '#000000'],
+      status: ['#1D2A1D', '#9BC79B'], side: ['#000000', '#3CF53C'], sideHead: ['#000000', '#3BE6E6'],
+      listSel: ['#3CF53C', '#000000'], listIn: ['#0A2A0A', '#F4F4F4'], hover: '#0A2A0A',
+      tabs: '#000000', tabAct: ['#000000', '#3BE6E6'], tabIn: ['#000000', '#3CF53C'],
+      border: '#1F8A8A', focus: '#FFE64D', input: ['#000000', '#F4F4F4'], widget: ['#000000', '#3BE6E6'],
+      panel: '#000000', term: ['#000000', '#3CF53C'], activity: ['#000000', '#3BE6E6']
+    }
+  },
+  {
+    // 2026-11-28: Cyber theme 1, approved in the mockup .code/prototipos/2026-11-28-temas-cyber.html (neon city at night).
+    id: 'neon', tecla: '', rotulo: 'NEON', nome: 'M80 Neon District', exibir: 'M80 Neon District', cyber: true,
+    descricao: 'Cyberpunk city at night: magenta and cyan neon on deep violet, rain and signal glitches',
+    tipo: 'dark', fonte: 'Cascadia Code', cursor: 'line', piscar: 'phase',
+    neutroSuave: '#120B24',
+    ansi: {
+      'terminal.ansiBlack': '#07040F', 'terminal.ansiRed': '#FF4D6D', 'terminal.ansiGreen': '#3DFFB0', 'terminal.ansiYellow': '#F5FF3B',
+      'terminal.ansiBlue': '#7A5CFF', 'terminal.ansiMagenta': '#FF2BD6', 'terminal.ansiCyan': '#00E5FF', 'terminal.ansiWhite': '#ECE6FF',
+      'terminal.ansiBrightBlack': '#6B5A99', 'terminal.ansiBrightRed': '#FF7A93', 'terminal.ansiBrightGreen': '#7DFFCB', 'terminal.ansiBrightYellow': '#FAFF8A',
+      'terminal.ansiBrightBlue': '#A08BFF', 'terminal.ansiBrightMagenta': '#FF72E3', 'terminal.ansiBrightCyan': '#6CF0FF', 'terminal.ansiBrightWhite': '#FFFFFF'
+    },
+    c: {
+      bg: '#0B0716', fg: '#ECE6FF', kw: '#00E5FF', str: '#F5FF3B', num: '#FF2BD6', cm: '#9D8CC9', fn: '#FFFFFF', type: '#FF2BD6',
+      sel: '#3A1F66', cur: '#FF2BD6', lineNo: '#6B5A99',
+      title: ['#1A0F33', '#ECE6FF'], menu: ['#1A0F33', '#ECE6FF'], menuSel: ['#FF2BD6', '#120018'],
+      status: ['#FF2BD6', '#120018'], side: ['#120B24', '#ECE6FF'], sideHead: ['#120B24', '#9D8CC9'],
+      listSel: ['#3A1F66', '#FFFFFF'], listIn: ['#24164A', '#ECE6FF'], hover: '#24164A',
+      tabs: '#120B24', tabAct: ['#0B0716', '#FF2BD6'], tabIn: ['#120B24', '#9D8CC9'],
+      border: '#3A2466', focus: '#00E5FF', input: ['#07040F', '#ECE6FF'], widget: ['#120B24', '#ECE6FF'],
+      panel: '#0B0716', term: ['#07040F', '#ECE6FF'], activity: ['#1A0F33', '#9D8CC9']
+    }
+  },
+  {
+    // 2026-11-29: Cyber theme 2, approved in the mockup .code/prototipos/2026-11-28-temas-cyber.html (security operations center, blue team).
+    id: 'soc', tecla: '', rotulo: 'SOC', nome: 'M80 SOC Watch', exibir: 'M80 SOC Watch', cyber: true,
+    descricao: 'Security operations center: night blue, telemetry and alerts by severity',
+    tipo: 'dark', fonte: 'Cascadia Code', cursor: 'line', piscar: 'smooth',
+    neutroSuave: '#0C1A2D',
+    ansi: {
+      'terminal.ansiBlack': '#050D18', 'terminal.ansiRed': '#FF4D5E', 'terminal.ansiGreen': '#2FD27A', 'terminal.ansiYellow': '#FFB020',
+      'terminal.ansiBlue': '#3D8BFF', 'terminal.ansiMagenta': '#B48CFF', 'terminal.ansiCyan': '#19D3C5', 'terminal.ansiWhite': '#D6E2F5',
+      'terminal.ansiBrightBlack': '#4A5F80', 'terminal.ansiBrightRed': '#FF7A87', 'terminal.ansiBrightGreen': '#6BE3A2', 'terminal.ansiBrightYellow': '#FFC95C',
+      'terminal.ansiBrightBlue': '#7DB0FF', 'terminal.ansiBrightMagenta': '#CFB3FF', 'terminal.ansiBrightCyan': '#5DE6DB', 'terminal.ansiBrightWhite': '#FFFFFF'
+    },
+    c: {
+      bg: '#07111F', fg: '#D6E2F5', kw: '#3D8BFF', str: '#2FD27A', num: '#FFB020', cm: '#7F93B3', fn: '#19D3C5', type: '#8FB8FF',
+      sel: '#1A3355', cur: '#19D3C5', lineNo: '#4A5F80',
+      title: ['#10223A', '#D6E2F5'], menu: ['#10223A', '#D6E2F5'], menuSel: ['#3D8BFF', '#FFFFFF'],
+      status: ['#3D8BFF', '#FFFFFF'], side: ['#0C1A2D', '#D6E2F5'], sideHead: ['#0C1A2D', '#7F93B3'],
+      listSel: ['#1A3355', '#FFFFFF'], listIn: ['#132845', '#D6E2F5'], hover: '#132845',
+      tabs: '#0C1A2D', tabAct: ['#07111F', '#FFFFFF'], tabIn: ['#0C1A2D', '#7F93B3'],
+      border: '#1E3556', focus: '#19D3C5', input: ['#050D18', '#D6E2F5'], widget: ['#0C1A2D', '#D6E2F5'],
+      panel: '#07111F', term: ['#050D18', '#D6E2F5'], activity: ['#10223A', '#7F93B3']
+    }
+  },
+  {
+    // 2026-11-30: Cyber theme 3, approved in the mockup .code/prototipos/2026-11-28-temas-cyber.html (pentest and red team, operation dossier).
+    id: 'red', tecla: '', rotulo: 'RED CELL', nome: 'M80 Red Cell', exibir: 'M80 Red Cell', cyber: true,
+    descricao: 'Pentest and red team: operation dossier, red on graphite, the attack chain step by step',
+    tipo: 'dark', fonte: 'Cascadia Code', cursor: 'block', piscar: 'blink',
+    neutroSuave: '#161414',
+    ansi: {
+      'terminal.ansiBlack': '#0A0909', 'terminal.ansiRed': '#FF3B3B', 'terminal.ansiGreen': '#7FD08A', 'terminal.ansiYellow': '#FF7A1A',
+      'terminal.ansiBlue': '#8A9BB0', 'terminal.ansiMagenta': '#D9576B', 'terminal.ansiCyan': '#A8C4C0', 'terminal.ansiWhite': '#E9E4D8',
+      'terminal.ansiBrightBlack': '#5A524C', 'terminal.ansiBrightRed': '#FF6B6B', 'terminal.ansiBrightGreen': '#A6E3AE', 'terminal.ansiBrightYellow': '#FFA45C',
+      'terminal.ansiBrightBlue': '#B3C0D0', 'terminal.ansiBrightMagenta': '#E88A99', 'terminal.ansiBrightCyan': '#CFE0DD', 'terminal.ansiBrightWhite': '#FFFFFF'
+    },
+    c: {
+      bg: '#0F0E0E', fg: '#E9E4D8', kw: '#E0262F', str: '#7FD08A', num: '#FF7A1A', cm: '#9C948A', fn: '#FFFFFF', type: '#FF7A1A',
+      sel: '#3A1E1E', cur: '#E0262F', lineNo: '#5A524C',
+      title: ['#1D1A1A', '#E9E4D8'], menu: ['#1D1A1A', '#E9E4D8'], menuSel: ['#E0262F', '#FFFFFF'],
+      status: ['#E0262F', '#FFFFFF'], side: ['#161414', '#E9E4D8'], sideHead: ['#161414', '#9C948A'],
+      listSel: ['#3A1E1E', '#FFFFFF'], listIn: ['#241C1C', '#E9E4D8'], hover: '#241C1C',
+      tabs: '#161414', tabAct: ['#0F0E0E', '#FFFFFF'], tabIn: ['#161414', '#9C948A'],
+      border: '#3A3232', focus: '#FF7A1A', input: ['#0A0909', '#E9E4D8'], widget: ['#161414', '#E9E4D8'],
+      panel: '#0F0E0E', term: ['#0A0909', '#E9E4D8'], activity: ['#1D1A1A', '#9C948A']
+    }
+  },
+  {
+    // 2026-11-30: Cyber theme 4, approved in the mockup .code/prototipos/2026-11-28-temas-cyber.html (zero trust; the only light Cyber theme).
+    id: 'zero', tecla: '', rotulo: 'ZERO TRUST', nome: 'M80 Zero Trust', exibir: 'M80 Zero Trust', cyber: true,
+    descricao: 'Modern, clean security: light theme, every step verified, identity and policy',
+    tipo: 'light', fonte: 'Cascadia Code', cursor: 'line', piscar: 'smooth',
+    neutroSuave: '#EEF2F6',
+    ansi: {
+      'terminal.ansiBlack': '#14202E', 'terminal.ansiRed': '#C93030', 'terminal.ansiGreen': '#0F8A5F', 'terminal.ansiYellow': '#A35F00',
+      'terminal.ansiBlue': '#2F62E8', 'terminal.ansiMagenta': '#7A3FC4', 'terminal.ansiCyan': '#0B6F8A', 'terminal.ansiWhite': '#5D6B7C',
+      'terminal.ansiBrightBlack': '#3A4A5E', 'terminal.ansiBrightRed': '#B02525', 'terminal.ansiBrightGreen': '#0C7752', 'terminal.ansiBrightYellow': '#8A5000',
+      'terminal.ansiBrightBlue': '#2453CC', 'terminal.ansiBrightMagenta': '#6A33AE', 'terminal.ansiBrightCyan': '#095E75', 'terminal.ansiBrightWhite': '#0B1520'
+    },
+    c: {
+      bg: '#FFFFFF', fg: '#14202E', kw: '#2F62E8', str: '#0F8A5F', num: '#A35F00', cm: '#5D6B7C', fn: '#0B1520', type: '#0F8A5F',
+      sel: '#D6E2FB', cur: '#2F62E8', lineNo: '#8A97A8',
+      title: ['#E3E9F0', '#14202E'], menu: ['#E3E9F0', '#14202E'], menuSel: ['#2F62E8', '#FFFFFF'],
+      status: ['#2F62E8', '#FFFFFF'], side: ['#EEF2F6', '#14202E'], sideHead: ['#EEF2F6', '#5D6B7C'],
+      listSel: ['#D6E2FB', '#0B1520'], listIn: ['#E3E9F0', '#14202E'], hover: '#E3E9F0',
+      tabs: '#EEF2F6', tabAct: ['#FFFFFF', '#2F62E8'], tabIn: ['#EEF2F6', '#5D6B7C'],
+      border: '#CFD8E3', focus: '#2F62E8', input: ['#FFFFFF', '#14202E'], widget: ['#FFFFFF', '#14202E'],
+      panel: '#F7F9FB', term: ['#F7F9FB', '#14202E'], activity: ['#E3E9F0', '#5D6B7C']
+    }
+  },
+  {
+    // 2026-12-01: Cyber theme 5, approved in the mockup .code/prototipos/2026-11-28-temas-cyber.html (cryptography and ledger).
+    id: 'cipher', tecla: '', rotulo: 'CIPHER', nome: 'M80 Cipher Ledger', exibir: 'M80 Cipher Ledger', cyber: true,
+    descricao: 'Cryptography and ledger: graphite, gold and teal, hashes and chained blocks',
+    tipo: 'dark', fonte: 'Cascadia Code', cursor: 'line', piscar: 'smooth',
+    neutroSuave: '#15191C',
+    ansi: {
+      'terminal.ansiBlack': '#0C0F11', 'terminal.ansiRed': '#FF6B6B', 'terminal.ansiGreen': '#4FD1C5', 'terminal.ansiYellow': '#E8B54A',
+      'terminal.ansiBlue': '#7AA2D6', 'terminal.ansiMagenta': '#C9A7FF', 'terminal.ansiCyan': '#4FD1C5', 'terminal.ansiWhite': '#E6E9EC',
+      'terminal.ansiBrightBlack': '#5A646E', 'terminal.ansiBrightRed': '#FF8F8F', 'terminal.ansiBrightGreen': '#7FE0D6', 'terminal.ansiBrightYellow': '#F2CC7A',
+      'terminal.ansiBrightBlue': '#A3C0E6', 'terminal.ansiBrightMagenta': '#DCC5FF', 'terminal.ansiBrightCyan': '#7FE0D6', 'terminal.ansiBrightWhite': '#FFFFFF'
+    },
+    c: {
+      bg: '#101315', fg: '#E6E9EC', kw: '#E8B54A', str: '#4FD1C5', num: '#C9A7FF', cm: '#8B95A1', fn: '#FFFFFF', type: '#4FD1C5',
+      sel: '#2B3338', cur: '#E8B54A', lineNo: '#5A646E',
+      title: ['#1B2024', '#E6E9EC'], menu: ['#1B2024', '#E6E9EC'], menuSel: ['#E8B54A', '#151005'],
+      status: ['#E8B54A', '#151005'], side: ['#15191C', '#E6E9EC'], sideHead: ['#15191C', '#8B95A1'],
+      listSel: ['#2B3338', '#FFFFFF'], listIn: ['#1B2024', '#E6E9EC'], hover: '#1B2024',
+      tabs: '#15191C', tabAct: ['#101315', '#E8B54A'], tabIn: ['#15191C', '#8B95A1'],
+      border: '#2B3338', focus: '#4FD1C5', input: ['#0C0F11', '#E6E9EC'], widget: ['#15191C', '#E6E9EC'],
+      panel: '#101315', term: ['#0C0F11', '#E6E9EC'], activity: ['#1B2024', '#8B95A1']
+    }
   }
 ];
 

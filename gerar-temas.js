@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { TODOS: VISUAIS, CGA_ANSI } = require('./visuais');
+const { SPINNER } = require('./spinner');
 function lin(h) { return [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); }
 function luz(h) { const [r, g2, b] = lin(h); return 0.2126 * r + 0.7152 * g2 + 0.0722 * b; }
 function contraste(a, b) { const x = luz(a), y = luz(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
@@ -199,7 +200,7 @@ for (const v of VISUAIS.filter(x => x.moderno && !x.suave)) {
   const claude = {
     name: t.nome, base: escuro ? 'dark' : 'light',
     overrides: {
-      claude: t.ac, text: t.fg, inactive: t.mu, subtle: t.mu, promptBorder: t.ac, permission: t.ac, suggestion: t.k,
+      claude: t.ac, claudeShimmer: SPINNER[v.id].brilho, text: t.fg, inactive: t.mu, subtle: t.mu, promptBorder: t.ac, permission: t.ac, suggestion: t.k,
       success: escuro ? '#7BD88F' : '#1C7A45', error: escuro ? '#FF6B6B' : '#B3261E', warning: t.n,
       diffAdded: escuro ? '#1F4D2E' : '#C8E6D0', diffRemoved: escuro ? '#5A2328' : '#F5CDCD', userMessageBackground: t.s1
     }

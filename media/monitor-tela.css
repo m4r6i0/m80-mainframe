@@ -90,7 +90,9 @@ table.jobs { width: 100%; border-collapse: collapse; }
 .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .cartao { background: var(--cga-azul); color: #fff; border: 3px double #fff; padding: 4px 10px 8px; box-shadow: 7px 6px 0 #000; }
 .cartao h4 { margin: 0 0 4px; font-weight: normal; background: var(--cga-cinza); color: #000; padding: 0 6px; }
-.lin { display: grid; grid-template-columns: 74px minmax(0, 1fr) 52px; gap: 6px; align-items: center; }
+.lin { display: grid; grid-template-columns: minmax(74px, 13ch) minmax(0, 1fr) minmax(52px, max-content); gap: 6px; align-items: center; }
+/* label and value never break the line: what does not fit ends in "…" (the bars stay aligned) */
+.lin > span:first-child, .lin > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .barra { white-space: nowrap; overflow: hidden; letter-spacing: -1px; }
 .grande { font-size: 2em; color: var(--cga-amarelo); line-height: 1.1; }
 .alerta { animation: pisca 1s steps(1) infinite; }
@@ -300,7 +302,7 @@ button.q[data-h]:focus-visible, .ajuda-pop button:focus-visible { outline: 2px s
 .ajuda-pop.c .bt { background: var(--h-bt); color: var(--h-bt-t); }
 
 /* ---- skin of the current themes: colors, frames and buttons follow the VS Code theme; appearance only, nothing functional ---- */
-body[data-moderno="1"] {
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) {
   --mo-card: color-mix(in srgb, var(--vscode-editor-background) 80%, var(--vscode-list-activeSelectionBackground, #555));
   --mo-bd: var(--vscode-widget-border, var(--vscode-panel-border, #555));
   --mo-ac: var(--vscode-statusBar-background, var(--vscode-focusBorder));
@@ -311,54 +313,209 @@ body[data-moderno="1"] {
   --mo-dest: var(--vscode-focusBorder, var(--mo-ac));
   --cga-amarelo: var(--mo-dest); --cga-ciano: var(--mo-dest);
 }
-body[data-moderno="1"] :is(.abas button, .lista button, .cfg-vis .vis, .cfg-linha button, .acoes button, .transporte button, .ef-menu button, .cons-barra button, .b-limpar, .b-enviar, .teclas b, .cfg select, .ef-menu select, .filapop div) {
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) :is(.abas button, .lista button, .cfg-vis .vis, .cfg-linha button, .acoes button, .transporte button, .ef-menu button, .cons-barra button, .b-limpar, .b-enviar, .teclas b, .cfg select, .ef-menu select, .filapop div) {
   background: var(--mo-card); color: var(--mo-tx); box-shadow: none; border: 1px solid var(--mo-bd); border-radius: 6px; }
-body[data-moderno="1"] :is(.abas button .k, .lista button .r, .cfg-vis .vis .k, .cfg-cmd b) { color: var(--mo-dest); }
-body[data-moderno="1"] :is(.abas button.on, .lista button.sel, .cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on) { background: var(--mo-ac); color: var(--mo-acf); border-color: var(--mo-ac); }
-body[data-moderno="1"] :is(.abas button.on .k, .cfg-vis .vis.on .k) { color: var(--mo-acf); }
-body[data-moderno="1"] .abas button.alerta { background: #AA0000; color: #fff; }
-body[data-moderno="1"] :is(.no, .cartao, .pop, .detalhe, .lista) { background: var(--mo-card); color: var(--mo-tx); border: 1px solid var(--mo-bd); border-radius: 8px; box-shadow: none; }
-body[data-moderno="1"] .no.principal { border-color: var(--mo-dest); }
-body[data-moderno="1"] .no .t { color: var(--mo-dest); }
-body[data-moderno="1"] .no .a { color: var(--vscode-textLink-foreground, var(--mo-dest)); }
-body[data-moderno="1"] .no.feito { background: var(--vscode-editor-background); border-color: var(--mo-bd); }
-body[data-moderno="1"] .no.feito .t { color: var(--vscode-descriptionForeground, var(--mo-tx)); }
-body[data-moderno="1"] :is(.cartao h4, .pop-t) { background: var(--mo-tit); color: var(--mo-titf); border-radius: 6px 6px 0 0; }
-body[data-moderno="1"] .jobs th { background: var(--mo-tit); color: var(--mo-titf); }
-body[data-moderno="1"] .jobs tr.sel td { background: var(--mo-ac); color: var(--mo-acf); }
-body[data-moderno="1"] .cons-barra { background: var(--mo-tit); }
-body[data-moderno="1"] .cartao .grande, body[data-moderno="1"] .pop-a { color: var(--mo-dest); }
-body[data-moderno="1"] .acoes input { background: var(--vscode-input-background, var(--mo-card)); color: var(--vscode-input-foreground, var(--mo-tx)); border: 1px solid var(--mo-bd); border-radius: 6px; }
-body[data-moderno="1"] .ferr { box-shadow: none; border-radius: 4px; }
-body[data-moderno="1"] .lista .hist button { background: var(--mo-card); }
-body[data-moderno="1"] { --h-fundo: var(--mo-ac); --h-tinta: var(--mo-acf); --h-alto: var(--mo-dest); --h-foco: var(--mo-dest); --h-bt: var(--mo-ac); --h-bt-t: var(--mo-acf); }
-body[data-moderno="1"] button.q[data-h] { border-radius: 4px; }
-body[data-moderno="1"] .ajuda-pop { box-shadow: none; border: 1px solid var(--mo-bd); border-radius: 8px; background: var(--mo-card); color: var(--mo-tx); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) :is(.abas button .k, .lista button .r, .cfg-vis .vis .k, .cfg-cmd b) { color: var(--mo-dest); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) :is(.abas button.on, .lista button.sel, .cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on) { background: var(--mo-ac); color: var(--mo-acf); border-color: var(--mo-ac); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) :is(.abas button.on .k, .cfg-vis .vis.on .k) { color: var(--mo-acf); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .abas button.alerta { background: #AA0000; color: #fff; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) :is(.no, .cartao, .pop, .detalhe, .lista) { background: var(--mo-card); color: var(--mo-tx); border: 1px solid var(--mo-bd); border-radius: 8px; box-shadow: none; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .no.principal { border-color: var(--mo-dest); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .no .t { color: var(--mo-dest); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .no .a { color: var(--vscode-textLink-foreground, var(--mo-dest)); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .no.feito { background: var(--vscode-editor-background); border-color: var(--mo-bd); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .no.feito .t { color: var(--vscode-descriptionForeground, var(--mo-tx)); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) :is(.cartao h4, .pop-t) { background: var(--mo-tit); color: var(--mo-titf); border-radius: 6px 6px 0 0; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .jobs th { background: var(--mo-tit); color: var(--mo-titf); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .jobs tr.sel td { background: var(--mo-ac); color: var(--mo-acf); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .cons-barra { background: var(--mo-tit); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .cartao .grande, body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .pop-a { color: var(--mo-dest); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .acoes input { background: var(--vscode-input-background, var(--mo-card)); color: var(--vscode-input-foreground, var(--mo-tx)); border: 1px solid var(--mo-bd); border-radius: 6px; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .ferr { box-shadow: none; border-radius: 4px; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .lista .hist button { background: var(--mo-card); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) { --h-fundo: var(--mo-ac); --h-tinta: var(--mo-acf); --h-alto: var(--mo-dest); --h-foco: var(--mo-dest); --h-bt: var(--mo-ac); --h-bt-t: var(--mo-acf); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) button.q[data-h] { border-radius: 4px; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .ajuda-pop { box-shadow: none; border: 1px solid var(--mo-bd); border-radius: 8px; background: var(--mo-card); color: var(--mo-tx); }
 /* Recorder and outputs in the current themes: appearance only */
-body[data-moderno="1"] .pista .lbl { color: var(--mo-dest); }
-body[data-moderno="1"] .faixa { background: var(--vscode-editor-background); border: 1px solid var(--mo-bd); border-radius: 4px; }
-body[data-moderno="1"] .vu { background: var(--vscode-editor-background); border: 1px solid var(--mo-bd); border-radius: 4px; }
-body[data-moderno="1"] .vu i { background: var(--mo-card); }
-body[data-moderno="1"] .transporte button { box-shadow: none; }
-body[data-moderno="1"] .transporte .rec { background: #B3261E; color: #fff; border-color: #B3261E; }
-body[data-moderno="1"] .transporte .aovivo { background: var(--mo-ac); color: var(--mo-acf); border-color: var(--mo-ac); }
-body[data-moderno="1"] :is(.saida, .cons) { background: var(--vscode-editor-background); color: var(--mo-tx); border: 1px solid var(--mo-bd); border-radius: 6px; }
-body[data-moderno="1"] .cln, body[data-moderno="1"] .cln.c-claude { color: var(--vscode-descriptionForeground, var(--mo-tx)); }
-body[data-moderno="1"] .saida .etapa { color: var(--mo-dest); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .pista .lbl { color: var(--mo-dest); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .faixa { background: var(--vscode-editor-background); border: 1px solid var(--mo-bd); border-radius: 4px; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .vu { background: var(--vscode-editor-background); border: 1px solid var(--mo-bd); border-radius: 4px; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .vu i { background: var(--mo-card); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .transporte button { box-shadow: none; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .transporte .rec { background: #B3261E; color: #fff; border-color: #B3261E; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .transporte .aovivo { background: var(--mo-ac); color: var(--mo-acf); border-color: var(--mo-ac); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) :is(.saida, .cons) { background: var(--vscode-editor-background); color: var(--mo-tx); border: 1px solid var(--mo-bd); border-radius: 6px; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .cln, body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .cln.c-claude { color: var(--vscode-descriptionForeground, var(--mo-tx)); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .saida .etapa { color: var(--mo-dest); }
 /* log console in the current themes: no printer paper; theme background, text and ink. Same lines and filters.
    Tools keep the same color family (Read amber, Edit green, Bash blue, Grep purple, Agent red, Web cyan),
    in the readable tone of the terminal of the theme itself. */
-body[data-moderno="1"] .cabeca { display: none; }
-body[data-moderno="1"] .formulario { font-family: var(--vscode-editor-font-family); font-size: var(--vscode-editor-font-size); padding: 0 10px !important;
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .cabeca { display: none; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario { font-family: var(--vscode-editor-font-family); font-size: var(--vscode-editor-font-size); padding: 0 10px !important;
   background: var(--vscode-editor-background); color: var(--mo-tx); text-shadow: none; }
-body[data-moderno="1"] .formulario .cln, body[data-moderno="1"] .formulario .cln.corte, body[data-moderno="1"] .cursor { color: var(--mo-tx); }
-body[data-moderno="1"] .formulario .cln.c-claude, body[data-moderno="1"] .formulario .tk-outra { color: var(--vscode-descriptionForeground, var(--mo-tx)); }
-body[data-moderno="1"] .formulario .cln.c-aviso, body[data-moderno="1"] .formulario .tk-erro { color: var(--vscode-terminal-ansiRed, #FF6B6B); }
-body[data-moderno="1"] .formulario .tk-Read { color: color-mix(in srgb, var(--vscode-terminal-ansiYellow) 85%, var(--mo-tx)); }
-body[data-moderno="1"] .formulario :is(.tk-Edit, .tk-Write, .tk-NotebookEdit) { color: color-mix(in srgb, var(--vscode-terminal-ansiGreen) 85%, var(--mo-tx)); }
-body[data-moderno="1"] .formulario :is(.tk-Bash, .tk-PowerShell) { color: color-mix(in srgb, var(--vscode-terminal-ansiBlue) 85%, var(--mo-tx)); }
-body[data-moderno="1"] .formulario :is(.tk-Grep, .tk-Glob) { color: color-mix(in srgb, var(--vscode-terminal-ansiMagenta) 85%, var(--mo-tx)); }
-body[data-moderno="1"] .formulario :is(.tk-Agent, .tk-Task) { color: color-mix(in srgb, var(--vscode-terminal-ansiRed) 85%, var(--mo-tx)); }
-body[data-moderno="1"] .formulario :is(.tk-WebFetch, .tk-WebSearch) { color: color-mix(in srgb, var(--vscode-terminal-ansiCyan) 85%, var(--mo-tx)); }
-body[data-moderno="1"] .formulario .cln { text-overflow: ellipsis; }
-body[data-moderno="1"] .cons-barra { background: var(--vscode-editor-background); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario .cln, body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario .cln.corte, body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .cursor { color: var(--mo-tx); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario .cln.c-claude, body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario .tk-outra { color: var(--vscode-descriptionForeground, var(--mo-tx)); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario .cln.c-aviso, body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario .tk-erro { color: var(--vscode-terminal-ansiRed, #FF6B6B); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario .tk-Read { color: color-mix(in srgb, var(--vscode-terminal-ansiYellow) 85%, var(--mo-tx)); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario :is(.tk-Edit, .tk-Write, .tk-NotebookEdit) { color: color-mix(in srgb, var(--vscode-terminal-ansiGreen) 85%, var(--mo-tx)); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario :is(.tk-Bash, .tk-PowerShell) { color: color-mix(in srgb, var(--vscode-terminal-ansiBlue) 85%, var(--mo-tx)); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario :is(.tk-Grep, .tk-Glob) { color: color-mix(in srgb, var(--vscode-terminal-ansiMagenta) 85%, var(--mo-tx)); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario :is(.tk-Agent, .tk-Task) { color: color-mix(in srgb, var(--vscode-terminal-ansiRed) 85%, var(--mo-tx)); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario :is(.tk-WebFetch, .tk-WebSearch) { color: color-mix(in srgb, var(--vscode-terminal-ansiCyan) 85%, var(--mo-tx)); }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .formulario .cln { text-overflow: ellipsis; }
+body:is([data-moderno="1"], [data-sdsf="1"], [data-cyber]) .cons-barra { background: var(--vscode-editor-background); }
+
+/* ---- SDSF 3270 theme: the console becomes a text terminal. Action bar instead of buttons, dashed rules instead of frames,
+   uppercase headings, block cursor. Colors come from the ANSI colors of the theme (normal or soft). Appearance only. ---- */
+body[data-sdsf="1"] {
+  --s-g: var(--vscode-terminal-ansiGreen, #3CF53C); --s-t: var(--vscode-terminal-ansiCyan, #3BE6E6); --s-y: var(--vscode-terminal-ansiYellow, #FFE64D);
+  --s-r: var(--vscode-terminal-ansiRed, #FF4040); --s-p: var(--vscode-terminal-ansiMagenta, #FF72D0); --s-b: var(--vscode-terminal-ansiBlue, #6F8CFF); --s-w: var(--vscode-terminal-ansiWhite, #F4F4F4);
+  --mo-card: transparent; --mo-bd: var(--s-t); --mo-dest: var(--s-y); --mo-tit: transparent; --mo-titf: var(--s-t); --mo-tx: var(--s-g);
+  --mo-ac: var(--s-t); --mo-acf: #000; --cga-amarelo: var(--s-t); --cga-ciano: var(--s-t);
+  font-family: var(--vscode-editor-font-family), Consolas, monospace; }
+body[data-sdsf="1"] :is(.abas button, .lista button, .cfg-vis .vis, .cfg-linha button, .acoes button, .transporte button, .ef-menu button, .cons-barra button, .b-limpar, .b-enviar, .teclas b, .cfg select, .ef-menu select, .filapop div) {
+  background: transparent; color: var(--s-t); border: 0; border-radius: 0; padding-inline: 0; }
+body[data-sdsf="1"] .abas { gap: 0 18px; border-bottom: 1px dashed var(--s-t); padding-bottom: 3px; background: var(--vscode-panel-background, #000); }
+body[data-sdsf="1"] .abas button .k { color: var(--s-t); text-decoration: underline; }
+body[data-sdsf="1"] .abas button:hover { background: var(--s-t); color: #000; }
+body[data-sdsf="1"] .abas button.on, body[data-sdsf="1"] :is(.lista button.sel, .cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on) { background: var(--s-t); color: #000; }
+body[data-sdsf="1"] .abas button.on .k { color: #000; }
+body[data-sdsf="1"] .abas .info { color: var(--s-b); }
+body[data-sdsf="1"] :is(.no, .cartao, .pop, .detalhe, .lista, .ajuda-pop, .faixa, .vu, .saida, .cons) { background: transparent; border: 0; border-top: 1px dashed var(--s-t); border-radius: 0; box-shadow: none; }
+body[data-sdsf="1"] :is(.cartao h4, .pop-t) { background: transparent; color: var(--s-t); border-radius: 0; text-transform: uppercase; }
+body[data-sdsf="1"] .jobs th { background: transparent; color: var(--s-t); text-transform: uppercase; border-bottom: 1px dashed var(--s-t); }
+body[data-sdsf="1"] .jobs tr.sel td { background: var(--s-g); color: #000; }
+body[data-sdsf="1"] .cartao .grande, body[data-sdsf="1"] .pop-a { color: var(--s-p); }
+body[data-sdsf="1"] .no.principal { border-color: var(--s-y); }
+body[data-sdsf="1"] .no .t { color: var(--s-t); }
+body[data-sdsf="1"] .no .a { color: var(--s-w); }
+body[data-sdsf="1"] .pista .lbl { color: var(--s-t); }
+body[data-sdsf="1"] .cursor, body[data-sdsf="1"] .acoes input { background: transparent; color: var(--s-w); border: 0; border-bottom: 1px solid var(--s-g); border-radius: 0; caret-color: var(--s-g); }
+body[data-sdsf="1"] .cursor { display: inline-block; background: var(--s-g); animation: sdsf-pisca 1.05s steps(1) infinite; }
+@keyframes sdsf-pisca { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { body[data-sdsf="1"] .cursor { animation: none; } }
+/* tool log (right column of the Map): the lower SDSF pane */
+body[data-sdsf="1"] .cons-barra { border-bottom: 1px dashed var(--s-t); }
+body[data-sdsf="1"] .formulario .cln { color: var(--s-g); }
+body[data-sdsf="1"] .formulario .cln.c-claude, body[data-sdsf="1"] .formulario .tk-outra { color: var(--s-b); }
+body[data-sdsf="1"] .formulario .cln.c-aviso, body[data-sdsf="1"] .formulario .tk-erro { color: var(--s-r); }
+body[data-sdsf="1"] .formulario .tk-Read { color: var(--s-y); }
+body[data-sdsf="1"] .formulario :is(.tk-Edit, .tk-Write, .tk-NotebookEdit) { color: var(--s-g); }
+body[data-sdsf="1"] .formulario :is(.tk-Bash, .tk-PowerShell) { color: var(--s-w); }
+body[data-sdsf="1"] .formulario :is(.tk-Grep, .tk-Glob) { color: var(--s-p); }
+body[data-sdsf="1"] .formulario :is(.tk-Agent, .tk-Task) { color: var(--s-r); }
+body[data-sdsf="1"] .formulario :is(.tk-WebFetch, .tk-WebSearch) { color: var(--s-t); }
+/* SDSF 3270: About (SYSTEM INFO) with dashed rules and text colors, no white double frame and no gray footer */
+body[data-sdsf="1"] .bios { border: 0; border-top: 1px dashed var(--s-t); border-bottom: 1px dashed var(--s-t); }
+body[data-sdsf="1"] .bios > div { border-right: 1px dashed var(--s-t); }
+body[data-sdsf="1"] .bios > div:last-child { border-right: 0; }
+body[data-sdsf="1"] .bios-cab { color: var(--s-t); }
+body[data-sdsf="1"] .bios-cab small { color: var(--s-b); }
+body[data-sdsf="1"] .bios h3 { color: var(--s-t); }
+body[data-sdsf="1"] .kv .k { color: var(--s-w); } body[data-sdsf="1"] .kv .pt { color: var(--s-b); } body[data-sdsf="1"] .kv .v { color: var(--s-y); }
+body[data-sdsf="1"] .pc .ok { color: var(--s-g); } body[data-sdsf="1"] .pc .av { color: var(--s-y); }
+body[data-sdsf="1"] .bios-pe { background: transparent; color: var(--s-w); }
+body[data-sdsf="1"] .bios-pe b { color: var(--s-t); text-shadow: none; }
+body[data-sdsf="1"] .bios-pe .dir { color: var(--s-b); }
+/* SDSF 3270: selected Jobs row in a green block, every text in it black (the "done" status disappeared green on green) */
+body[data-sdsf="1"] .jobs tr.sel td, body[data-sdsf="1"] .jobs tr.sel td * { color: #000; }
+/* SDSF 3270: Recorder timeline blocks in the 7 terminal colors, black text, no CGA shadow */
+body[data-sdsf="1"] .clip { color: #000; box-shadow: none; text-overflow: clip; }
+body[data-sdsf="1"] :is(.f-Bash, .f-PowerShell) { background: var(--s-w); } body[data-sdsf="1"] :is(.f-Edit, .f-Write, .f-NotebookEdit) { background: var(--s-g); }
+body[data-sdsf="1"] .f-Read { background: var(--s-y); } body[data-sdsf="1"] :is(.f-Grep, .f-Glob) { background: var(--s-p); }
+body[data-sdsf="1"] :is(.f-Agent, .f-Task) { background: var(--s-r); } body[data-sdsf="1"] :is(.f-WebFetch, .f-WebSearch) { background: var(--s-t); } body[data-sdsf="1"] .f-outra { background: var(--s-b); }
+
+/* ---- Cyber 1, Neon District: "Holo" console shape (mockup 2026-11-28-temas-cyber.html). Chamfered frames with inner glow,
+   slanted tabs, light halo on the text. Colors come from the theme (status bar = magenta, focus = cyan). Appearance only. ---- */
+body[data-cyber=neon] { --cy-a1: var(--vscode-statusBar-background, #FF2BD6); --cy-a1f: var(--vscode-statusBar-foreground, #120018); --cy-a2: var(--vscode-focusBorder, #00E5FF);
+  --mo-bd: color-mix(in srgb, var(--cy-a1) 55%, transparent); --mo-dest: var(--cy-a2); --mo-tit: transparent; --mo-titf: var(--cy-a2); text-shadow: 0 0 6px color-mix(in srgb, currentColor 30%, transparent); }
+body[data-cyber=neon] :is(.cartao, .no, .pop, .detalhe, .lista, .cons, .faixa, .saida, .vu) { border-radius: 0; border: 1px solid var(--mo-bd);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); box-shadow: inset 0 0 18px color-mix(in srgb, var(--cy-a1) 18%, transparent); }
+body[data-cyber=neon] :is(.cartao h4, .pop-t) { background: transparent; color: var(--cy-a2); letter-spacing: .1em; border-radius: 0; }
+body[data-cyber=neon] .abas button { transform: skewX(-14deg); border-radius: 0; }
+body[data-cyber=neon] .abas button.on { background: var(--cy-a1); color: var(--cy-a1f); box-shadow: 0 0 12px var(--cy-a1); }
+body[data-cyber=neon] .abas button.on .k { color: var(--cy-a1f); }
+body[data-cyber=neon] :is(.abas button, .lista button, .cfg-vis .vis, .cfg-linha button, .acoes button, .transporte button, .cons-barra button) { border-radius: 0; }
+body[data-cyber=neon] :is(.cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on, .lista button.sel) { background: var(--cy-a1); color: var(--cy-a1f); }
+body[data-cyber=neon] .jobs tr.sel td { background: color-mix(in srgb, var(--cy-a1) 35%, transparent); }
+body[data-cyber=neon] .cartao h4 { animation: cy-letreiro 7s infinite; }
+@keyframes cy-letreiro { 0%, 91%, 100% { opacity: 1; } 92% { opacity: .35; } 93% { opacity: 1; } 95% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { body[data-cyber=neon] .cartao h4 { animation: none; } }
+/* Neon District, validation 1 (28/11): About in the Holo shape, opaque tab bar while scrolling, readable selected Jobs row */
+body[data-cyber] .abas { background: var(--vscode-panel-background, var(--vscode-editor-background)); }
+body[data-cyber=neon] .bios { border: 1px solid var(--mo-bd); box-shadow: inset 0 0 18px color-mix(in srgb, var(--cy-a1) 18%, transparent);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+body[data-cyber=neon] .bios > div { border-right: 1px solid var(--mo-bd); }
+body[data-cyber=neon] .bios > div:last-child { border-right: 0; }
+body[data-cyber=neon] :is(.bios-cab, .bios h3) { color: var(--cy-a2); }
+body[data-cyber=neon] .bios-pe { background: transparent; color: var(--vscode-editor-foreground); border-top: 1px solid var(--mo-bd); }
+body[data-cyber=neon] .bios-pe b { color: var(--cy-a1); text-shadow: 0 0 6px var(--cy-a1); }
+body[data-cyber=neon] .jobs tr.sel td, body[data-cyber=neon] .jobs tr.sel td * { background: var(--cy-a1); color: var(--cy-a1f); }
+
+/* ---- Cyber 2, SOC Watch: "SIEM" console shape (mockup 2026-11-28-temas-cyber.html). Dense panels with a severity stripe on the
+   left, compact uppercase tabs, small rounded corners. Colors come from the theme (status bar = blue, focus = teal). Appearance only. ---- */
+body[data-cyber=soc] { --cy-a1: var(--vscode-statusBar-background, #3D8BFF); --cy-a1f: var(--vscode-statusBar-foreground, #FFFFFF); --cy-a2: var(--vscode-focusBorder, #19D3C5);
+  --mo-bd: #1E3556; --mo-dest: var(--cy-a2); --mo-tit: transparent; --mo-titf: var(--cy-a2); }
+body[data-cyber=soc] :is(.cartao, .no, .pop, .detalhe, .lista, .cons, .faixa, .saida, .vu, .bios) { border-radius: 6px; border: 1px solid var(--mo-bd); border-left: 3px solid var(--cy-a1); box-shadow: none; }
+body[data-cyber=soc] :is(.cartao h4, .pop-t, .bios h3, .bios-cab) { background: transparent; color: var(--cy-a2); text-transform: uppercase; letter-spacing: .08em; font-size: .92em; border-radius: 0; }
+body[data-cyber=soc] .abas button { border-radius: 4px; text-transform: uppercase; font-size: .9em; letter-spacing: .04em; }
+body[data-cyber=soc] :is(.abas button.on, .cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on, .lista button.sel) { background: var(--cy-a1); color: var(--cy-a1f); }
+body[data-cyber=soc] .abas button.on .k { color: var(--cy-a1f); }
+body[data-cyber=soc] .bios > div { border-right: 1px solid var(--mo-bd); }
+body[data-cyber=soc] .bios > div:last-child { border-right: 0; }
+body[data-cyber=soc] .bios-pe { background: transparent; color: var(--vscode-editor-foreground); border-top: 1px solid var(--mo-bd); }
+body[data-cyber=soc] .bios-pe b { color: var(--cy-a2); text-shadow: none; }
+body[data-cyber=soc] .jobs tr.sel td, body[data-cyber=soc] .jobs tr.sel td * { background: var(--cy-a1); color: var(--cy-a1f); }
+
+/* ---- Cyber 3, Red Cell: "Dossier" console shape (mockup 2026-11-28-temas-cyber.html). Uppercase tabs with an outline, square
+   markers, dashed rules, red on graphite. Colors come from the theme (status bar = red, focus = orange). Appearance only. ---- */
+body[data-cyber=red] { --cy-a1: var(--vscode-statusBar-background, #E0262F); --cy-a1f: var(--vscode-statusBar-foreground, #FFFFFF); --cy-a2: var(--vscode-focusBorder, #FF7A1A);
+  --mo-bd: #3A3232; --mo-dest: var(--cy-a1); --mo-tit: transparent; --mo-titf: var(--cy-a1); }
+body[data-cyber=red] :is(.cartao, .no, .pop, .detalhe, .lista, .cons, .faixa, .saida, .vu, .bios) { border-radius: 0; border: 1px dashed var(--mo-bd); box-shadow: none; }
+body[data-cyber=red] :is(.cartao h4, .pop-t, .bios h3, .bios-cab) { background: transparent; color: var(--cy-a1); text-transform: uppercase; letter-spacing: .12em; border-radius: 0; }
+body[data-cyber=red] :is(.cartao h4, .bios h3)::before { content: "■ "; color: var(--cy-a1); }
+body[data-cyber=red] :is(.cy-tt span:first-child, .jogo .ct)::before { content: "■ "; color: var(--cy-a1); }
+body[data-cyber=red] .abas button { border-radius: 0; text-transform: uppercase; letter-spacing: .12em; }
+body[data-cyber=red][data-cyber] .abas button.on { background: transparent; color: var(--cy-a1); outline: 2px solid var(--cy-a1); outline-offset: -2px; border-color: var(--cy-a1); }
+body[data-cyber=red][data-cyber] .abas button.on .k { color: var(--cy-a1); }
+body[data-cyber=red] :is(.cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on, .lista button.sel) { background: var(--cy-a1); color: var(--cy-a1f); }
+body[data-cyber=red] .bios > div { border-right: 1px dashed var(--mo-bd); }
+body[data-cyber=red] .bios > div:last-child { border-right: 0; }
+body[data-cyber=red] .bios-pe { background: transparent; color: var(--vscode-editor-foreground); border-top: 1px dashed var(--mo-bd); }
+body[data-cyber=red] .bios-pe b { color: var(--cy-a1); text-shadow: none; }
+body[data-cyber=red] .jobs tr.sel td, body[data-cyber=red] .jobs tr.sel td * { background: var(--cy-a1); color: var(--cy-a1f); }
+
+/* ---- Cyber 4, Zero Trust: "Clean cards" console shape (mockup 2026-11-28-temas-cyber.html). The only light Cyber theme: rounded
+   corners, pill tabs, lock seals and policy chips. Colors come from the theme (status bar = blue, focus = blue). Appearance only. ---- */
+body[data-cyber=zero] { --cy-a1: var(--vscode-statusBar-background, #2F62E8); --cy-a1f: var(--vscode-statusBar-foreground, #FFFFFF); --cy-a2: #0F8A5F;
+  --mo-bd: #CFD8E3; --mo-dest: var(--cy-a1); --mo-tit: transparent; --mo-titf: var(--cy-a1); }
+body[data-cyber=zero] :is(.cartao, .no, .pop, .detalhe, .lista, .cons, .faixa, .saida, .vu, .bios) { border-radius: 12px; border: 1px solid var(--mo-bd); box-shadow: 0 1px 2px rgba(20, 32, 46, .06); }
+body[data-cyber=zero] :is(.cartao h4, .pop-t, .bios h3, .bios-cab) { background: transparent; color: var(--cy-a1); border-radius: 12px 12px 0 0; }
+body[data-cyber=zero] :is(.cartao h4, .bios h3)::before { content: "🔒 "; font-size: .85em; }
+body[data-cyber=zero] .abas button { border-radius: 999px; }
+body[data-cyber=zero][data-cyber] .abas button.on { background: var(--cy-a1); color: var(--cy-a1f); border-color: var(--cy-a1); }
+body[data-cyber=zero][data-cyber] .abas button.on .k { color: var(--cy-a1f); }
+body[data-cyber=zero] :is(.cfg-vis .vis, .cfg-linha button, .cons-barra button, .lista button) { border-radius: 999px; }
+body[data-cyber=zero] :is(.cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on, .lista button.sel) { background: var(--cy-a1); color: var(--cy-a1f); }
+body[data-cyber=zero] .bios > div { border-right: 1px solid var(--mo-bd); }
+body[data-cyber=zero] .bios > div:last-child { border-right: 0; }
+body[data-cyber=zero] .bios-pe { background: transparent; color: var(--vscode-editor-foreground); border-top: 1px solid var(--mo-bd); }
+body[data-cyber=zero] .bios-pe b { color: var(--cy-a1); text-shadow: none; }
+body[data-cyber=zero] .jobs tr.sel td, body[data-cyber=zero] .jobs tr.sel td * { background: var(--cy-a1); color: var(--cy-a1f); }
+
+/* ---- Cyber 5, Cipher Ledger: "Ledger" console shape (mockup 2026-11-28-temas-cyber.html). Thin rules, gold hash columns, underlined
+   active tab, almost no frame. Colors come from the theme (status bar = gold, focus = teal). Appearance only. ---- */
+body[data-cyber=cipher] { --cy-a1: var(--vscode-statusBar-background, #E8B54A); --cy-a1f: var(--vscode-statusBar-foreground, #151005); --cy-a2: var(--vscode-focusBorder, #4FD1C5);
+  --mo-bd: #2B3338; --mo-dest: var(--cy-a1); --mo-tit: transparent; --mo-titf: var(--cy-a1); }
+body[data-cyber=cipher] :is(.cartao, .no, .pop, .detalhe, .lista, .cons, .faixa, .saida, .vu, .bios) { border-radius: 0; border: 0; border-left: 1px solid var(--mo-bd); box-shadow: none; }
+body[data-cyber=cipher] :is(.cartao h4, .pop-t, .bios h3, .bios-cab) { background: transparent; color: var(--cy-a1); border-bottom: 1px solid var(--mo-bd); border-radius: 0; }
+body[data-cyber=cipher] .abas button { border-radius: 0; background: transparent; border-color: transparent; }
+body[data-cyber=cipher][data-cyber] .abas button.on { background: transparent; color: var(--cy-a1); border-color: transparent; box-shadow: inset 0 -2px 0 var(--cy-a1); }
+body[data-cyber=cipher][data-cyber] .abas button.on .k { color: var(--cy-a1); }
+body[data-cyber=cipher] :is(.cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on, .lista button.sel) { background: var(--cy-a1); color: var(--cy-a1f); }
+body[data-cyber=cipher] .jobs td:first-child { color: var(--cy-a1); }
+body[data-cyber=cipher] .bios > div { border-right: 1px solid var(--mo-bd); }
+body[data-cyber=cipher] .bios > div:last-child { border-right: 0; }
+body[data-cyber=cipher] .bios-pe { background: transparent; color: var(--vscode-editor-foreground); border-top: 1px solid var(--mo-bd); }
+body[data-cyber=cipher] .bios-pe b { color: var(--cy-a1); text-shadow: none; }
+body[data-cyber=cipher] .jobs tr.sel td, body[data-cyber=cipher] .jobs tr.sel td * { background: var(--cy-a1); color: var(--cy-a1f); }

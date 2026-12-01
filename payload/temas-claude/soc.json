@@ -1,0 +1,20 @@
+{
+  "name": "SOC Watch",
+  "base": "dark",
+  "overrides": {
+    "claude": "#3D8BFF",
+    "claudeShimmer": "#A8CBFF",
+    "text": "#D6E2F5",
+    "inactive": "#7F93B3",
+    "subtle": "#7F93B3",
+    "promptBorder": "#19D3C5",
+    "permission": "#19D3C5",
+    "suggestion": "#FFB020",
+    "success": "#2FD27A",
+    "error": "#FF4D5E",
+    "warning": "#FFB020",
+    "diffAdded": "#123A2A",
+    "diffRemoved": "#4A1A22",
+    "userMessageBackground": "#0C1A2D"
+  }
+}

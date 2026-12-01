@@ -2,11 +2,11 @@
 
 ![The M80 Console while Claude Code works: live map of tools, the Arcade window and the event log](images/console.gif)
 
-Retro 1980s and clean modern themes for VS Code, a live console for [Claude Code](https://claude.com/claude-code), and a one-click installer for the M80 Claude Code components. Windows 10/11, VS Code 1.85 or newer.
+Retro 1980s, mainframe, cyber and clean modern themes for VS Code, a live console for [Claude Code](https://claude.com/claude-code), and a one-click installer for the M80 Claude Code components. Windows 10/11, VS Code 1.85 or newer.
 
 M80 Mainframe has three parts. You can use the first two without Claude Code.
 
-1. **34 color themes** (17 looks, each in an original and a soft version) and a menu to switch between them.
+1. **46 color themes** (23 looks, each in an original and a soft version) and a menu to switch between them.
 2. **The M80 Console**: a panel next to your terminal that shows what Claude Code is doing, what it costs and how full its context is, with a map, an arcade and several tools.
 3. **The M80 components for Claude Code** (optional, installed only if you say yes): hooks, the `m80-motor` plugin, Claude themes, a project template and IBM fonts.
 
@@ -14,13 +14,26 @@ M80 Mainframe has three parts. You can use the first two without Claude Code.
 
 ## Themes
 
-Seven retro looks and ten modern ones. Every look has an **original** and a **soft** version (same colors, lower contrast for long sessions).
+Seven retro looks, a z/OS mainframe look, five cyber looks and ten modern ones. Every look has an **original** and a **soft** version (same colors, lower contrast for long sessions).
 
-| Retro | Modern |
-|---|---|
-| Clipper Summer 87, Turbo Pascal 7, Norton Commander 5, Green Phosphor 5151, dBase III Amber, LapLink White Paper, Quarterdeck Manifest | Graphite, Midnight, Daylight, Porcelain, Forest, Dusk, Ember, Ocean, Contrast, Mist |
+| Retro | Mainframe and Cyber | Modern |
+|---|---|---|
+| Clipper Summer 87, Turbo Pascal 7, Norton Commander 5, Green Phosphor 5151, dBase III Amber, LapLink White Paper, Quarterdeck Manifest | z/OS SDSF 3270, Neon District, SOC Watch, Red Cell, Zero Trust, Cipher Ledger | Graphite, Midnight, Daylight, Porcelain, Forest, Dusk, Ember, Ocean, Contrast, Mist |
 
 The switch changes the whole editor, the terminal colors and the M80 Console together.
+
+The mainframe and cyber looks go further: each one also brings its own Map view, its own window beside the Map (in place of the Arcade), its own console shape, its own Claude status bar and, optionally, its own Claude Code theme.
+
+| Look | Map | Window beside the Map | Console shape |
+|---|---|---|---|
+| z/OS SDSF 3270 | Agents as jobs, with the job log | Arcade in 3270 colors | Green-screen panels and an action bar |
+| Neon District | Skyline: project folders as buildings, agents as drones | Ice Breaker | Holo frames and neon glow |
+| SOC Watch | Network topology: hosts appear as Claude touches them, folders become sub-networks | Threat Feed | Dense SIEM panels with a severity stripe |
+| Red Cell | Kill chain: each tool falls in its attack step | Packet Sniffer | Dossier: outlined uppercase tabs, dashed rules |
+| Zero Trust (light) | Trust zones: every action is a request checked at each gate | Handshake | Clean cards, pill tabs |
+| Cipher Ledger | Ledger chain: each action is a block that gains confirmations | Hash Miner | Ledger: thin rules, underlined active tab |
+
+In **Settings** you can keep the classic Map views instead (**Theme view**), put the Arcade back beside the Map (**Window beside the Map**) and choose whether the Claude Code theme follows the look (**Claude theme**).
 
 | | | |
 |---|---|---|
@@ -88,7 +101,7 @@ On the first run the extension **asks** whether to install these. Nothing is wri
 | **`m80-motor` plugin** | Picks the model and effort per request (simple work on a smaller model, hard work on a larger one), blocks destructive commands (recursive delete at the drive root, `git push --force`, `git reset --hard`, cloud write commands), shows a status bar (state, model, effort, context, cost, time) and guides the compaction summary. Commands: `/m80-modo`, `/m80-status`. |
 | **6 hooks** | Rules enforcement (blocks answers that claim a result without having run anything, blocks commits and deletions you did not ask for), task-completion gate, continuity summary on session start, project setup. |
 | **Project template** | New projects get a folder layout, a `CLAUDE.md` with working rules, three agents (`Explore`, `validador-visual`, `verificador`), the `/m80-faxina` memory cleanup skill and a Windows pitfalls guide. |
-| **17 Claude themes** | The same looks, for Claude Code's own interface. |
+| **23 Claude themes** | The same looks, for Claude Code's own interface. |
 | **8 IBM VGA fonts** | Px437 and PxPlus IBM VGA/EGA/MDA, for the retro looks. |
 
 Where it writes (all under your user profile): `~/.claude/hooks/m80/`, `~/.claude/themes/`, `~/.claude/m80/` and your user fonts. It **merges** hooks, the plugin and a local marketplace into `~/.claude/settings.json`, keeps everything that was already there and saves a backup next to it. It runs `claude plugin install m80-motor@m80` through the Claude CLI.
@@ -104,7 +117,11 @@ The installer works on **Windows only** for now. Themes and the console do not n
 | Setting | Values |
 |---|---|
 | `m80.monitor.layout` | `sinotico`, `teletexto`, `circuito`, `radar` |
-| `m80.monitor.forma` | `auto`, `manifest`, `fosforo`, `lotus`, `norton`, `moderna` |
+| `m80.monitor.forma` | `auto`, `manifest`, `fosforo`, `lotus`, `norton`, `moderna`, `sdsf`, `neon`, `soc`, `red`, `zero`, `cipher` |
+| `m80.monitor.vista` | `tema` (the look's own Map view), `classica` (the layout above) |
+| `m80.monitor.janela` | `tema` (the look's own window), `arcade` |
+| `m80.barra` | `auto` (follows the look) or a fixed Claude bar style; `/m80-barra` in the chat does the same and the most recent choice wins |
+| `m80.temaClaude` | `acompanha` (the Claude Code theme follows the look), `manual` |
 | `m80.efeitos.mapa` | none, or one of the arcade games and effects (desk trash, River Raid, Megamania, Keystone Kapers, Kaboom!, Missile Command, Pitfall!, Space Invaders, Frogger, Asteroids, Pong, Enduro, Pac-Man, Block Well, Blast, Fireworks Sky) |
 | `m80.efeitos.animar` | `sistema` (follow system), `sempre`, `nunca` |
 | `m80.monitor.arcade` | `shown`, `hidden` |

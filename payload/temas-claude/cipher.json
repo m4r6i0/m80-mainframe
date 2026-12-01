@@ -1,0 +1,20 @@
+{
+  "name": "Cipher Ledger",
+  "base": "dark",
+  "overrides": {
+    "claude": "#E8B54A",
+    "claudeShimmer": "#F5DEAE",
+    "text": "#E6E9EC",
+    "inactive": "#8B95A1",
+    "subtle": "#8B95A1",
+    "promptBorder": "#E8B54A",
+    "permission": "#4FD1C5",
+    "suggestion": "#4FD1C5",
+    "success": "#4FD1C5",
+    "error": "#FF6B6B",
+    "warning": "#E8B54A",
+    "diffAdded": "#173A36",
+    "diffRemoved": "#4A1E1E",
+    "userMessageBackground": "#15191C"
+  }
+}

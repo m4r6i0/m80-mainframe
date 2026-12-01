@@ -154,3 +154,57 @@ body[data-forma=moderna] .fxwin .ft { background: var(--m-painel); color: var(--
 .mock-radar .r-tela { border: 0; }
 .mock-radar .faixas.fx-cv { display: block; position: relative; border: 0; background: #0a0d12; min-width: 0; overflow: hidden; }
 .mock-radar .faixas.fx-cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* SDSF 3270 theme: text view (agents as jobs, tool summary). Colors come from the terminal ANSI colors of the theme, defined in monitor-tela.css. */
+.mock-sdsf { grid-template-columns: minmax(0, 1fr) auto; }
+.area.sdsf { font: 13px/1.3 var(--vscode-editor-font-family), Consolas, monospace; color: var(--s-g, #3CF53C); background: #000; padding: 6px 8px; overflow: hidden; align-content: start; }
+.area.sdsf .sl { white-space: pre; overflow: hidden; min-height: 1.3em; }
+.area.sdsf .sep { border-top: 1px dashed var(--s-t, #3BE6E6); margin: 5px 0; min-height: 0; }
+.area.sdsf :is(.t) { color: var(--s-t, #3BE6E6); } .area.sdsf .g { color: var(--s-g, #3CF53C); } .area.sdsf .y { color: var(--s-y, #FFE64D); }
+.area.sdsf .r { color: var(--s-r, #FF4040); } .area.sdsf .p { color: var(--s-p, #FF72D0); } .area.sdsf .b { color: var(--s-b, #6F8CFF); } .area.sdsf .w { color: var(--s-w, #F4F4F4); }
+.area.sdsf .u { text-decoration: underline; }
+body[data-forma=sdsf] .jogo { border: 1px solid var(--s-t, #3BE6E6); background: #000; }
+body[data-forma=sdsf] .mock .jogo .ct { background: transparent; color: var(--s-t, #3BE6E6); letter-spacing: .06em; }
+body[data-forma=sdsf] .fxwin { border: 1px solid var(--s-t, #3BE6E6); background: #000; }
+body[data-forma=sdsf] .fxwin .ft { background: transparent; color: var(--s-t, #3BE6E6); }
+
+/* Cyber themes: own Map on canvas (fills the area) with a title strip, and the window beside it (theme window or Arcade) */
+.mock-cy { grid-template-columns: minmax(0, 1fr) auto; }
+.area.cy { background: #000; }
+.area.cy canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.area.cy .cy-tt { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 8px; padding: 2px 8px; font: 600 11px var(--vscode-editor-font-family, Consolas), monospace; letter-spacing: .08em; color: var(--m-tinta); background: color-mix(in srgb, var(--m-barra) 85%, transparent); }
+.mock-cy .jogo .tela::after { content: none; }
+body[data-forma=neon] .mock .jogo { border: 1px solid #ff2bd6; background: #07040f; box-shadow: 0 0 14px rgba(255, 43, 214, .35), inset 0 0 14px rgba(255, 43, 214, .18);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+body[data-forma=neon] .mock .jogo .ct { background: transparent; color: #00e5ff; letter-spacing: .1em; }
+body[data-forma=neon] .area.cy .cy-tt { color: #00e5ff; background: rgba(26, 15, 51, .85); }
+body[data-forma=neon] .fxwin { border: 1px solid #ff2bd6; background: #07040f; }
+body[data-forma=neon] .fxwin .ft { background: transparent; color: #00e5ff; }
+
+/* SOC Watch: Map and window frames in the SIEM shape (severity stripe on the left) */
+body[data-forma=soc] .mock .jogo { border: 1px solid #1e3556; border-left: 3px solid #3d8bff; border-radius: 6px; background: #050d18; overflow: hidden; }
+body[data-forma=soc] .mock .jogo .ct { background: #10223a; color: #19d3c5; letter-spacing: .08em; text-transform: uppercase; }
+body[data-forma=soc] .area.cy .cy-tt { color: #19d3c5; background: rgba(16, 34, 58, .9); text-transform: uppercase; }
+body[data-forma=soc] .fxwin { border: 1px solid #1e3556; border-left: 3px solid #3d8bff; background: #050d18; }
+body[data-forma=soc] .fxwin .ft { background: #10223a; color: #19d3c5; }
+
+/* Red Cell: Map and window frames in the dossier shape (dashed graphite, red title) */
+body[data-forma=red] .mock .jogo { border: 1px dashed #3a3232; border-radius: 0; background: #0a0909; }
+body[data-forma=red] .mock .jogo .ct { background: transparent; color: #e0262f; letter-spacing: .12em; text-transform: uppercase; }
+body[data-forma=red] .area.cy .cy-tt { color: #e0262f; background: rgba(29, 26, 26, .92); text-transform: uppercase; letter-spacing: .12em; }
+body[data-forma=red] .fxwin { border: 1px dashed #3a3232; background: #0a0909; }
+body[data-forma=red] .fxwin .ft { background: transparent; color: #e0262f; }
+
+/* Zero Trust: Map and window frames as clean light cards (rounded corners, blue title) */
+body[data-forma=zero] .mock .jogo { border: 1px solid #cfd8e3; border-radius: 12px; background: #f7f9fb; overflow: hidden; box-shadow: 0 1px 2px rgba(20, 32, 46, .06); }
+body[data-forma=zero] .mock .jogo .ct { background: #ffffff; color: #2f62e8; border-radius: 12px 12px 0 0; }
+body[data-forma=zero] .area.cy .cy-tt { color: #2f62e8; background: rgba(255, 255, 255, .94); border-radius: 12px 12px 0 0; }
+body[data-forma=zero] .fxwin { border: 1px solid #cfd8e3; border-radius: 12px; background: #f7f9fb; }
+body[data-forma=zero] .fxwin .ft { background: #ffffff; color: #2f62e8; border-radius: 12px 12px 0 0; }
+
+/* Cipher Ledger: Map and window frames as a ledger (thin left rule, gold title, almost no frame) */
+body[data-forma=cipher] .mock .jogo { border: 0; border-left: 1px solid #2b3338; border-radius: 0; background: #0c0f11; }
+body[data-forma=cipher] .mock .jogo .ct { background: transparent; color: #e8b54a; border-bottom: 1px solid #2b3338; }
+body[data-forma=cipher] .area.cy .cy-tt { color: #e8b54a; background: rgba(21, 25, 28, .92); }
+body[data-forma=cipher] .fxwin { border: 0; border-left: 1px solid #2b3338; background: #0c0f11; }
+body[data-forma=cipher] .fxwin .ft { background: transparent; color: #e8b54a; border-bottom: 1px solid #2b3338; }

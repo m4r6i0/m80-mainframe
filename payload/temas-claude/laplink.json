@@ -3,6 +3,7 @@
   "base": "light-ansi",
   "overrides": {
     "claude": "#0000AA",
+    "claudeShimmer": "#00004C",
     "text": "#000000",
     "inactive": "#555555",
     "subtle": "#555555",

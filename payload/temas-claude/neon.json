@@ -1,0 +1,20 @@
+{
+  "name": "Neon District",
+  "base": "dark",
+  "overrides": {
+    "claude": "#FF2BD6",
+    "claudeShimmer": "#FFA0ED",
+    "text": "#ECE6FF",
+    "inactive": "#9D8CC9",
+    "subtle": "#9D8CC9",
+    "promptBorder": "#00E5FF",
+    "permission": "#00E5FF",
+    "suggestion": "#F5FF3B",
+    "success": "#3DFFB0",
+    "error": "#FF4D6D",
+    "warning": "#F5FF3B",
+    "diffAdded": "#1C3A33",
+    "diffRemoved": "#4A1830",
+    "userMessageBackground": "#120B24"
+  }
+}

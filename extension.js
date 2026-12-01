@@ -3,6 +3,7 @@
 // Switching changes the color theme and what a theme cannot change by itself: font, cursor and terminal.
 const vscode = require('vscode');
 const { VISUAIS: ORIGINAIS, TODOS: VISUAIS } = require('./visuais');
+const { SPINNER, ARQUIVO_CLAUDE } = require('./spinner');
 const { registrarMenu } = require('./menu');
 const { registrarMonitor } = require('./monitor');
 const { registrarInstalador } = require('./instalador');
@@ -28,10 +29,38 @@ async function aplicar(v, alvo) {
   await cfg('chat').update('fontFamily', fonte, destino);
   await cfg('chat.editor').update('fontFamily', fonte, destino);
   await cfg('m80').update('visual', v.id, destino);
+  gravarClaude(v, temaClaudeAcompanha());
   atualizarBarra();
 }
 
+// m80.temaClaude = acompanha: switching the look also switches the Claude terminal theme (approved on 2026-11-29; default "manual")
+const temaClaudeAcompanha = () => vscode.workspace.getConfiguration('m80').get('temaClaude', 'manual') === 'acompanha';
+
+// Claude terminal theme of the look: with acompanha, theme = "custom:<file>" in ~/.claude/settings.json (the slug is the file name in
+// ~/.claude/themes without .json), only when that file exists. The look verbs (spinnerVerbs) were dropped on 2026-11-29 at the user's
+// request: they do not show in the VS Code panel and nobody understood them; a spinnerVerbs written by M80 (mode replace with one of our
+// lists) is removed, any other one is left alone. Only these keys are touched; written through a temporary file + rename.
+function gravarClaude(v, acompanha) {
+  try {
+    const fs = require('fs'), path = require('path'), os = require('os');
+    const id = v.original || v.id;
+    const arq = path.join(os.homedir(), '.claude', 'settings.json'); if (!fs.existsSync(arq)) return;
+    const s = JSON.parse(fs.readFileSync(arq, 'utf8'));
+    const antes = JSON.stringify(s);
+    const sv = s.spinnerVerbs, nossos = Object.values(SPINNER).map(x => JSON.stringify(x.verbos));
+    if (sv && sv.mode === 'replace' && nossos.includes(JSON.stringify(sv.verbs))) delete s.spinnerVerbs;
+    const slug = ARQUIVO_CLAUDE[id] || id;
+    if (acompanha && fs.existsSync(path.join(os.homedir(), '.claude', 'themes', slug + '.json'))) s.theme = 'custom:' + slug;
+    if (JSON.stringify(s) === antes) return;
+    const tmp = arq + '.m80-tmp';
+    fs.writeFileSync(tmp, JSON.stringify(s, null, 2) + '\n');
+    fs.renameSync(tmp, arq);
+  } catch { /* invalid JSON or no permission: nothing is written */ }
+}
+
 let barra;
+let barraEm = 0; // when the Claude bar was last chosen in the Settings tab (kept in globalState)
+let estadoGlobal = null;
 // the m80-motor plugin reads this file to pick the "modern" bar on its own for the current themes
 function gravarTemaAtivo() {
   try {
@@ -41,7 +70,11 @@ function gravarTemaAtivo() {
     if (!require('fs').existsSync(dir)) return;
     const nome = String(vscode.workspace.getConfiguration('workbench').get('colorTheme') || '');
     const moderno = /^M80 (Graphite|Midnight|Daylight|Porcelain|Forest|Dusk|Ember|Ocean|Contrast|Mist)/i.test(nome);
-    require('fs').writeFileSync(require('path').join(dir, 'm80-tema.json'), JSON.stringify({ nome, moderno }));
+    // id of the look (without "-suave"): the plugin draws the look's own "working" line with it (approved on 2026-11-29)
+    const v = VISUAIS.find(x => x.nome === nome), id = v ? (v.original || v.id) : '';
+    // Claude bar chosen in the Settings tab and when (the plugin uses the most recent between this and /m80-barra)
+    const barraEscolhida = vscode.workspace.getConfiguration('m80').get('barra', 'auto');
+    require('fs').writeFileSync(require('path').join(dir, 'm80-tema.json'), JSON.stringify({ nome, moderno, id, barra: barraEscolhida, barraEm }));
   } catch { /* no folder or no permission: the bar keeps the default style */ }
 }
 
@@ -62,7 +95,7 @@ async function escolher() {
     visual: v
   });
   const SEP = vscode.QuickPickItemKind.Separator;
-  const itens = [{ label: 'Retro', kind: SEP }, ...ORIGINAIS.filter(v => !v.moderno).map(item), { label: 'Modern', kind: SEP }, ...ORIGINAIS.filter(v => v.moderno).map(item)];
+  const itens = [{ label: 'Retro', kind: SEP }, ...ORIGINAIS.filter(v => !v.moderno && !v.mainframe && !v.cyber).map(item), { label: 'Mainframe', kind: SEP }, ...ORIGINAIS.filter(v => v.mainframe).map(item), { label: 'Cyber', kind: SEP }, ...ORIGINAIS.filter(v => v.cyber).map(item), { label: 'Modern', kind: SEP }, ...ORIGINAIS.filter(v => v.moderno).map(item)];
   itens.push({ label: '', kind: SEP });
   itens.push({ label: '$(pin) Pin the current look to this project only', fixar: true });
   const escolhido = await vscode.window.showQuickPick(itens, {
@@ -107,6 +140,8 @@ function activate(context) {
   registrarMenu(context);
   registrarMonitor(context);
   registrarInstalador(context);
+  estadoGlobal = context.globalState;
+  barraEm = Number(estadoGlobal.get('m80.barraEm', 0)) || 0;
   barra = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1000);
   barra.command = 'm80.trocarVisual';
   atualizarBarra();
@@ -119,6 +154,10 @@ function activate(context) {
     ...ORIGINAIS.map(v => vscode.commands.registerCommand(`m80.visual.${v.id}`, () => aplicar(v))),
     vscode.workspace.onDidChangeConfiguration(e => {
       if (e.affectsConfiguration('workbench.colorTheme')) atualizarBarra();
+      // Claude bar chosen in Settings: records when, so the most recent choice (Settings or /m80-barra) wins
+      if (e.affectsConfiguration('m80.barra')) { barraEm = Date.now(); if (estadoGlobal) estadoGlobal.update('m80.barraEm', barraEm); atualizarBarra(); }
+      // turning "Follows the look" on applies the current look's Claude theme right away
+      if (e.affectsConfiguration('m80.temaClaude') && temaClaudeAcompanha()) { const v = visualAtual(); if (v) gravarClaude(v, true); }
     })
   );
 }

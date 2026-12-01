@@ -18,7 +18,7 @@
   const errosTela = [];
   const GIRO = ['|', '/', '-', '\\'];
   // names and keys from the glossary (.code/glossario-en.md); the internal id of each tab does not change
-  const ABAS = [['mapa', 'M', 'Map'], ['jobs', 'J', 'Jobs'], ['gravador', 'R', 'Recorder'], ['scripts', 'S', 'Scripts'], ['maquina', 'Y', 'System'], ['contexto', 'C', 'Context'], ['economia', 'V', 'Savings'], ['config', 'T', 'Settings'], ['sobre', 'A', 'About ?']];
+  const ABAS = [['mapa', 'M', 'Map'], ['jobs', 'J', 'Jobs'], ['gravador', 'R', 'Recorder'], ['scripts', 'S', 'Scripts'], ['maquina', 'Y', 'System'], ['contexto', 'C', 'Context'], ['economia', 'V', 'Savings'], ['config', 'T', 'Settings'], ['sobre', 'A', 'About']];
   // states written by m80-motor (values are pt-BR in the file; shown in English on screen)
   const ESTADOS = { pronto: 'done', pensando: 'thinking', ferramenta: 'tool', compactando: 'compacting', erro: 'error', aguardando: 'waiting' };
   const est = v => ESTADOS[v] || v || '';
@@ -506,7 +506,7 @@
   }
   // The frame (effect menu, button, console bar) is mounted once; the 1 s cycle only swaps
   // the map body and the console lines. Remounting everything closed the open <select> and swallowed clicks.
-  function montarMapa() {
+  function montarMapa(lay) {
     // v3: territorial Map, arcade window and themes come from the monitor-mapa.js module (ported from the prototype)
     // effect, shape and animations live in the Settings tab; here only the notice when animations are off
     elC.innerHTML = '<div class="mapa-cons"><div class="mapa-area" id="mapa-area">' +
@@ -514,7 +514,7 @@
       '<div id="mapa-v3"></div>' + q('mapa', 'Map').replace('class="q"', 'class="q q-mapa"') + '</div>' +
       // console in dot-matrix printer format: head bar + striped continuous form
       '<div class="cons"><div class="cons-barra" id="cons-barra"></div><div class="cabeca" id="cabeca"><span class="agulha"></span></div><div class="cons-linhas formulario" id="cl"></div></div></div>';
-    window.M80Mapa.montar(document.getElementById('mapa-v3'), layoutMontado || 'sinotico');
+    window.M80Mapa.montar(document.getElementById('mapa-v3'), lay || 'sinotico');
   }
   function atualizarMapa() {
     const ligado = podeAnimar();
@@ -765,7 +765,7 @@
   function irConfig() { ui.aba = 'config'; guardar(); desenhar(true); }
 
   // ---------- Settings: mounted once (selects are never recreated while open) ----------
-  const VISUAIS = [['clipper', 'F1', 'Clipper Summer 87'], ['turbo', 'F2', 'Turbo Pascal 7'], ['norton', 'F3', 'Norton Commander 5'], ['fosforo', 'F4', 'Green Phosphor'], ['ambar', 'F5', 'dBase Amber'], ['laplink', 'F6', 'LapLink'], ['manifest', 'F7', 'Quarterdeck Manifest'], ['graphite', '', 'Graphite'], ['midnight', '', 'Midnight'], ['daylight', '', 'Daylight'], ['porcelain', '', 'Porcelain'], ['forest', '', 'Forest'], ['dusk', '', 'Dusk'], ['ember', '', 'Ember'], ['ocean', '', 'Ocean'], ['contrast', '', 'Contrast'], ['mist', '', 'Mist']];
+  const VISUAIS = [['clipper', 'F1', 'Clipper Summer 87'], ['turbo', 'F2', 'Turbo Pascal 7'], ['norton', 'F3', 'Norton Commander 5'], ['fosforo', 'F4', 'Green Phosphor'], ['ambar', 'F5', 'dBase Amber'], ['laplink', 'F6', 'LapLink'], ['manifest', 'F7', 'Quarterdeck Manifest'], ['sdsf', 'F8', 'z/OS SDSF 3270'], ['neon', '', 'Neon District'], ['soc', '', 'SOC Watch'], ['red', '', 'Red Cell'], ['zero', '', 'Zero Trust'], ['cipher', '', 'Cipher Ledger'], ['graphite', '', 'Graphite'], ['midnight', '', 'Midnight'], ['daylight', '', 'Daylight'], ['porcelain', '', 'Porcelain'], ['forest', '', 'Forest'], ['dusk', '', 'Dusk'], ['ember', '', 'Ember'], ['ocean', '', 'Ocean'], ['contrast', '', 'Contrast'], ['mist', '', 'Mist']];
   // the theme name in VS Code is an identifier (workbench.colorTheme) and stays pt-BR; on screen, English
   const NOME_TEMA = [[/Fosforo Verde/, 'Green Phosphor'], [/Ambar dBase III/, 'dBase III Amber'], [/LapLink Papel Branco/, 'LapLink White Paper'], [/ Suave$/, ' Soft']];
   const nomeTema = n => NOME_TEMA.reduce((s, [re, en]) => s.replace(re, en), String(n || ''));
@@ -774,14 +774,22 @@
     elC.innerHTML = '<div class="cfg">' +
       '<div class="cartao"><h4> VS CODE LOOK ' + q('look', 'VS Code look') + '</h4><div class="cfg-vis">' +
         VISUAIS.map(([k, t, n]) => '<button class="vis" data-cmd="m80.visual.' + k + '" data-v="' + k + '"><span class="k">' + t + '</span> ' + n + '</button>').join('') +
-        '</div><div class="cfg-linha"><button data-cmd="m80.alternarSuave">◐ toggle original / soft</button></div><div class="cfg-nota" id="cfg-tema"></div></div>' +
+        '</div><div class="cfg-linha"><button data-cmd="m80.alternarSuave">◐ toggle original / soft</button></div>' +
+        '<div class="cfg-linha">Claude bar <select id="cfg-barra" data-cfg="barra">' + opcoes([['auto', 'Follows the look (auto)'], ['dbase', 'dBase'], ['turbo', 'Turbo'], ['medidor', 'Meter'], ['scoreboard', 'Scoreboard'], ['lotus', 'Lotus'], ['fosforo', 'Phosphor'], ['ambar', 'Amber'], ['papel', 'Paper'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon'], ['soc', 'SOC'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher'], ['moderna', 'Modern']]) + '</select></div>' +
+        '<div class="cfg-nota">The bar above the Claude message box. Follows the look: each look uses its own bar. /m80-barra in the chat does the same; the most recent choice wins.</div>' +
+        '<div class="cfg-linha">Claude theme <span id="cfg-tclaude">' + [['acompanha', 'Follows the look'], ['manual', 'Leave as is']].map(([k, n]) => '<button data-cfgv="temaClaude" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
+        '<div class="cfg-nota">Follows the look: switching the look also switches the Claude terminal theme. Leave as is: the Claude theme stays as you chose it with /theme.</div><div class="cfg-nota" id="cfg-tema"></div></div>' +
       '<div class="cartao"><h4> MAP LAYOUT ' + q('layout', 'Map layout') + '</h4><select id="cfg-layout" data-cfg="monitor.layout">' + opcoes(window.M80Mapa.layouts()) + '</select>' +
-        '<div class="cfg-nota">The game always has its own area; nothing covers the map. Default: Signal box panel.</div></div>' +
+        '<div class="cfg-nota">The game always has its own area; nothing covers the map. Default: Signal box panel.</div>' +
+        '<div class="cfg-linha">Theme view <span id="cfg-vista">' + [['tema', 'Theme\'s own'], ['classica', 'Classic views']].map(([k, n]) => '<button data-cfgv="monitor.vista" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
+        '<div class="cfg-nota">SDSF 3270 and the Cyber themes bring their own Map view. Classic views uses the layout above instead.</div></div>' +
       '<div class="cartao"><h4> CONSOLE SHAPE ' + q('shape', 'Console shape') + '</h4><select id="cfg-forma" data-cfg="monitor.forma">' + opcoes(window.M80Mapa.formas()) + '</select>' +
         '<div class="cfg-nota">Colors always come from the active theme. The shape changes borders, map, session marker, paper and effects. On Automatic, each M80 look uses its own.</div></div>' +
       '<div class="cartao"><h4> ARCADE ' + q('arcade', 'Arcade') + '</h4><div class="cfg-linha">Effect <select id="ef-sel">' + opcoes(EFEITOS) + '</select> <button data-testar class="b-rodar">▶ test</button> ' + q('jogo', 'selected game') + '</div>' +
         '<div class="cfg-linha">Arcade window in the Map <span id="cfg-arc">' + [['shown', 'Shown'], ['hidden', 'Hidden']].map(([k, n]) => '<button data-cfgv="monitor.arcade" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
         '<div class="cfg-nota">Hidden: the Map takes the space of the game window. The preview below stays here so you can still test the games.</div>' +
+        '<div class="cfg-linha">Window beside the Map <span id="cfg-jan">' + [['tema', 'Theme window'], ['arcade', 'Arcade']].map(([k, n]) => '<button data-cfgv="monitor.janela" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
+        '<div class="cfg-nota">The Cyber themes bring their own window (Ice Breaker, Threat Feed...). Arcade puts the games back.</div>' +
         '<div class="cfg-janela">' + window.M80Mapa.janela() + '</div></div>' +
       '<div class="cartao"><h4> ANIMATIONS ' + q('anim', 'Animations') + '</h4><div class="cfg-linha" id="cfg-anim">' +
         [['sistema', 'follow Windows'], ['sempre', 'always'], ['nunca', 'never']].map(([k, n]) => '<button data-cfgv="efeitos.animar" data-valor="' + k + '">' + n + '</button>').join('') +
@@ -797,13 +805,16 @@
     const c = (d && d.config) || {};
     window.M80Mapa.aplicar(d); window.M80Mapa.animar(podeAnimar()); window.M80Mapa.escolherEfeito(efAtual());
     const marcar = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el && v != null && el.value !== String(v)) el.value = String(v); };
-    marcar('cfg-forma', c.forma); marcar('cfg-layout', c.layout || 'sinotico'); marcar('ef-sel', efAtual()); marcar('cfg-rot', c.rotacao); marcar('cfg-max', c.maxConversas);
+    marcar('cfg-barra', c.barra || 'auto'); marcar('cfg-forma', c.forma); marcar('cfg-layout', c.layout || 'sinotico'); marcar('ef-sel', efAtual()); marcar('cfg-rot', c.rotacao); marcar('cfg-max', c.maxConversas);
     const base = String(c.visual || '').replace(/-suave$/, '');
     document.querySelectorAll('.cfg-vis .vis').forEach(b => b.classList.toggle('on', b.dataset.v === base));
     document.querySelectorAll('#cfg-anim button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.animar || 'sistema')));
     document.querySelectorAll('#cfg-arc button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.arcade || 'shown')));
+    document.querySelectorAll('#cfg-tclaude button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.temaClaude || 'manual')));
+    document.querySelectorAll('#cfg-vista button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.vista || 'tema')));
+    document.querySelectorAll('#cfg-jan button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.janela || 'tema')));
     const t = window.M80Mapa.tema();
-    document.getElementById('cfg-tema').textContent = 'Active: ' + (nomeTema(c.temaVSCode) || '—') + (/-suave$/.test(c.visual || '') ? ' (soft)' : '') + ' · shape in use: ' + t.forma;
+    document.getElementById('cfg-tema').textContent = 'Active: ' + (nomeTema(c.temaVSCode) || '—') + (/-suave$/.test(c.visual || '') ? ' (soft)' : '') + ' · shape in use: ' + t.forma;
     document.getElementById('cfg-anim-nota').textContent = podeAnimar() ? 'Animating now.' : 'Stopped now: Windows asks for less motion. Choose "always" to turn it on.';
   }
   elC.addEventListener('click', e => {
@@ -835,8 +846,12 @@
       return;
     }
     if (ui.aba === 'mapa') {
-      const lay = (d && d.config && d.config.layout) || 'sinotico';
-      if (abaMontada !== 'mapa' || !document.getElementById('mapa-v3') || layoutMontado !== lay) { layoutMontado = lay; montarMapa(); }
+      window.M80Mapa.aplicar(d); // the theme decides first: the SDSF 3270 theme brings its own view
+      // SDSF 3270 and the Cyber themes bring their own view (unless Classic views is chosen) and their own window (unless Arcade is chosen)
+      const cf = (d && d.config) || {}, fm = window.M80Mapa.tema().forma;
+      const lay = window.M80Mapa.propria(fm) && cf.vista !== 'classica' ? fm : cf.layout || 'sinotico';
+      const chave = lay + '|' + (cf.janela || 'tema');
+      if (abaMontada !== 'mapa' || !document.getElementById('mapa-v3') || layoutMontado !== chave) { layoutMontado = chave; montarMapa(lay); }
       abaMontada = 'mapa';
       atualizarMapa();
       return;
@@ -857,6 +872,9 @@
     // M80 looks with the CGA palette: the "?" help keeps the mockup colors (see monitor-tela.css)
     document.body.dataset.cga = /^M80 (Clipper|Turbo|Norton|LapLink|Quarterdeck)/.test((d.tema && d.tema.nome) || '') ? '1' : '';
     // current themes (Graphite, Midnight...): the console skin follows the theme colors (see monitor-tela.css)
+    document.body.dataset.sdsf = /SDSF 3270/i.test((d.tema && d.tema.nome) || '') ? '1' : '';
+    const cyb = [[/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher']].find(([re]) => re.test((d.tema && d.tema.nome) || ''));
+    if (cyb) document.body.dataset.cyber = cyb[1]; else delete document.body.dataset.cyber;
     document.body.dataset.moderno = /^M80 (Graphite|Midnight|Daylight|Porcelain|Forest|Dusk|Ember|Ocean|Contrast|Mist)/i.test((d.tema && d.tema.nome) || '') ? '1' : '';
     // each step isolated: an error in one does not stop the others, and shows up in the Map console
     for (const [nome, f] of [['tasks', detectarTarefas], ['drawing', desenhar], ['effects', detectarFins]]) {

@@ -1,0 +1,20 @@
+{
+  "name": "Zero Trust",
+  "base": "light",
+  "overrides": {
+    "claude": "#2F62E8",
+    "claudeShimmer": "#152C68",
+    "text": "#14202E",
+    "inactive": "#5D6B7C",
+    "subtle": "#5D6B7C",
+    "promptBorder": "#2F62E8",
+    "permission": "#2F62E8",
+    "suggestion": "#2F62E8",
+    "success": "#0F8A5F",
+    "error": "#C93030",
+    "warning": "#A35F00",
+    "diffAdded": "#C9E8DA",
+    "diffRemoved": "#F5CFCF",
+    "userMessageBackground": "#EEF2F6"
+  }
+}
