@@ -729,6 +729,8 @@
   const CMDS = [['/m80-modo', 'auto · economico · normal · maximo · fixo'], ['/m80-status', 'the router decision'], ['/m80-barra', 'dbase · scoreboard · lotus · turbo · medidor'], ['/m80-ficha', 'writes the handoff card now'], ['/m80-continuar', 'moves to a new conversation'], ['/m80-faxina', 'cleans up the memory budget']];
   const vers = () => { const s = (d && d.sobre) || {}; return { tpl: s.tpl || '—', ext: s.ext || '—', motor: s.motor || '—' }; };
   function kv(k, v, e) { return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="pt"></span><span class="v">' + esc(v) + '</span>' + (e !== undefined ? '<span class="e ' + (e === true ? 'ok' : 'av') + '">' + (e === true ? '[OK]' : e === false ? '[--]' : '—') + '</span>' : '') + '</div>'; }
+  // ASCII lettering of the SDSF 3270 mockup (telaAbout), on top of the About in every look (decided on 2026-12-02)
+  const LOGO_M80 = ["  __  __  ___   ___    __  __        _        __"," |  \\/  |( _ ) / _ \\  |  \\/  | __ _ (_) _ _  / _| _ _  __ _  _ __   ___"," | |\\/| |/ _ \\| (_) | | |\\/| |/ _` || || ' \\|  _|| '_|/ _` || '  \\ / -_)"," |_|  |_|\\___/ \\___/  |_|  |_|\\__,_||_||_||_||_|  |_|  \\__,_||_|_|_|\\___|"];
   function telaSobre() {
     const s = (d && d.sobre) || {};
     const V = vers();
@@ -741,6 +743,7 @@
     const tecla = (k, f, rot) => '<span data-doc="' + k + '"' + (docs[k] ? '' : ' class="apag" title="file not found"') + '><b>' + f + '</b> ' + rot + '</span>';
     const hOk = hooks.filter(h => h.ok).length;
     return '<div class="pc">' +
+      '<pre class="bios-cab m80-logo" aria-label="M80 Mainframe">' + LOGO_M80.map(esc).join('\n') + '</pre>' +
       '<div class="bios-cab">M80 SYSTEM INFO  ·  TEMPLATE ' + esc(V.tpl.toUpperCase()) + '  <small>(C) 1987-2026 M80 Software · M80 Mainframe extension console</small></div>' +
       '<div class="bios">' +
         '<div><h3>COMPONENTS ' + q('componentes', 'Components') + '</h3>' + kv('M80 Template', V.tpl, s.tplOk === true ? true : null) + kv('M80 Mainframe (extension)', V.ext, s.extOk === true ? true : null) +

@@ -7,6 +7,7 @@ const { SPINNER, ARQUIVO_CLAUDE } = require('./spinner');
 const { registrarMenu } = require('./menu');
 const { registrarMonitor } = require('./monitor');
 const { registrarInstalador } = require('./instalador');
+const { aplicarAparencia } = require('./aparencia');
 
 const ESCOPO_PADRAO = vscode.ConfigurationTarget.Global;
 
@@ -146,6 +147,19 @@ function activate(context) {
   barra.command = 'm80.trocarVisual';
   atualizarBarra();
   barra.show();
+  // the side bar opens on the M80 Manifest panel (the default asked by the user on 2026-12-02); m80.barraLateral = livre keeps VS Code's choice
+  if (vscode.workspace.getConfiguration('m80').get('barraLateral', 'manifest') === 'manifest') setTimeout(() => { vscode.commands.executeCommand('workbench.view.extension.m80').then(undefined, () => { /* optional */ }); }, 1500);
+  // first activation (decided by the user on 2026-12-02): the default look is M80 Quarterdeck Manifest. Applied once, and only
+  // when the active theme is not an M80 look, so a look the person already chose is never replaced
+  if (!estadoGlobal.get('m80.padraoAplicado')) {
+    estadoGlobal.update('m80.padraoAplicado', true);
+    if (!visualAtual()) { const manifest = ORIGINAIS.find(v => v.id === 'manifest'); if (manifest) aplicar(manifest).catch(() => { /* optional */ }); }
+  }
+  setTimeout(() => { aplicarAparencia(vscode, visualAtual(), estadoGlobal).catch(() => { /* optional */ }); }, 3000);
+  // Custom UI Style is off in Restricted Mode, and VS Code refuses to write the settings of an extension that is off:
+  // the interface look is written again as soon as it can be (folder trusted, or the extension turned on)
+  const reaplicar = () => { aplicarAparencia(vscode, visualAtual(), estadoGlobal).catch(() => { /* optional */ }); };
+  context.subscriptions.push(vscode.workspace.onDidGrantWorkspaceTrust(reaplicar), vscode.extensions.onDidChange(reaplicar));
   context.subscriptions.push(
     barra,
     vscode.commands.registerCommand('m80.trocarVisual', escolher),
@@ -153,7 +167,8 @@ function activate(context) {
     vscode.commands.registerCommand('m80.alternarSuave', alternarSuave),
     ...ORIGINAIS.map(v => vscode.commands.registerCommand(`m80.visual.${v.id}`, () => aplicar(v))),
     vscode.workspace.onDidChangeConfiguration(e => {
-      if (e.affectsConfiguration('workbench.colorTheme')) atualizarBarra();
+      if (e.affectsConfiguration('workbench.colorTheme')) { atualizarBarra(); aplicarAparencia(vscode, visualAtual(), estadoGlobal).catch(() => { /* optional */ }); }
+      if (e.affectsConfiguration('m80.aparencia')) aplicarAparencia(vscode, visualAtual(), estadoGlobal).catch(() => { /* optional */ });
       // Claude bar chosen in Settings: records when, so the most recent choice (Settings or /m80-barra) wins
       if (e.affectsConfiguration('m80.barra')) { barraEm = Date.now(); if (estadoGlobal) estadoGlobal.update('m80.barraEm', barraEm); atualizarBarra(); }
       // turning "Follows the look" on applies the current look's Claude theme right away

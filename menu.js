@@ -27,6 +27,8 @@ async function escolherEAbrir(pasta, filtro, titulo) {
 
 async function rodarScript() {
   const r = raiz(); if (!r) return;
+  // Restricted Mode: the looks and the console work, but running code from an untrusted folder waits for trust
+  if (!vscode.workspace.isTrusted) { vscode.window.showWarningMessage('M80: this folder is in Restricted Mode. Trust it (Manage Workspace Trust) to run its scripts.'); return; }
   const pasta = path.join(r, '.scripts');
   const lista = arquivos(pasta, f => /\.(js|sh|ps1)$/.test(f)).reverse();
   if (!lista.length) { vscode.window.showInformationMessage('M80: no scripts in .scripts.'); return; }

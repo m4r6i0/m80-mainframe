@@ -1,0 +1,137 @@
+'use strict';
+// Full M80 look of the VS Code interface (decided by the user on 2026-12-02: the .vsix carries it complete):
+// colored folders in the Explorer, the look's font in the whole interface and the Claude panel with double borders.
+// VS Code has no API for this; it is done through the "Custom UI Style" extension (subframe7536.custom-ui-style),
+// declared in extensionDependencies, which injects the CSS written here into its settings.
+//
+// Default ("manifest", decided by the user on 2026-12-02): the Manifest Explorer of the approved print (item 1 "Explorador em
+// botões" of .code/prototipos/2026-11-20-manifest-explorer-chat.html) in EVERY look: CGA folder colors, IBM VGA font and
+// hard shadows, whatever the theme. Option "tema": the folder colors follow the active look (retro looks keep the CGA table,
+// the others take their own ANSI palette). Only the M80 keys are written:
+// selectors that start with ".explorer-folders-view" (Explorer) and the selectors listed in WEBVIEW (Claude panel);
+// anything else the person has in these settings is kept. The pure functions are tested in .scripts/testar-aparencia.js.
+const { CGA_ANSI, VISUAIS } = require('./visuais');
+// the look whose CSS is the Manifest default (the approved print)
+const MANIFEST = VISUAIS.find(x => x.id === 'manifest');
+
+const EXT_CUSTOM_UI = 'subframe7536.custom-ui-style';
+// folders of the M80 template, in the order of the Explorer print approved on 2026-12-02
+const PASTAS = ['.claude', '.extensao', '.analisys', '.report', '.code', '.scripts', '.sessions', '.files'];
+// retro looks: exactly the values of the approved Explorer
+const CGA_PASTAS = { '.claude': '#AA0000', '.extensao': '#AA0000', '.analisys': '#0000AA', '.report': '#00AA00', '.code': '#AA00AA', '.scripts': '#AA5500', '.sessions': '#555555', '.files': '#FFAA00' };
+// other looks: the same meaning taken from the look's ANSI palette
+const ANSI_PASTAS = { '.claude': 'terminal.ansiRed', '.extensao': 'terminal.ansiRed', '.analisys': 'terminal.ansiBlue', '.report': 'terminal.ansiGreen', '.code': 'terminal.ansiMagenta', '.scripts': 'terminal.ansiYellow', '.sessions': 'terminal.ansiBrightBlack', '.files': 'terminal.ansiBrightYellow' };
+
+const ehRetro = v => !v.moderno && !v.cyber && (v.original || v.id) !== 'sdsf';
+const comSombra = v => !v.moderno && !v.cyber; // hard black shadows: retro looks and SDSF 3270 only
+const ehClaro = v => v.tipo === 'light';
+
+function luz(hex) {
+  const n = String(hex).replace('#', '');
+  if (!/^[0-9a-f]{6}$/i.test(n)) return 0;
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(n.substr(i, 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+// text on the folder color. Retro looks: the approved rule (black only on the light .files); other looks: black or
+// white, whichever has more contrast on that color
+const contraste = (x, y) => (Math.max(luz(x), luz(y)) + 0.05) / (Math.min(luz(x), luz(y)) + 0.05);
+const tinta = (fundo, retro = true) => retro ? (luz(fundo) > 0.35 ? '#000000' : '#FFFFFF') : (contraste(fundo, '#000000') >= contraste(fundo, '#FFFFFF') ? '#000000' : '#FFFFFF');
+
+function corPasta(v, pasta) {
+  if (ehRetro(v)) return CGA_PASTAS[pasta];
+  const ansi = v.ansi || CGA_ANSI;
+  return (ansi && ansi[ANSI_PASTAS[pasta]]) || CGA_PASTAS[pasta];
+}
+
+// Explorer: every row as a block in the theme's button color; the template folders in their own color
+function cssExplorer(v) {
+  const sombra = comSombra(v) ? '5px 3px 0 #000000' : ehClaro(v) ? '0 1px 2px rgba(0, 0, 0, .18)' : 'none';
+  const linha = '.explorer-folders-view .monaco-list-row';
+  const css = {
+    [linha + ' .monaco-tl-contents']: { 'background-color': 'var(--vscode-button-background)', margin: '2px 12px 2px 0', height: 'calc(100% - 4px) !important', 'box-shadow': sombra, 'padding-left': '4px' },
+    [linha + ' .monaco-tl-contents .label-name, ' + linha + ' .monaco-tl-contents .monaco-icon-name-container']: { color: 'var(--vscode-button-foreground) !important' },
+    [linha + '.selected .monaco-tl-contents, ' + linha + '.focused .monaco-tl-contents']: ehRetro(v)
+      ? { 'background-color': '#00AAFF !important', 'box-shadow': sombra }
+      : { 'background-color': 'var(--vscode-list-activeSelectionBackground) !important', 'box-shadow': sombra },
+    [linha + '.selected .label-name, ' + linha + '.focused .label-name']: { color: ehRetro(v) ? '#000000 !important' : 'var(--vscode-list-activeSelectionForeground) !important' },
+    [linha + '.selected .monaco-tl-contents::after']: { content: "'◄'", color: ehRetro(v) ? '#FFFFFF' : 'var(--vscode-list-activeSelectionForeground)', 'margin-left': 'auto', 'padding-right': '4px' }
+  };
+  for (const p of PASTAS) {
+    const fundo = corPasta(v, p), sel = linha + "[aria-label^='" + p + "']";
+    css[sel + ' .monaco-tl-contents'] = { 'background-color': fundo };
+    css[sel + ' .monaco-icon-label, ' + sel + ' .monaco-icon-label *, ' + sel + ' .monaco-icon-label::after'] = { color: tinta(fundo, ehRetro(v)) + ' !important' };
+  }
+  return css;
+}
+
+// Claude panel (webview): square corners, double borders, hard shadow on the retro looks
+function cssWebview(v) {
+  const s = comSombra(v);
+  return {
+    ':root, body': { '--corner-radius-small': '0px', '--corner-radius-medium': '0px', '--corner-radius-large': '0px' },
+    "[class*='userMessage_']": { 'background-color': 'var(--vscode-editorWidget-background) !important', color: 'var(--vscode-editorWidget-foreground) !important', border: '3px double var(--vscode-editorWidget-border, var(--vscode-focusBorder)) !important', 'border-radius': '0 !important', 'box-shadow': s ? '9px 8px 0 #000000 !important' : 'none !important', padding: '6px 12px !important', 'margin-right': '12px' },
+    "[class*='userMessageContainer_']": { margin: '6px 0 16px 0 !important' },
+    "[class*='timelineMessage_']::before": { 'border-radius': '0 !important', 'background-color': 'var(--vscode-focusBorder) !important' },
+    "[class*='toolNameText_']": { 'background-color': 'var(--vscode-button-background)', color: 'var(--vscode-button-foreground) !important', padding: '0 7px', 'box-shadow': s ? '4px 3px 0 #000000' : 'none', 'margin-right': '10px !important' },
+    "[class*='codeBlockWrapper_'] pre": { background: 'var(--vscode-editorWidget-background) !important', color: 'var(--vscode-editorWidget-foreground) !important', 'border-radius': '0 !important', 'box-shadow': s ? '7px 6px 0 #000000' : 'none', 'margin-right': '10px !important' },
+    "[class*='messageInputContainer_']": { 'border-radius': '0 !important' },
+    "[class*='inputContainer_']:has([class*='messageInputContainer_'])": { border: '3px double var(--vscode-focusBorder) !important', 'border-radius': '0 !important', 'box-shadow': s ? '8px 8px 0 #000000 !important' : 'none !important' }
+  };
+}
+const SELETORES_WEBVIEW = Object.keys(cssWebview({ moderno: true }));
+
+// interface font: the look's font (IBM on the retro looks), always with a monospace fallback
+function fonteUI(v) {
+  // the IBM VGA 8x16 looks: exactly the font stack of the approved print
+  if (v.fonte === 'PxPlus IBM VGA 8x16') return "'PxPlus IBM VGA 8x16', 'Px437 IBM VGA 8x16', Consolas, monospace";
+  return v.moderno ? `'${v.fonte}', Consolas, monospace` : `'${v.fonte}', 'PxPlus IBM VGA 8x16', 'Px437 IBM VGA 8x16', Consolas, monospace`;
+}
+
+// merges the M80 keys into what the person already has (pure: returns new objects)
+function mesclar(atual, novo, ehNossa) {
+  const fora = {};
+  for (const [k, val] of Object.entries(atual || {})) if (!ehNossa(k)) fora[k] = val;
+  return Object.assign(fora, novo);
+}
+const nossaExplorer = k => k.startsWith('.explorer-folders-view');
+const nossaWebview = k => SELETORES_WEBVIEW.includes(k);
+
+// which look the interface CSS is built from: the Manifest one (default) or the active look ("tema")
+const baseDoModo = (modo, v) => modo === 'tema' ? v : MANIFEST;
+
+function configuracao(v, atual = {}) {
+  return {
+    'custom-ui-style.font.sansSerif': fonteUI(v),
+    'custom-ui-style.font.monospace': fonteUI(v),
+    'custom-ui-style.webview.enable': true,
+    'custom-ui-style.stylesheet': mesclar(atual['custom-ui-style.stylesheet'], cssExplorer(v), nossaExplorer),
+    'custom-ui-style.webview.stylesheet': mesclar(atual['custom-ui-style.webview.stylesheet'], cssWebview(v), nossaWebview)
+  };
+}
+
+// VS Code layer: writes only what changed (each change makes Custom UI Style ask for a reload)
+async function aplicarAparencia(vscode, v, estado) {
+  const modo = vscode.workspace.getConfiguration('m80').get('aparencia', 'manifest');
+  if (!v || modo === 'desligada') return false;
+  v = baseDoModo(modo, v);
+  // no check that Custom UI Style is running: it is installed with M80 (extensionDependencies), and in Restricted Mode VS Code
+  // keeps it off in that window; the settings written now take effect in the first window where it runs
+  const cfg = vscode.workspace.getConfiguration();
+  const atual = {}; for (const k of ['custom-ui-style.stylesheet', 'custom-ui-style.webview.stylesheet']) atual[k] = cfg.get(k);
+  let mudou = false;
+  for (const [k, val] of Object.entries(configuracao(v, atual))) {
+    if (JSON.stringify(cfg.get(k)) === JSON.stringify(val)) continue;
+    // refused while Custom UI Style is off (Restricted Mode): the next attempt writes it
+    try { await cfg.update(k, val, vscode.ConfigurationTarget.Global); mudou = true; } catch { /* written on the next attempt */ }
+  }
+  // Custom UI Style injects the CSS into VS Code's own files and does not always re-inject after a settings change
+  // (2026-12-02: the Manifest CSS was in settings.json but VS Code still showed the previous one). When what M80 wrote
+  // differs from what it last asked to inject, it runs Custom UI Style's reload (which asks for the restart).
+  const assinatura = JSON.stringify(configuracao(v));
+  if (estado && estado.get('m80.aparenciaInjetada') !== assinatura) {
+    try { await vscode.commands.executeCommand('custom-ui-style.reload'); await estado.update('m80.aparenciaInjetada', assinatura); } catch { /* Custom UI Style off: next time */ }
+  }
+  return mudou;
+}
+
+module.exports = { aplicarAparencia, configuracao, baseDoModo, MANIFEST, cssExplorer, cssWebview, fonteUI, corPasta, tinta, EXT_CUSTOM_UI, PASTAS };

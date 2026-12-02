@@ -2,7 +2,7 @@
   "name": "m80-mainframe",
   "displayName": "M80 Mainframe",
   "description": "Retro 80s and modern VS Code themes, a live console for Claude Code (map, arcade, costs, context) and a one-click installer for the M80 Claude Code components. Windows.",
-  "version": "1.22.2",
+  "version": "1.23.12",
   "publisher": "m80-mainframe-id",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -36,6 +36,15 @@
     "Themes",
     "Visualization",
     "Other"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode the looks, the M80 Console and the interface style work; running the folder's own scripts (Scripts tab, M80 menu) waits until the folder is trusted."
+    }
+  },
+  "extensionPack": [
+    "subframe7536.custom-ui-style"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -395,7 +404,7 @@
       "properties": {
         "m80.visual": {
           "type": "string",
-          "default": "clipper",
+          "default": "manifest",
           "description": "Last M80 look applied (written by the extension)."
         },
         "m80.rotacao": {
@@ -533,6 +542,34 @@
           ],
           "default": "auto",
           "description": "Claude bar (EXEC / model / CTX above the message box): auto follows the look; any other value keeps that bar in every look. /m80-barra in the chat does the same; the most recent choice wins."
+        },
+        "m80.barraLateral": {
+          "type": "string",
+          "enum": [
+            "manifest",
+            "livre"
+          ],
+          "enumDescriptions": [
+            "The side bar opens on the M80 Manifest panel when VS Code starts (default)",
+            "The side bar opens where VS Code left it"
+          ],
+          "default": "manifest",
+          "description": "Which panel the side bar shows when VS Code starts."
+        },
+        "m80.aparencia": {
+          "type": "string",
+          "enum": [
+            "manifest",
+            "tema",
+            "desligada"
+          ],
+          "enumDescriptions": [
+            "Manifest (default): the Quarterdeck Manifest Explorer in every look: template folders as colored CGA buttons with a hard shadow, IBM VGA font in the interface and the Claude panel with double borders",
+            "Follows the look: same buttons, with the folder colors and the font of the active look",
+            "Off: M80 does not write the Custom UI Style settings"
+          ],
+          "default": "manifest",
+          "description": "M80 look of the VS Code interface (Explorer, interface font and Claude panel). Uses the Custom UI Style extension, which VS Code installs together with M80."
         },
         "m80.temaClaude": {
           "type": "string",

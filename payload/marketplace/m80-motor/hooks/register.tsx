@@ -308,13 +308,23 @@ async function gravarAoVivo($: any) {
   try { await $.fs.write(arquivo, JSON.stringify(dados)) } catch { /* no write: the tab shows the last saved version */ }
 }
 
+// Percent of the window autocompact really uses. The breakdown maxTokens follows /autocompact (400k measured on 2026-12-02)
+// while usage().context.window stays at the model limit (1M), so the breakdown window comes first.
+function pctContexto(c: any): number | null {
+  const janela = (typeof metricas.janela === 'number' && metricas.janela > 0) ? metricas.janela : (c && typeof c.window === 'number' && c.window > 0 ? c.window : null)
+  const usados = (c && typeof c.tokens === 'number') ? c.tokens : (typeof metricas.usados === 'number' ? metricas.usados : null)
+  if (janela != null && usados != null) return Math.min(100, (100 * usados) / janela)
+  return c && typeof c.percent === 'number' ? c.percent : null
+}
+
 async function pintarStatus($: any) {
   let ctx = ''
   let pct: number | null = null
   let usd: number | null = null
   try {
     const u = await $.session.usage()
-    if (typeof u.context.percent === 'number') { pct = Math.round(u.context.percent); ctx = ` | ctx ${pct}%` }
+    const pc = pctContexto(u.context)
+    if (pc != null) { pct = Math.round(pc); ctx = ` | ctx ${pct}%` }
     if (u.cost) { usd = u.cost.usd; ultimoCusto = ` | US$ ${u.cost.usd.toFixed(2)} est.` }
   } catch {
     // no numbers: shows only what is available
@@ -468,7 +478,7 @@ export const register: Register = on => {
     let ctx = 'sem leitura'
     try {
       const u = await $.session.usage()
-      ctx = `${u.context.tokens ?? '?'} de ${u.context.window} tokens (${Math.round(u.context.percent ?? 0)}%)`
+      ctx = `${u.context.tokens ?? '?'} de ${u.context.window} tokens (${Math.round(pctContexto(u.context) ?? 0)}%)`
     } catch {
       // ignora
     }

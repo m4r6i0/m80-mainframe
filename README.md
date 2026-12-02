@@ -79,6 +79,10 @@ A panel tab (next to Ports) with one screen per tab. It reads what the M80 plugi
 
 ![Scripts tab](images/tab-scripts.png)
 
+### Interface look
+
+M80 also styles the VS Code interface to match the look: the template folders get their own colors in the Explorer, the whole interface uses the look's font, and the Claude panel gets square double-bordered boxes. VS Code has no API for this, so M80 uses the **Custom UI Style** extension, which VS Code installs together with M80. Custom UI Style patches VS Code's own files, so VS Code may say that your installation "appears to be corrupt" and ask for a restart; that is expected. By default this is the Quarterdeck Manifest Explorer (CGA folder buttons, IBM VGA font) in every look; set `m80.aparencia: tema` to have the folder colors and font follow the active look, or `desligada` to turn it off.
+
 ### Arcade
 
 A window in the Map plays one of **15 classic arcade games, redrawn in our own style** (River Raid, Megamania, Keystone Kapers, Kaboom!, Missile Command, Pitfall!, Space Invaders, Frogger, Asteroids, Pong, Enduro, Pac-Man and more) when a tool finishes. You can hide the window in **Settings → Arcade window in the Map**, and set when effects animate (follow the system, always, never).
@@ -110,7 +114,7 @@ Where it writes (all under your user profile): `~/.claude/hooks/m80/`, `~/.claud
 
 To remove everything: **M80: Uninstall components**. Your own settings stay. Projects already created keep their files.
 
-The installer works on **Windows, Linux and macOS** (tested on Windows and Linux; macOS uses the same code but has not been tested on a real Mac yet). New projects go under `C:/source` on Windows and `~/source` on Linux and macOS by default; you can pick another folder when installing. The installer needs `node` and the `claude` command on the PATH that VS Code sees. Themes and the console do not need it.
+The installer works on **Windows, Linux and macOS** (tested on Windows and Linux; macOS uses the same code but has not been tested on a real Mac yet). Any **empty** folder where you start a Claude conversation gets the project template, wherever it is (a folder with only `.git`, `.vscode` or system files still counts as empty). A folder that already has files is never touched; to adopt the template there, run `node ~/.claude/hooks/m80/iniciar-projeto.js --adotar <folder>`. The installer needs `node` and the `claude` command on the PATH that VS Code sees. Themes and the console do not need it.
 
 ## Settings
 
@@ -121,6 +125,8 @@ The installer works on **Windows, Linux and macOS** (tested on Windows and Linux
 | `m80.monitor.vista` | `tema` (the look's own Map view), `classica` (the layout above) |
 | `m80.monitor.janela` | `tema` (the look's own window), `arcade` |
 | `m80.barra` | `auto` (follows the look) or a fixed Claude bar style; `/m80-barra` in the chat does the same and the most recent choice wins |
+| `m80.barraLateral` | `manifest` (default: the side bar opens on the M80 Manifest panel), `livre` |
+| `m80.aparencia` | `manifest` (default: Manifest Explorer in every look), `tema` (follows the look), `desligada` |
 | `m80.temaClaude` | `acompanha` (the Claude Code theme follows the look), `manual` |
 | `m80.efeitos.mapa` | none, or one of the arcade games and effects (desk trash, River Raid, Megamania, Keystone Kapers, Kaboom!, Missile Command, Pitfall!, Space Invaders, Frogger, Asteroids, Pong, Enduro, Pac-Man, Block Well, Blast, Fireworks Sky) |
 | `m80.efeitos.animar` | `sistema` (follow system), `sempre`, `nunca` |

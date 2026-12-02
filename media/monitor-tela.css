@@ -519,3 +519,15 @@ body[data-cyber=cipher] .bios > div:last-child { border-right: 0; }
 body[data-cyber=cipher] .bios-pe { background: transparent; color: var(--vscode-editor-foreground); border-top: 1px solid var(--mo-bd); }
 body[data-cyber=cipher] .bios-pe b { color: var(--cy-a1); text-shadow: none; }
 body[data-cyber=cipher] .jobs tr.sel td, body[data-cyber=cipher] .jobs tr.sel td * { background: var(--cy-a1); color: var(--cy-a1f); }
+
+/* About: ASCII lettering "M80 Mainframe" on top (from the SDSF 3270 mockup). It takes the color of .bios-cab in each look;
+   letter-spacing, text-transform and borders of some shapes would break the drawing, so they are cancelled here. */
+.m80-logo { margin: 0 0 6px; padding: 10px 0 4px; white-space: pre; text-align: center; line-height: 1.3; overflow: visible !important; font-family: var(--vscode-editor-font-family, Consolas), monospace; font-size: .95em; overflow: hidden; }
+body .bios-cab.m80-logo { letter-spacing: 0 !important; text-transform: none !important; border: 0 !important; background: transparent !important; }
+/* About: the lettering and the SYSTEM INFO line keep their height; only the boxes below give way (2026-12-02: the title was cut in half) */
+.pc > .bios-cab { flex: 0 0 auto; }
+/* About in a short console panel (2026-12-02, validation of 1.23.8): the lettering in a real monospace font at normal size,
+   and the About scrolls instead of cutting the boxes when the panel is not tall enough */
+.bios-cab.m80-logo { font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace !important; font-size: 13px !important; line-height: 1.2 !important; font-weight: normal !important; }
+.pc { height: auto !important; min-height: calc(100vh - 60px); overflow-y: auto; }
+.pc > .bios { flex: 1 0 auto; min-height: 150px; }

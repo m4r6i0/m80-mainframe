@@ -70,6 +70,8 @@ function listaScripts(r) {
 
 function rodar(nome, enviar) {
   const r = raiz(); if (!r) return;
+  // Restricted Mode: running a script of an untrusted folder waits for trust (the rest of the console works)
+  if (!vscode.workspace.isTrusted) { vscode.window.showWarningMessage('M80: this folder is in Restricted Mode. Trust it (Manage Workspace Trust) to run its scripts.'); return; }
   const arq = path.join(r, '.scripts', nome);
   let cmd, args;
   if (nome.endsWith('.js')) { cmd = 'node'; args = [arq]; }

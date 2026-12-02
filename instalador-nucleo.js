@@ -3,7 +3,7 @@
 // m80-motor plugin, Claude themes, IBM fonts) and records everything in ~/.claude/m80/instalado.json so it can be undone.
 // It does not use the VS Code API: it can be tested with a fake HOME (see .scripts/testar-instalador.js). Works on Windows, Linux
 // and macOS: only the fonts depend on the system (Windows: user fonts folder + HKCU registry; Linux: ~/.local/share/fonts + fc-cache;
-// macOS: ~/Library/Fonts). The default projects folder is C:/source on Windows and ~/source elsewhere.
+// macOS: ~/Library/Fonts). There is no projects folder: the start hook prepares any empty folder (2026-12-02).
 //
 // Safety rules:
 //  - nothing is written until the layer above (instalador.js) has asked for confirmation;
@@ -32,8 +32,6 @@ function pastaFontes(o, home) {
   if (p === 'darwin') return path.join(home, 'Library', 'Fonts');
   return path.join(o.xdgDataHome || process.env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'fonts');
 }
-// default folder for new projects: C:/source on Windows, ~/source on Linux and macOS
-const raizPadrao = o => plataformaDe(o) === 'win32' ? 'C:/source' : posix(path.join(o.home || os.homedir(), 'source'));
 
 function caminhos(o) {
   const home = o.home || os.homedir();
@@ -101,9 +99,6 @@ const removerFonteReg = (nome, o) => plataformaDe(o) !== 'win32' ? Promise.resol
 
 async function aplicar(o) {
   const c = caminhos(o), m = manifestoEmbarcado(o.payload), rel = [], avisos = [];
-  // an absolute folder (C:/x, D:\x or /home/x) is kept as it is on any system; only a relative one is resolved
-  const absoluta = r => r.startsWith('/') || (/^[A-Za-z]:/.test(r) && (r[2] === '/' || r.charCodeAt(2) === 92));
-  const raiz = !o.raiz ? raizPadrao(o) : posix(absoluta(o.raiz) ? o.raiz : path.resolve(o.raiz));
   fs.mkdirSync(c.claude, { recursive: true });
   // 1) backup of the settings
   let backup = null;
@@ -111,7 +106,7 @@ async function aplicar(o) {
   // 2) hooks and configuration (project template and projects folder)
   const hooks = listar(path.join(o.payload, 'hooks')); fs.mkdirSync(c.hooks, { recursive: true });
   for (const f of hooks) fs.copyFileSync(path.join(o.payload, 'hooks', f), path.join(c.hooks, f));
-  fs.writeFileSync(path.join(c.hooks, 'config.json'), JSON.stringify({ modelo: posix(c.modelo), raiz: posix(raiz) }, null, 2) + '\n');
+  fs.writeFileSync(path.join(c.hooks, 'config.json'), JSON.stringify({ modelo: posix(c.modelo) }, null, 2) + '\n');
   rel.push(hooks.length + ' hooks in ' + c.hooks);
   trocarPasta(path.join(o.payload, 'projeto-modelo'), c.modelo, c); rel.push('project template in ' + c.modelo);
   trocarPasta(path.join(o.payload, 'marketplace'), c.marketplace, c); rel.push('plugin marketplace in ' + c.marketplace);
@@ -146,7 +141,7 @@ async function aplicar(o) {
   rel.push('m80-motor plugin: ' + plugin);
   // 7) record of what was done (to undo it)
   fs.mkdirSync(c.m80, { recursive: true });
-  fs.writeFileSync(c.instalado, JSON.stringify({ assinatura: m.assinatura, extensao: m.extensao, template: m.template, motor: m.motor, quando: new Date().toISOString(), raiz: posix(raiz), backup,
+  fs.writeFileSync(c.instalado, JSON.stringify({ assinatura: m.assinatura, extensao: m.extensao, template: m.template, motor: m.motor, quando: new Date().toISOString(), backup,
     hooks, temas, fontes, modoAuto: o.modoAuto === true }, null, 2) + '\n');
   return { relatorio: rel, avisos, backup };
 }
@@ -174,4 +169,4 @@ async function desfazer(o) {
   return { relatorio: rel, avisos: [] };
 }
 
-module.exports = { planejar, aplicar, desfazer, mesclarSettings, manifestoEmbarcado, lerInstalado, caminhos, nomeFonte, raizPadrao, PLUGIN };
+module.exports = { planejar, aplicar, desfazer, mesclarSettings, manifestoEmbarcado, lerInstalado, caminhos, nomeFonte, PLUGIN };

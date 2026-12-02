@@ -18,20 +18,6 @@ function resumo(plano) {
   return linhas.length ? linhas : ['  - nothing to write; only the install record is refreshed'];
 }
 
-async function escolherRaiz(context, atual) {
-  let valor = atual;
-  for (;;) {
-    const r = await perguntar(context, { titulo: TITULO, linhas: ['Which folder holds your projects?', 'New folders inside it get the M80 template automatically.', ''], botoes: ['OK', 'Browse...', 'Cancel'], campo: { rotulo: 'Projects folder:', valor } });
-    if (r.botao === 'Cancel') return null;
-    if (r.botao === 'Browse...') {
-      const p = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, openLabel: 'Use this folder', defaultUri: vscode.Uri.file(r.valor || atual) });
-      if (p && p[0]) valor = p[0].fsPath; else valor = r.valor || atual;
-      continue;
-    }
-    return (r.valor || atual).trim() || atual;
-  }
-}
-
 async function instalar(context, { origem } = {}) {
   const base = opcoesBase(context);
   let plano;
@@ -45,10 +31,8 @@ async function instalar(context, { origem } = {}) {
   }
   const modoAuto = r.botao === AUTO;
   if (r.botao !== 'Install' && !modoAuto) { if (origem === 'ativacao') await context.globalState.update('m80.adiado', plano.manifesto.assinatura); return; }
-  const raiz = await escolherRaiz(context, (plano.instalado && plano.instalado.raiz) || nucleo.raizPadrao({}));
-  if (!raiz) return;
   let res;
-  try { res = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'M80: installing components...' }, () => nucleo.aplicar({ ...base, raiz, modoAuto })); }
+  try { res = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'M80: installing components...' }, () => nucleo.aplicar({ ...base, modoAuto })); }
   catch (e) { await perguntar(context, { titulo: TITULO + ' - ERROR', linhas: [String(e.message), '', 'Nothing was changed in your settings.json.'], botoes: ['OK'] }); return; }
   await context.globalState.update('m80.adiado', undefined);
   await perguntar(context, { titulo: TITULO + ' - DONE', linhas: [...res.relatorio.map(l => '- ' + l), ...(res.avisos.length ? ['', 'Notes:', ...res.avisos.map(l => '- ' + l)] : []), '', 'Open Claude sessions pick up the hooks on the next session.', 'Restart VS Code to see the new fonts.'], botoes: ['OK'] });

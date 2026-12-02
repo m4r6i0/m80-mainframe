@@ -2,8 +2,10 @@
 // M80 template v21: prepares projects.
 //
 // As a (global) SessionStart hook:
-//   - NEW folder inside M80_RAIZ (set by the installer in config.json), with no CLAUDE.md and no .claude/:
-//     installs the full template and runs git init;
+//   - EMPTY folder, wherever it is (only .git, .vscode, .idea or files the system creates by itself, such as .DS_Store,
+//     Thumbs.db and desktop.ini, may be there): installs the full template and runs git init (skipped if .git exists).
+//     A folder with any other file is never touched. (2026-12-02: there is no "projects folder" anymore; before, only
+//     new folders inside it got the template, and choosing a project as that folder left every new project without it.)
 //   - project that already uses the template with an older version: updates agents and docs
 //     (never CLAUDE.md or settings.json, which belong to the project);
 //   - existing project that does not use the template: only says once how to adopt it.
@@ -15,12 +17,21 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const VERSAO = 21;
-// The extension installer writes ~/.claude/hooks/m80/config.json ({ modelo, raiz }); environment variables win over it
+// The extension installer writes ~/.claude/hooks/m80/config.json ({ modelo }); the environment variable wins over it
 const CONFIG = path.join(os.homedir(), '.claude', 'hooks', 'm80', 'config.json');
 let CFG = {};
 try { CFG = JSON.parse(fs.readFileSync(CONFIG, 'utf8')); } catch { /* no config: uses the defaults below */ }
 const MODELO = process.env.M80_TEMPLATE || CFG.modelo || path.join(os.homedir(), '.claude', 'm80', 'projeto-modelo');
-const RAIZ = path.resolve(process.env.M80_RAIZ || CFG.raiz || (process.platform === 'win32' ? 'C:/source' : path.join(os.homedir(), 'source')));
+// what may already be in a folder that still counts as empty (VS Code, git and the operating system create these by themselves)
+const IGNORAR = new Set(['.git', '.vscode', '.idea', '.DS_Store', 'Thumbs.db', 'desktop.ini']);
+function pastaVazia(dir) {
+  try { return fs.readdirSync(dir).every(e => IGNORAR.has(e)); } catch { return false; }
+}
+// never the home folder, a drive root or / (they are never empty anyway; this is a second lock)
+function pastaPermitida(dir) {
+  const r = path.resolve(dir);
+  return path.dirname(r) !== r && r.toLowerCase() !== path.resolve(os.homedir()).toLowerCase();
+}
 const PASTAS = ['.analisys', '.report', '.code', '.files', '.scripts', '.sessions', '.claude/agents', '.claude/skills', '.claude/skills/m80-faxina', '.claude/docs'];
 const AVISADOS = path.join(os.homedir(), '.claude', 'hooks', 'm80', 'avisados.json');
 
@@ -94,10 +105,6 @@ function atualizar(destino, versaoAtual) {
   return `M80: project updated from template v${versaoAtual} to v${VERSAO} (${feitos.length} agent and doc files; CLAUDE.md and settings.json were not touched).`;
 }
 
-function dentroDaRaiz(dir) {
-  const rel = path.relative(RAIZ, dir);
-  return rel && !rel.startsWith('..') && !path.isAbsolute(rel);
-}
 
 function jaAvisado(dir) {
   let lista = [];
@@ -122,7 +129,7 @@ function principal() {
   let entrada = {};
   try { entrada = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { /* no stdin */ }
   const dir = path.resolve(entrada.cwd || process.cwd());
-  if (!dentroDaRaiz(dir) || !fs.existsSync(MODELO)) return;
+  if (!pastaPermitida(dir) || !fs.existsSync(MODELO)) return;
   if (path.resolve(MODELO).toLowerCase().startsWith(dir.toLowerCase() + path.sep)) return; // the template project itself
 
   const marca = path.join(dir, '.claude', 'm80.json');
@@ -133,8 +140,7 @@ function principal() {
     return;
   }
 
-  const novo = !fs.existsSync(path.join(dir, 'CLAUDE.md')) && !fs.existsSync(path.join(dir, '.claude'));
-  if (novo) {
+  if (pastaVazia(dir)) {
     const feitos = instalar(dir, true);
     msg(`M80: new project prepared with template v${VERSAO} (${feitos.join(', ')}). Look: Ctrl+Alt+F9. Router mode: /m80-modo.`);
     return;
