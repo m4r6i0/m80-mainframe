@@ -554,10 +554,12 @@
     const papel = L.filter(x => !(x.cols && x.cols[3] === '...')).map(x => {
       const c = x.cols || ['', x.txt, '', ''];
       const n = x.tipo === 'ferr' ? String(++num).padStart(4, '0') : '    ';
-      const det = String(c[1]).slice(0, dW);
+      c[0] = c[0].length > 14 ? c[0].slice(0, 13) + '…' : c[0];
+      const larg = Math.max(4, dW - Math.max(0, c[0].length - 7)); // a long "(subagent)Tool" takes room from the detail
+      const det = String(c[1]).slice(0, larg);
       const folga = (det.length + c[0].length) % 3; // 0 to 2 extra spaces: the slight misalignment of the prototype
       const inicio = n + '  ' + minimo(c[0], 7) + ' ';
-      const txt = inicio + minimo(det, dW + folga) + (c[2] ? '  ' + c[2] : '') + (c[3] ? '  ' + c[3] : '');
+      const txt = inicio + minimo(det, larg + folga) + (c[2] ? '  ' + c[2] : '') + (c[3] ? '  ' + c[3] : '');
       const segs = [];
       if (x.tipo === 'ferr') segs.push([n.length + 2, n.length + 2 + c[0].length, 'tk-' + classeFerr(x.tool).slice(2)]);
       if (c[3] === 'ERROR') segs.push([txt.length - 5, txt.length, 'tk-erro']);

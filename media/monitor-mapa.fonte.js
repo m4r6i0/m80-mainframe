@@ -1002,7 +1002,7 @@ const CY = {
             else cyTexto(c, '·', x + cw / 2, y + ch * .75, cyCor('mu'), 11, 'center');
           }
         }
-        if (!n) cyTexto(c, 'INSERT DISK · WAITING FOR THE FIRST ACTION', w / 2, h / 2, cyCor('fg'), 12, 'center');
+        if (!n) { c.fillStyle = cyCor('deep'); c.fillRect(w / 2 - 170, h / 2 - 15, 340, 22); cyTexto(c, 'INSERT DISK · WAITING FOR THE FIRST ACTION', w / 2, h / 2, cyCor('fg'), 12, 'center'); }
         else cyTexto(c, 'TRACK ' + String(Math.floor(atual / se) + 1).padStart(2, '0') + '  SECTOR ' + String(atual % se).padStart(2, '0') + '  ' + ult.tool.toUpperCase() + ' ' + String(ult.alvo).split('/').pop().toUpperCase().slice(0, 40), 12, h - 10, cyCor('a1'), 11);
       } },
     // NIBBLE BACKUP: copy progress, the last action of each agent as A) B) C) lines and the prompt
@@ -1014,7 +1014,7 @@ const CY = {
         let y = 22; L.forEach(([s, k]) => { cyTexto(c, s, 12, y, cyCor(k), 12); y += 20; });
         const cheios = Math.round(pct / 5); cyTexto(c, '█'.repeat(cheios) + '░'.repeat(20 - cheios) + ' ' + pct + '%', 12, y, cyCor('a1'), 12); y += 26;
         cyAgentes().forEach((a, i) => { let e = null; for (let j = n - 1; j >= 0; j--) if (CS.ev[j].ag.id === a.id) { e = CS.ev[j]; break; }
-          cyTexto(c, String.fromCharCode(65 + i) + ') ' + a.id.toUpperCase().padEnd(10).slice(0, 10) + ' - ' + (e ? (e.tool + ' ' + String(e.alvo).split('/').pop()).toUpperCase() : 'IDLE').slice(0, Math.max(8, Math.floor((w - 140) / 7))), 12, y, cyCor('mu'), 11); y += 18; });
+          cyTexto(c, String.fromCharCode(65 + i) + ') ' + a.id.toUpperCase().slice(0, 12).replace(/-+$/, '').padEnd(12) + ' - ' + (e ? (e.tool + ' ' + String(e.alvo).split('/').pop()).toUpperCase() : 'IDLE').slice(0, Math.max(8, Math.floor((w - 140) / 7))), 12, y, cyCor('mu'), 11); y += 18; });
         cyTexto(c, 'PRESS SPACE TO ABORT' + (anima && Math.floor(t * 2) % 2 ? ' _' : ''), 12, Math.min(h - 12, y + 18), '#c88ae0', 12);
       } },
   },
@@ -1104,8 +1104,8 @@ const CY = {
         c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h); const cx = w / 2;
         const L = [['*** M80 MAINFRAME ***', '#edf171', 14], ['', '', 0], ['CODE ......... CLAUDE', '#75cec8', 12], ['GFX .......... M80', '#c46c71', 12], ['SID .......... ' + ['THE LAST V8', 'COMIC BAKERY', 'MONTY'][Math.floor(t / 6) % 3], '#a9ff9f', 12], ['', '', 0],
           ['AGENTS ONLINE: ' + cyAgentes().length, '#ffffff', 12], ['TOOLS RUN: ' + CS.ev.length, '#ffffff', 12]];
-        let y = Math.max(22, h / 2 - 90); L.forEach(([s, cor, tam]) => { if (s) cyTexto(c, s, cx, y, cor, tam, 'center'); y += 20; });
-        cyTexto(c, 'PRESS FIRE TO START', cx, Math.min(h - 14, y + 16), anima && Math.floor(t * 2) % 2 ? '#ffffff' : '#706deb', 12, 'center');
+        const dy = Math.max(13, Math.min(20, (h - 34) / 9)); let y = Math.max(18, h / 2 - 4.5 * dy); L.forEach(([s, cor, tam]) => { if (s) cyTexto(c, s, cx, y, cor, tam, 'center'); y += dy; });
+        cyTexto(c, 'PRESS FIRE TO START', cx, y + dy * 0.5, anima && Math.floor(t * 2) % 2 ? '#ffffff' : '#706deb', 12, 'center');
       } },
   },
   drive1541: {

@@ -541,7 +541,7 @@ body[data-cyber=dicopy] :is(.cartao, .no, .pop, .detalhe, .lista, .cons, .faixa,
 body[data-cyber=dicopy] :is(.cartao h4, .pop-t, .bios h3, .bios-cab) { background: transparent; color: #A9FF9F; text-transform: uppercase; letter-spacing: .08em; border-radius: 0; text-decoration: underline; text-underline-offset: 3px; }
 body[data-cyber=dicopy] .abas button { border-radius: 0; text-transform: uppercase; background: transparent; color: #E08A8F; border-color: transparent; }
 /* doubled attribute: beats the generic body:is(...) .k rule (line ~318), which painted the letter light green on the yellow box */
-body[data-cyber=dicopy][data-cyber] .abas button .k { background: #EDF171; color: #000; padding: 0; margin: 0; box-shadow: 0 0 0 1px #EDF171; }
+body[data-cyber=dicopy][data-cyber] .abas button .k { background: #EDF171; color: #000; padding: 0; margin: 0 1px 0 0; box-shadow: -1px 0 0 #EDF171, 0 -1px 0 #EDF171, 0 1px 0 #EDF171; }
 body[data-cyber=dicopy][data-cyber] .abas button.on { background: var(--cy-a1); color: var(--cy-a1f); border-color: var(--cy-a1); }
 body[data-cyber=dicopy] :is(.cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on, .lista button.sel) { background: var(--cy-a1); color: var(--cy-a1f); }
 body[data-cyber=dicopy] .bios > div { border-right: 2px solid #706DEB; }
@@ -626,3 +626,6 @@ body[data-cyber=dicopy][data-cyber] .abas button.on .k { background: transparent
 /* C64 Raster Demo: the project/state text and the version mark sit on a black box over the raster bars (they were drawn on the stripes) */
 body[data-cyber=raster] .abas :is(.info, .marca) { background: #000; color: #FFFFFF; padding: 0 6px; }
 body:is([data-cyber=machmon], [data-cyber=sector]) .kv .pt { color: var(--mo-tx); opacity: .6; }
+body[data-cyber=raster] .abas :is(.info, .marca) { box-shadow: 0 0 0 5px #000; }
+body[data-cyber=raster] .abas :is(.info, .marca) { opacity: 1; align-self: center; line-height: 1.6; height: 1.6em; }
+body:is([data-cyber=machmon], [data-cyber=sector], [data-cyber=raster], [data-cyber=drive1541])[data-cyber] .abas button.alerta .k { color: #FFFFFF; }
