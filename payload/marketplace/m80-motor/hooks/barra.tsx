@@ -275,10 +275,32 @@ function estiloCipher(p: Painel, colunas: number): Peca[] {
   return cauda(base, p, colunas, '#8B95A1')
 }
 
+// ---- C64 looks (approved on 2026-12-05, mockup .code/prototipos/2026-12-05-tema-c64-5-propostas.dc.html): the bottom bar of the
+// C64 utility screen ("READY  JOB M80  SONNET  PRTY LOW  CTX ████  COST"), one color set per look ----
+type CoresC64 = { chip: string; chipT: string; nome: string; tx: string; mu: string; cheio: string; vazio: string; custo: string; extra: (p: Painel) => string; txt: [string, string, string, string] }
+const C64: Record<string, CoresC64> = {
+  dicopy: { chip: '#EDF171', chipT: '#000000', nome: '#E08A8F', tx: '#B2B2B2', mu: '#8F8F8F', cheio: '#A9FF9F', vazio: '#2E2C9B', custo: '#C88AE0', extra: () => 'DRIVE 08>11', txt: ['READY', 'LOADING', 'COPYING', '?ERROR'] },
+  machmon: { chip: '#706DEB', chipT: '#000000', nome: '#FFFFFF', tx: '#C9C6FF', mu: '#A9A6F0', cheio: '#FFFFFF', vazio: '#4A47C0', custo: '#EDF171', extra: p => '.PC C' + (p.ferramentas * 3 % 4096).toString(16).toUpperCase().padStart(3, '0'), txt: ['READY.', 'LOAD', 'RUN', '?SYNTAX ERROR'] },
+  sector: { chip: '#75CEC8', chipT: '#000000', nome: '#EDF171', tx: '#B2B2B2', mu: '#8F8F8F', cheio: '#75CEC8', vazio: '#3A3A3A', custo: '#E08A8F', extra: p => 'TRK 18 SEC ' + String(p.ferramentas % 21).padStart(2, '0'), txt: ['00, OK', 'SEEK', 'WRITE', '23,ERROR'] },
+  raster: { chip: '#8E3C97', chipT: '#FFFFFF', nome: '#75CEC8', tx: '#FFFFFF', mu: '#B2B2B2', cheio: '#EDF171', vazio: '#3A1A40', custo: '#A9FF9F', extra: () => 'M80 PRESENTS', txt: ['READY', 'SYNC', 'DEMO', 'CRASH'] },
+  drive1541: { chip: '#813338', chipT: '#FFFFFF', nome: '#2E2C9B', tx: '#2A2418', mu: '#5E5644', cheio: '#2F6B2A', vazio: '#BFB596', custo: '#813338', extra: p => 'DRIVE 8 ' + (p.estado === 'erro' ? '● ERR' : '●'), txt: ['READY', 'SPIN UP', 'READING', '23,READ ERROR'] },
+}
+function estiloC64(id: string, p: Painel, colunas: number): Peca[] {
+  const k = C64[id]
+  const base: Peca[] = [
+    { t: ' ' + est3(p, k.txt[0], k.txt[1], k.txt[2], k.txt[3]) + ' ', cor: k.chipT, fundo: k.chip, negrito: true },
+    { t: ' JOB M80 ', cor: k.tx }, { t: modelo(p).toUpperCase() + ' ', cor: k.nome }, { t: 'PRTY ' + p.effort.toUpperCase() + ' ', cor: k.mu },
+    { t: 'CTX ', cor: k.tx }, ...blocos(cheiosCtx(p), 10, '█', '░', [k.cheio, k.vazio]), { t: ` ${pct(p)}% `, cor: k.tx },
+    { t: `COST $${custo(p)} `, cor: k.custo },
+  ]
+  return cauda(base, p, colunas, k.mu, '', true)
+}
+
 // "auto": the bar that goes with each M80 look (approved on 2026-11-29); the 10 current looks and any other theme use "moderna"/"dbase"
 const BARRA_DO_TEMA: Record<string, Estilo> = {
   clipper: 'dbase', turbo: 'turbo', norton: 'medidor', fosforo: 'fosforo', ambar: 'ambar', laplink: 'papel', manifest: 'dbase', sdsf: 'sdsf',
   neon: 'neon', soc: 'soc', red: 'red', zero: 'zero', cipher: 'cipher',
+  dicopy: 'dicopy', machmon: 'machmon', sector: 'sector', raster: 'raster', drive1541: 'drive1541',
 }
 export function estiloDoTema(id: string, moderno: boolean): Estilo {
   return BARRA_DO_TEMA[id] ?? (moderno ? 'moderna' : 'dbase')
@@ -295,6 +317,7 @@ export function pecasDaBarra(estilo: Estilo, p: Painel, colunas: number): Peca[]
     case 'red': return estiloRed(p, colunas)
     case 'zero': return estiloZero(p, colunas)
     case 'cipher': return estiloCipher(p, colunas)
+    case 'dicopy': case 'machmon': case 'sector': case 'raster': case 'drive1541': return estiloC64(estilo, p, colunas)
     case 'scoreboard': return estiloScoreboard(p, colunas)
     case 'lotus': return estiloLotus(p, colunas)
     case 'turbo': return estiloTurbo(p, colunas)

@@ -1,0 +1,20 @@
+{
+  "name": "C64 Drive 1541",
+  "base": "light",
+  "overrides": {
+    "claude": "#813338",
+    "claudeShimmer": "#3A2A10",
+    "text": "#2A2418",
+    "inactive": "#5E5644",
+    "subtle": "#5E5644",
+    "promptBorder": "#553800",
+    "permission": "#553800",
+    "suggestion": "#2E2C9B",
+    "success": "#2F6B2A",
+    "error": "#813338",
+    "warning": "#6B5200",
+    "diffAdded": "#C8DDB8",
+    "diffRemoved": "#EBC4C4",
+    "userMessageBackground": "#CFC7AA"
+  }
+}

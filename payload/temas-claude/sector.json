@@ -1,0 +1,20 @@
+{
+  "name": "C64 Sector Editor",
+  "base": "dark",
+  "overrides": {
+    "claude": "#75CEC8",
+    "claudeShimmer": "#C8F0EC",
+    "text": "#B2B2B2",
+    "inactive": "#8F8F8F",
+    "subtle": "#8F8F8F",
+    "promptBorder": "#75CEC8",
+    "permission": "#75CEC8",
+    "suggestion": "#EDF171",
+    "success": "#A9FF9F",
+    "error": "#E08A8F",
+    "warning": "#EDF171",
+    "diffAdded": "#1F4D2E",
+    "diffRemoved": "#5A2328",
+    "userMessageBackground": "#1A1A1A"
+  }
+}

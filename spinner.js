@@ -1,7 +1,7 @@
 // Claude Code "working" indicator per look (approved on 2026-11-28, mockup .code/prototipos/2026-11-28-spinner-temas.html).
 // verbos: written to ~/.claude/settings.json as spinnerVerbs { mode: 'replace' } when the look changes (extension.js).
 // brilho: claudeShimmer of the look's Claude theme (the light end of the indicator's animated gradient).
-// The four Cyber looks not built yet (soc, red, zero, cipher) are already here, as approved.
+// The five C64 looks (dicopy, machmon, sector, raster, drive1541) were approved on 2026-12-05.
 const SPINNER = {
   clipper: { brilho: '#FFFFB3', verbos: ['Compiling', 'Linking', 'Indexing', 'Reindexing', 'Seeking', 'Replacing', 'Appending', 'Packing'] },
   turbo: { brilho: '#FFFFB3', verbos: ['Compiling', 'Linking', 'Stepping', 'Tracing', 'Evaluating', 'Building', 'Debugging', 'Making'] },
@@ -16,6 +16,11 @@ const SPINNER = {
   red: { brilho: '#F19DA1', verbos: ['Enumerating', 'Pivoting', 'Exploiting', 'Escalating', 'Exfiltrating', 'Fuzzing', 'Spoofing', 'Tunneling'] },
   zero: { brilho: '#152C68', verbos: ['Verifying', 'Authenticating', 'Authorizing', 'Attesting', 'Rotating keys', 'Validating', 'Scoping', 'Signing'] },
   cipher: { brilho: '#F5DEAE', verbos: ['Hashing', 'Mining', 'Signing', 'Encrypting', 'Decrypting', 'Validating', 'Chaining', 'Salting'] },
+  dicopy: { brilho: '#F5F7A8', verbos: ['Copying', 'Nibbling', 'Reading tracks', 'Writing sectors', 'Verifying', 'Backing up', 'Formatting', 'Loading'] },
+  machmon: { brilho: '#E2E0FF', verbos: ['Peeking', 'Poking', 'Disassembling', 'Assembling', 'Jumping', 'Stepping', 'Dumping', 'Loading'] },
+  sector: { brilho: '#C8F0EC', verbos: ['Seeking', 'Reading sectors', 'Editing bytes', 'Validating', 'Scanning tracks', 'Chaining', 'Writing', 'Checking BAM'] },
+  raster: { brilho: '#F5F7A8', verbos: ['Rastering', 'Scrolling', 'Syncing', 'Cracking the beat', 'Demoing', 'Flashing', 'Timing', 'Playing SID'] },
+  drive1541: { brilho: '#3A2A10', verbos: ['Spinning up', 'Stepping head', 'Reading', 'Writing', 'Formatting', 'Validating', 'Scratching', 'Loading'] },
   graphite: { brilho: '#BCD7FF', verbos: ['Sketching', 'Drafting', 'Shading', 'Outlining', 'Refining', 'Inking'] },
   midnight: { brilho: '#A9EBE4', verbos: ['Stargazing', 'Drifting', 'Charting', 'Navigating', 'Glowing', 'Dreaming'] },
   daylight: { brilho: '#0D2B60', verbos: ['Brightening', 'Clarifying', 'Polishing', 'Sorting', 'Tidying', 'Shining'] },

@@ -82,7 +82,7 @@ let ultima: Decisao | undefined
 let ultimoCusto = ''
 
 // ---------- barra de status ao vivo ----------
-const ESTILOS: readonly Estilo[] = ['dbase', 'scoreboard', 'lotus', 'turbo', 'medidor', 'moderna', 'fosforo', 'ambar', 'papel', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher', 'auto']
+const ESTILOS: readonly Estilo[] = ['dbase', 'scoreboard', 'lotus', 'turbo', 'medidor', 'moderna', 'fosforo', 'ambar', 'papel', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher', 'dicopy', 'machmon', 'sector', 'raster', 'drive1541', 'auto']
 const PAINEL_INICIAL: Painel = {
   estado: 'pronto', modo: 'auto', modelo: '', effort: '', ctx: null, custo: null,
   ferramenta: '', detalhe: '', inicio: 0, agora: 0, quadro: 0, ferramentas: 0,
@@ -382,8 +382,8 @@ export const register: Register = on => {
     await $.command.register({ name: 'm80-continuar', description: 'Writes the final note and hands the work over to a new conversation' })
     await $.command.register({
       name: 'm80-barra',
-      description: 'M80 bar: auto (follows the look) or a fixed style (dbase, turbo, medidor, fosforo, ambar, papel, sdsf, neon, soc, red, zero, cipher, moderna...)',
-      argumentHint: '[auto|dbase|scoreboard|lotus|turbo|medidor|moderna|fosforo|ambar|papel|sdsf|neon|soc|red|zero|cipher]',
+      description: 'M80 bar: auto (follows the look) or a fixed style (dbase, turbo, medidor, fosforo, ambar, papel, sdsf, neon, soc, red, zero, cipher, dicopy, machmon, sector, raster, drive1541, moderna...)',
+      argumentHint: '[auto|dbase|scoreboard|lotus|turbo|medidor|moderna|fosforo|ambar|papel|sdsf|neon|soc|red|zero|cipher|dicopy|machmon|sector|raster|drive1541]',
     })
     try {
       const e2 = await $.store.get('estilo')

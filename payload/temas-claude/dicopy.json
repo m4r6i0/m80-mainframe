@@ -1,0 +1,20 @@
+{
+  "name": "C64 Di-Copy",
+  "base": "dark",
+  "overrides": {
+    "claude": "#EDF171",
+    "claudeShimmer": "#F5F7A8",
+    "text": "#B2B2B2",
+    "inactive": "#8F8F8F",
+    "subtle": "#8F8F8F",
+    "promptBorder": "#706DEB",
+    "permission": "#706DEB",
+    "suggestion": "#A9FF9F",
+    "success": "#A9FF9F",
+    "error": "#E08A8F",
+    "warning": "#EDF171",
+    "diffAdded": "#1F4D1A",
+    "diffRemoved": "#5A2328",
+    "userMessageBackground": "#0A0A14"
+  }
+}

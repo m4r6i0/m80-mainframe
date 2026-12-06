@@ -1,0 +1,20 @@
+{
+  "name": "C64 Mach Monitor",
+  "base": "dark",
+  "overrides": {
+    "claude": "#FFFFFF",
+    "claudeShimmer": "#E2E0FF",
+    "text": "#C9C6FF",
+    "inactive": "#B4B0FF",
+    "subtle": "#B4B0FF",
+    "promptBorder": "#EDF171",
+    "permission": "#EDF171",
+    "suggestion": "#75CEC8",
+    "success": "#A9FF9F",
+    "error": "#E08A8F",
+    "warning": "#EDF171",
+    "diffAdded": "#2A5A3A",
+    "diffRemoved": "#5A2338",
+    "userMessageBackground": "#24227A"
+  }
+}

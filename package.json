@@ -2,7 +2,7 @@
   "name": "m80-mainframe",
   "displayName": "M80 Mainframe",
   "description": "Retro 80s and modern VS Code themes, a live console for Claude Code (map, arcade, costs, context) and a one-click installer for the M80 Claude Code components. Windows.",
-  "version": "1.23.12",
+  "version": "1.24.0",
   "publisher": "m80-mainframe-id",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -118,6 +118,31 @@
         "path": "./themes/cipher.json"
       },
       {
+        "label": "M80 C64 Di-Copy",
+        "uiTheme": "vs-dark",
+        "path": "./themes/dicopy.json"
+      },
+      {
+        "label": "M80 C64 Mach Monitor",
+        "uiTheme": "vs-dark",
+        "path": "./themes/machmon.json"
+      },
+      {
+        "label": "M80 C64 Sector Editor",
+        "uiTheme": "vs-dark",
+        "path": "./themes/sector.json"
+      },
+      {
+        "label": "M80 C64 Raster Demo",
+        "uiTheme": "vs-dark",
+        "path": "./themes/raster.json"
+      },
+      {
+        "label": "M80 C64 Drive 1541",
+        "uiTheme": "vs",
+        "path": "./themes/drive1541.json"
+      },
+      {
         "label": "M80 Graphite",
         "uiTheme": "vs-dark",
         "path": "./themes/graphite.json"
@@ -231,6 +256,31 @@
         "label": "M80 Cipher Ledger Soft",
         "uiTheme": "vs-dark",
         "path": "./themes/cipher-suave.json"
+      },
+      {
+        "label": "M80 C64 Di-Copy Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/dicopy-suave.json"
+      },
+      {
+        "label": "M80 C64 Mach Monitor Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/machmon-suave.json"
+      },
+      {
+        "label": "M80 C64 Sector Editor Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/sector-suave.json"
+      },
+      {
+        "label": "M80 C64 Raster Demo Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/raster-suave.json"
+      },
+      {
+        "label": "M80 C64 Drive 1541 Soft",
+        "uiTheme": "vs",
+        "path": "./themes/drive1541-suave.json"
       },
       {
         "label": "M80 Graphite Soft",
@@ -501,7 +551,12 @@
             "soc",
             "red",
             "zero",
-            "cipher"
+            "cipher",
+            "dicopy",
+            "machmon",
+            "sector",
+            "raster",
+            "drive1541"
           ],
           "enumDescriptions": [
             "Automatic: picks from the theme colors (M80 looks have their own shape)",
@@ -515,7 +570,12 @@
             "SOC Watch: dense SIEM panels with a severity stripe (used by the SOC Watch theme)",
             "Red Cell: operation dossier with outlined tabs and dashed rules (used by the Red Cell theme)",
             "Zero Trust: clean cards with rounded corners and pill tabs (used by the Zero Trust theme)",
-            "Cipher Ledger: ledger lines, gold hash columns, underlined active tab, almost no frame (used by the Cipher Ledger theme)"
+            "Cipher Ledger: ledger lines, gold hash columns, underlined active tab, almost no frame (used by the Cipher Ledger theme)",
+            "C64 Di-Copy: utility menu with a light blue frame, corner squares, letter keys and the yellow bar (used by the C64 Di-Copy theme)",
+            "C64 Mach Monitor: machine language monitor, tabs as commands on the blue screen (used by the C64 Mach Monitor theme)",
+            "C64 Sector Editor: hexadecimal grid, cyan titles and the active tab as a cyan field (used by the C64 Sector Editor theme)",
+            "C64 Raster Demo: tabs over raster bars, the active one gets the bright bar (used by the C64 Raster Demo theme)",
+            "C64 Drive 1541: drive panel, tabs as floppy labels, beige case (used by the C64 Drive 1541 theme)"
           ],
           "default": "auto",
           "description": "Shape of the M80 Console interface. Colors always come from the active theme."
@@ -538,7 +598,12 @@
             "soc",
             "red",
             "zero",
-            "cipher"
+            "cipher",
+            "dicopy",
+            "machmon",
+            "sector",
+            "raster",
+            "drive1541"
           ],
           "default": "auto",
           "description": "Claude bar (EXEC / model / CTX above the message box): auto follows the look; any other value keeps that bar in every look. /m80-barra in the chat does the same; the most recent choice wins."

@@ -96,7 +96,7 @@ async function escolher() {
     visual: v
   });
   const SEP = vscode.QuickPickItemKind.Separator;
-  const itens = [{ label: 'Retro', kind: SEP }, ...ORIGINAIS.filter(v => !v.moderno && !v.mainframe && !v.cyber).map(item), { label: 'Mainframe', kind: SEP }, ...ORIGINAIS.filter(v => v.mainframe).map(item), { label: 'Cyber', kind: SEP }, ...ORIGINAIS.filter(v => v.cyber).map(item), { label: 'Modern', kind: SEP }, ...ORIGINAIS.filter(v => v.moderno).map(item)];
+  const itens = [{ label: 'Retro', kind: SEP }, ...ORIGINAIS.filter(v => !v.moderno && !v.mainframe && !v.cyber && !v.c64).map(item), { label: 'Mainframe', kind: SEP }, ...ORIGINAIS.filter(v => v.mainframe).map(item), { label: 'Cyber', kind: SEP }, ...ORIGINAIS.filter(v => v.cyber).map(item), { label: 'C64', kind: SEP }, ...ORIGINAIS.filter(v => v.c64).map(item), { label: 'Modern', kind: SEP }, ...ORIGINAIS.filter(v => v.moderno).map(item)];
   itens.push({ label: '', kind: SEP });
   itens.push({ label: '$(pin) Pin the current look to this project only', fixar: true });
   const escolhido = await vscode.window.showQuickPick(itens, {

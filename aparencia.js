@@ -22,8 +22,12 @@ const CGA_PASTAS = { '.claude': '#AA0000', '.extensao': '#AA0000', '.analisys': 
 // other looks: the same meaning taken from the look's ANSI palette
 const ANSI_PASTAS = { '.claude': 'terminal.ansiRed', '.extensao': 'terminal.ansiRed', '.analisys': 'terminal.ansiBlue', '.report': 'terminal.ansiGreen', '.code': 'terminal.ansiMagenta', '.scripts': 'terminal.ansiYellow', '.sessions': 'terminal.ansiBrightBlack', '.files': 'terminal.ansiBrightYellow' };
 
-const ehRetro = v => !v.moderno && !v.cyber && (v.original || v.id) !== 'sdsf';
-const comSombra = v => !v.moderno && !v.cyber; // hard black shadows: retro looks and SDSF 3270 only
+const ehRetro = v => !v.moderno && !v.cyber && !v.c64 && (v.original || v.id) !== 'sdsf';
+const comSombra = v => !v.moderno && !v.cyber && !v.c64; // hard black shadows: retro looks and SDSF 3270 only
+// C64 looks (mockup 2026-12-05-tema-c64-5-propostas.dc.html, "pastas" list): folder colors, text and shadow of the mockup,
+// in the mockup's folder order; Mach Monitor shows memory addresses before the name, Sector Editor shows "DIR"
+const ORDEM_C64 = ['.analisys', '.claude', '.code', '.extensao', '.files', '.report', '.scripts', '.sessions'];
+const prefixoC64 = (v, pasta) => { const u = v.c64ui; const i = ORDEM_C64.indexOf(pasta); if (!u || i < 0) return ''; return u.prefixo === 'endereco' ? '$' + (0x0800 + i * 0x800).toString(16).toUpperCase().padStart(4, '0') + ' ' : (u.prefixo || ''); };
 const ehClaro = v => v.tipo === 'light';
 
 function luz(hex) {
@@ -38,6 +42,7 @@ const contraste = (x, y) => (Math.max(luz(x), luz(y)) + 0.05) / (Math.min(luz(x)
 const tinta = (fundo, retro = true) => retro ? (luz(fundo) > 0.35 ? '#000000' : '#FFFFFF') : (contraste(fundo, '#000000') >= contraste(fundo, '#FFFFFF') ? '#000000' : '#FFFFFF');
 
 function corPasta(v, pasta) {
+  if (v.c64ui && ORDEM_C64.includes(pasta)) return v.c64ui.pastas[ORDEM_C64.indexOf(pasta)];
   if (ehRetro(v)) return CGA_PASTAS[pasta];
   const ansi = v.ansi || CGA_ANSI;
   return (ansi && ansi[ANSI_PASTAS[pasta]]) || CGA_PASTAS[pasta];
@@ -45,7 +50,7 @@ function corPasta(v, pasta) {
 
 // Explorer: every row as a block in the theme's button color; the template folders in their own color
 function cssExplorer(v) {
-  const sombra = comSombra(v) ? '5px 3px 0 #000000' : ehClaro(v) ? '0 1px 2px rgba(0, 0, 0, .18)' : 'none';
+  const sombra = v.c64ui ? '4px 4px 0 ' + v.c64ui.sombra : comSombra(v) ? '5px 3px 0 #000000' : ehClaro(v) ? '0 1px 2px rgba(0, 0, 0, .18)' : 'none';
   const linha = '.explorer-folders-view .monaco-list-row';
   const css = {
     [linha + ' .monaco-tl-contents']: { 'background-color': 'var(--vscode-button-background)', margin: '2px 12px 2px 0', height: 'calc(100% - 4px) !important', 'box-shadow': sombra, 'padding-left': '4px' },
@@ -59,7 +64,9 @@ function cssExplorer(v) {
   for (const p of PASTAS) {
     const fundo = corPasta(v, p), sel = linha + "[aria-label^='" + p + "']";
     css[sel + ' .monaco-tl-contents'] = { 'background-color': fundo };
-    css[sel + ' .monaco-icon-label, ' + sel + ' .monaco-icon-label *, ' + sel + ' .monaco-icon-label::after'] = { color: tinta(fundo, ehRetro(v)) + ' !important' };
+    css[sel + ' .monaco-icon-label, ' + sel + ' .monaco-icon-label *, ' + sel + ' .monaco-icon-label::after'] = { color: (v.c64ui ? v.c64ui.pTx : tinta(fundo, ehRetro(v))) + ' !important' };
+    const pre = prefixoC64(v, p);
+    if (pre) css[sel + ' .label-name::before'] = { content: "'" + pre + "'" };
   }
   return css;
 }
@@ -134,4 +141,4 @@ async function aplicarAparencia(vscode, v, estado) {
   return mudou;
 }
 
-module.exports = { aplicarAparencia, configuracao, baseDoModo, MANIFEST, cssExplorer, cssWebview, fonteUI, corPasta, tinta, EXT_CUSTOM_UI, PASTAS };
+module.exports = { prefixoC64, aplicarAparencia, configuracao, baseDoModo, MANIFEST, cssExplorer, cssWebview, fonteUI, corPasta, tinta, EXT_CUSTOM_UI, PASTAS };

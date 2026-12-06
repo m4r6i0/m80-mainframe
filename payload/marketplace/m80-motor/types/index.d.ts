@@ -1,4 +1,4 @@
-export type Estilo = 'dbase' | 'scoreboard' | 'lotus' | 'turbo' | 'medidor' | 'moderna' | 'fosforo' | 'ambar' | 'papel' | 'sdsf' | 'neon' | 'soc' | 'red' | 'zero' | 'cipher' | 'auto'
+export type Estilo = 'dbase' | 'scoreboard' | 'lotus' | 'turbo' | 'medidor' | 'moderna' | 'fosforo' | 'ambar' | 'papel' | 'sdsf' | 'neon' | 'soc' | 'red' | 'zero' | 'cipher' | 'dicopy' | 'machmon' | 'sector' | 'raster' | 'drive1541' | 'auto'
 
 export type Estado = 'pronto' | 'pensando' | 'ferramenta' | 'compactando' | 'erro'
 

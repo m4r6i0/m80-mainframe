@@ -73,12 +73,80 @@ const ACOES = {
   anexos: () => { const r = raiz(); if (r) return vscode.commands.executeCommand('revealInExplorer', vscode.Uri.file(path.join(r, '.files'))); },
   claudemd: () => { const r = raiz(); if (r) return vscode.window.showTextDocument(vscode.Uri.file(path.join(r, 'CLAUDE.md'))); },
   explorador: () => vscode.commands.executeCommand('workbench.view.explorer'),
+  // C64 menu only: "I) QUIT" closes the side bar
+  sair: () => vscode.commands.executeCommand('workbench.action.closeSidebar'),
 };
+
+// look active now (normal or Soft), to know whether the panel takes a C64 menu
+function visualAtivo() {
+  const tema = vscode.workspace.getConfiguration('workbench').get('colorTheme') || '';
+  return VISUAIS.find(v => v.nome === tema);
+}
+
+// C64 looks (mockup .code/prototipos/2026-12-05-tema-c64-5-propostas.dc.html, approved on 2026-12-05): the panel is the
+// disk utility menu. Frame with small squares in the corners, "* PROJECT *" title, keys A) to I) in a box, ">" and the
+// selection bar, "CHOOSE YOUR WEAPON (A-I): _" prompt. Colors from the look's c64ui (visuais.js); same actions as the buttons.
+function htmlC64(webview, vis, nome, nonce) {
+  const u = vis.c64ui;
+  const itens = [...botoes(), { id: 'sair', rotulo: 'Quit', info: '' }];
+  const lista = itens.map((b, i) => {
+    const k = String.fromCharCode(65 + i);
+    return `<button class="m" data-id="${b.id}" data-k="${k}" ${i === 0 ? 'autofocus' : ''}><span class="kb">${k}</span><span class="gt">&gt;</span><span class="nm">${esc(b.rotulo.toUpperCase())}</span><span class="vl">${esc(String(b.info).toUpperCase())}</span></button>`;
+  }).join('');
+  const ult = String.fromCharCode(64 + itens.length);
+  return `<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
+<style>
+  body { margin: 0; padding: 14px 12px; background: var(--vscode-sideBar-background); color: ${u.name};
+         font-family: var(--vscode-editor-font-family); font-size: var(--vscode-editor-font-size); }
+  .cab { color: ${u.desc}; margin-bottom: 10px; }
+  .moldura { position: relative; border: 2px solid ${u.frame}; padding: 10px 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .cn { position: absolute; width: 10px; height: 10px; border: 2px solid ${u.frame}; background: var(--vscode-sideBar-background); }
+  .cn.a { left: -7px; top: -7px; } .cn.b { right: -7px; top: -7px; } .cn.c { left: -7px; bottom: -7px; } .cn.d { right: -7px; bottom: -7px; }
+  .titulo { color: ${u.title}; padding: 2px 0 8px; text-transform: uppercase; }
+  .m { display: flex; align-items: center; gap: 6px; width: 100%; padding: 0 4px 0 0; border: 0; background: transparent; color: ${u.name};
+       font: inherit; cursor: pointer; text-align: left; }
+  .m .kb { background: ${u.keyBg}; color: ${u.keyTx}; padding: 0 4px; }
+  .m .gt { color: ${u.title}; }
+  .m .nm { flex: 1; }
+  .m .vl { color: ${u.desc}; }
+  .m:hover, .m:focus { background: ${u.bar}; color: ${u.barTx}; outline: none; }
+  .m:hover .vl, .m:focus .vl, .m:hover .gt, .m:focus .gt { color: ${u.barTx}; }
+  .prompt { color: ${u.prompt}; padding-top: 6px; }
+  .cur { color: var(--vscode-sideBar-foreground, ${u.name}); animation: pisca 1s steps(1) infinite; }
+  @keyframes pisca { 50% { opacity: 0; } }
+  .rodape { margin-top: 10px; color: ${u.desc}; white-space: pre; }
+</style></head><body>
+<div class="cab">M80 MANIFEST: MENU</div>
+<div class="moldura"><span class="cn a"></span><span class="cn b"></span><span class="cn c"></span><span class="cn d"></span>
+  <div class="titulo">* ${esc(nome)} *</div>
+  ${lista}
+  <div class="prompt">CHOOSE YOUR WEAPON (A-${ult}): <span class="cur">_</span></div>
+</div>
+<div class="rodape">F5=REFRESH  A-${ult}=CHOOSE</div>
+<script nonce="${nonce}">
+  const vs = acquireVsCodeApi();
+  const itens = () => [...document.querySelectorAll('.m')];
+  itens().forEach(b => b.addEventListener('click', () => vs.postMessage({ id: b.dataset.id })));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F5') { e.preventDefault(); vs.postMessage({ id: 'atualizar' }); return; }
+    const b = itens().find(x => x.dataset.k === e.key.toUpperCase());
+    if (b && !e.ctrlKey && !e.altKey) { e.preventDefault(); b.focus(); vs.postMessage({ id: b.dataset.id }); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const t = itens(); const i = t.indexOf(document.activeElement);
+      const n = t[(i + (e.key === 'ArrowDown' ? 1 : t.length - 1)) % t.length]; if (n) { e.preventDefault(); n.focus(); }
+    }
+    if (e.key === 'Enter' && document.activeElement && document.activeElement.dataset.id) { e.preventDefault(); vs.postMessage({ id: document.activeElement.dataset.id }); }
+  });
+</script></body></html>`;
+}
 
 function html(webview) {
   const r = raiz();
   const nome = r ? path.basename(r) : 'no project';
   const nonce = Math.random().toString(36).slice(2);
+  const vis = visualAtivo();
+  if (vis && vis.c64ui) return htmlC64(webview, vis, nome, nonce);
   const lista = botoes().map((b, i) => {
     const k = b.rotulo.indexOf(b.tecla) >= 0 ? b.rotulo.indexOf(b.tecla) : b.rotulo.toUpperCase().indexOf(b.tecla);
     const rot = k >= 0 ? `${esc(b.rotulo.slice(0, k))}<u>${esc(b.rotulo[k])}</u>${esc(b.rotulo.slice(k + 1))}` : esc(b.rotulo);
@@ -154,4 +222,4 @@ function registrarMenu(context) {
   );
 }
 
-module.exports = { registrarMenu, botoes, html };
+module.exports = { registrarMenu, botoes, html, htmlC64 };

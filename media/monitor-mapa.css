@@ -208,3 +208,35 @@ body[data-forma=cipher] .mock .jogo .ct { background: transparent; color: #e8b54
 body[data-forma=cipher] .area.cy .cy-tt { color: #e8b54a; background: rgba(21, 25, 28, .92); }
 body[data-forma=cipher] .fxwin { border: 0; border-left: 1px solid #2b3338; background: #0c0f11; }
 body[data-forma=cipher] .fxwin .ft { background: transparent; color: #e8b54a; border-bottom: 1px solid #2b3338; }
+
+/* ---- C64 themes (approved on 2026-12-05, mockup .code/prototipos/2026-12-05-tema-c64-5-propostas.dc.html): Map and window frames ---- */
+/* Di-Copy: light blue frame with corner squares, green title, yellow bar on the window */
+body[data-forma=dicopy] .mock .jogo { border: 2px solid #706deb; border-radius: 0; background: #000; outline: 2px solid #000; box-shadow: -5px -5px 0 -3px #706deb, 5px -5px 0 -3px #706deb, -5px 5px 0 -3px #706deb, 5px 5px 0 -3px #706deb; }
+body[data-forma=dicopy] .mock .jogo .ct { background: #edf171; color: #000; text-transform: uppercase; letter-spacing: .1em; }
+body[data-forma=dicopy] .area.cy .cy-tt { color: #a9ff9f; background: rgba(0, 0, 0, .9); text-transform: uppercase; border-bottom: 2px solid #706deb; }
+body[data-forma=dicopy] .fxwin { border: 2px solid #706deb; background: #000; }
+body[data-forma=dicopy] .fxwin .ft { background: #edf171; color: #000; }
+/* Mach Monitor: the blue screen with the light blue border */
+body[data-forma=machmon] .mock .jogo { border: 6px solid #706deb; border-radius: 0; background: #2e2c9b; }
+body[data-forma=machmon] .mock .jogo .ct { background: #706deb; color: #000; text-transform: uppercase; }
+body[data-forma=machmon] .area.cy .cy-tt { color: #fff; background: rgba(36, 34, 122, .95); text-transform: uppercase; }
+body[data-forma=machmon] .fxwin { border: 6px solid #706deb; background: #2e2c9b; }
+body[data-forma=machmon] .fxwin .ft { background: #706deb; color: #000; }
+/* Sector Editor: graphite grid, cyan title */
+body[data-forma=sector] .mock .jogo { border: 1px solid #3a3a3a; border-radius: 0; background: #0e0e0e; }
+body[data-forma=sector] .mock .jogo .ct { background: #75cec8; color: #000; text-transform: uppercase; }
+body[data-forma=sector] .area.cy .cy-tt { color: #75cec8; background: rgba(31, 31, 31, .95); text-transform: uppercase; }
+body[data-forma=sector] .fxwin { border: 1px solid #3a3a3a; background: #0e0e0e; }
+body[data-forma=sector] .fxwin .ft { background: #75cec8; color: #000; }
+/* Raster Demo: purple frame, yellow title */
+body[data-forma=raster] .mock .jogo { border: 2px solid #8e3c97; border-radius: 0; background: #000; }
+body[data-forma=raster] .mock .jogo .ct { background: #8e3c97; color: #fff; text-transform: uppercase; letter-spacing: .1em; }
+body[data-forma=raster] .area.cy .cy-tt { color: #edf171; background: rgba(0, 0, 0, .85); text-transform: uppercase; }
+body[data-forma=raster] .fxwin { border: 2px solid #8e3c97; background: #000; }
+body[data-forma=raster] .fxwin .ft { background: #8e3c97; color: #fff; }
+/* Drive 1541: beige case, brown frame, red label with a hard shadow */
+body[data-forma=drive1541] .mock .jogo { border: 2px solid #553800; border-radius: 2px; background: #e6e0ca; box-shadow: 3px 3px 0 #8a8068; }
+body[data-forma=drive1541] .mock .jogo .ct { background: #813338; color: #fff; text-transform: uppercase; }
+body[data-forma=drive1541] .area.cy .cy-tt { color: #2a2418; background: rgba(201, 193, 163, .95); text-transform: uppercase; }
+body[data-forma=drive1541] .fxwin { border: 2px solid #553800; background: #e6e0ca; }
+body[data-forma=drive1541] .fxwin .ft { background: #813338; color: #fff; }

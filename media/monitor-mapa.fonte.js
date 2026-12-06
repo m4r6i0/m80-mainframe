@@ -11,7 +11,7 @@ let T = TEMAS.manifest, anima = true; // P (effect palette) is declared in the s
 
 // ---------- theme from VS Code ----------
 // M80 visual → shape; any other theme → automatic shape (configurable in m80.monitor.forma)
-const FORMA_FORCADA = [[/SDSF 3270/i, 'sdsf'], [/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher']];
+const FORMA_FORCADA = [[/SDSF 3270/i, 'sdsf'], [/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541']];
 const FORMA_DO_VISUAL = [[/SDSF 3270/i, 'sdsf'], [/^M80 (Graphite|Midnight|Daylight|Porcelain|Forest|Dusk|Ember|Ocean|Contrast|Mist)/i, 'moderna'], [/clipper|manifest/i, 'manifest'], [/turbo|norton/i, 'norton'], [/phosphor|fosforo|f[oó]sforo|amber|ambar|âmbar/i, 'fosforo'], [/laplink/i, 'lotus']];
 function corCss(nome) {
   let v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
@@ -65,7 +65,7 @@ function aplicarTema(nomeTema, formaPedida) {
   if (exp) exp.textContent = SIMBOLO[T.forma] + ' session';
   pintarRegioes();
 }
-const SIMBOLO = { manifest: '☻', fosforo: '@', lotus: '▶', norton: '►', moderna: '●', sdsf: '■', neon: '◆', soc: '◉', red: '■', zero: '◎', cipher: '◆' };
+const SIMBOLO = { manifest: '☻', fosforo: '@', lotus: '▶', norton: '►', moderna: '●', sdsf: '■', neon: '◆', soc: '◉', red: '■', zero: '◎', cipher: '◆', dicopy: '▓', machmon: '█', sector: '▒', raster: '≡', drive1541: 'Ø' };
 
 /*@@EFEITOS@@*/
 
@@ -686,9 +686,14 @@ const CY_PAL = {
   red: { bg: '#0f0e0e', panel: '#161414', bar: '#1d1a1a', deep: '#0a0909', line: '#3a3232', fg: '#e9e4d8', fg2: '#ffffff', mu: '#9c948a', a1: '#e0262f', a2: '#ff7a1a', a3: '#e9e4d8', good: '#7fd08a', warn: '#ff7a1a', bad: '#ff3b3b' },
   zero: { bg: '#eef2f6', panel: '#ffffff', bar: '#e3e9f0', deep: '#f7f9fb', line: '#cfd8e3', fg: '#14202e', fg2: '#0b1520', mu: '#5d6b7c', a1: '#2f62e8', a2: '#0f8a5f', a3: '#a35f00', good: '#0f8a5f', warn: '#a35f00', bad: '#c93030' },
   cipher: { bg: '#101315', panel: '#15191c', bar: '#1b2024', deep: '#0c0f11', line: '#2b3338', fg: '#e6e9ec', fg2: '#ffffff', mu: '#8b95a1', a1: '#e8b54a', a2: '#4fd1c5', a3: '#c9a7ff', good: '#4fd1c5', warn: '#e8b54a', bad: '#ff6b6b' },
+  dicopy: { bg: '#000000', panel: '#0a0a14', bar: '#14123d', deep: '#000000', line: '#706deb', fg: '#b2b2b2', fg2: '#a9ff9f', mu: '#8f8f8f', a1: '#edf171', a2: '#a9ff9f', a3: '#e08a8f', good: '#a9ff9f', warn: '#edf171', bad: '#e08a8f' },
+  machmon: { bg: '#2e2c9b', panel: '#24227a', bar: '#24227a', deep: '#2e2c9b', line: '#706deb', fg: '#c9c6ff', fg2: '#ffffff', mu: '#a9a6f0', a1: '#ffffff', a2: '#edf171', a3: '#75cec8', good: '#a9ff9f', warn: '#edf171', bad: '#ff9a9f' },
+  sector: { bg: '#141414', panel: '#1a1a1a', bar: '#1f1f1f', deep: '#0e0e0e', line: '#3a3a3a', fg: '#b2b2b2', fg2: '#ffffff', mu: '#8f8f8f', a1: '#75cec8', a2: '#edf171', a3: '#e08a8f', good: '#a9ff9f', warn: '#edf171', bad: '#e08a8f' },
+  raster: { bg: '#000000', panel: '#0d0d0d', bar: '#1f0f24', deep: '#000000', line: '#8e3c97', fg: '#ffffff', fg2: '#edf171', mu: '#b2b2b2', a1: '#edf171', a2: '#75cec8', a3: '#d49ae8', good: '#a9ff9f', warn: '#edf171', bad: '#e08a8f' },
+  drive1541: { bg: '#d9d2b8', panel: '#cfc7aa', bar: '#c9c1a3', deep: '#e6e0ca', line: '#553800', fg: '#2a2418', fg2: '#000000', mu: '#5e5644', a1: '#813338', a2: '#2e2c9b', a3: '#2f6b2a', good: '#2f6b2a', warn: '#6b5200', bad: '#813338' },
   neon: { bg: '#0b0716', panel: '#120b24', bar: '#1a0f33', deep: '#07040f', line: '#3a2466', fg: '#ece6ff', fg2: '#ffffff', mu: '#9d8cc9', a1: '#ff2bd6', a2: '#00e5ff', a3: '#f5ff3b', good: '#3dffb0', warn: '#f5ff3b', bad: '#ff4d6d' },
 };
-const CY_NOMES = { neon: ['SKYLINE', 'ICE BREAKER'], soc: ['NETWORK TOPOLOGY', 'THREAT FEED'], red: ['KILL CHAIN', 'PACKET SNIFFER'], zero: ['TRUST ZONES', 'HANDSHAKE'], cipher: ['LEDGER CHAIN', 'HASH MINER'] };
+const CY_NOMES = { neon: ['SKYLINE', 'ICE BREAKER'], soc: ['NETWORK TOPOLOGY', 'THREAT FEED'], red: ['KILL CHAIN', 'PACKET SNIFFER'], zero: ['TRUST ZONES', 'HANDSHAKE'], cipher: ['LEDGER CHAIN', 'HASH MINER'], dicopy: ['BAM: TRACK x SECTOR', 'NIBBLE BACKUP'], machmon: ['MEMORY DUMP $C000', 'REGISTERS'], sector: ['TRACK 18 SECTOR EDITOR', 'DIRECTORY'], raster: ['RASTER BARS', 'SCROLLER'], drive1541: ['DISK 5.25', 'DRIVE STATUS'] };
 let cyJanela = 'tema', cyFonteAtual = 'Consolas, monospace', ultimaCy = 0, cyN = 0;
 const cyCor = k => (CY_PAL[layoutAtual] || CY_PAL.neon)[k];
 const cyAlfa = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
@@ -976,6 +981,163 @@ const CY = {
         if (minerado) cyTexto(c, this.e.tool + ' · ' + this.e.ag.id, cx, y0 + 118 * k + 10, cyCor('a2'), 11, 'center');
       } },
   },
+  // ---------- C64 themes (approved on 2026-12-05, mockup .code/prototipos/2026-12-05-tema-c64-5-propostas.dc.html) ----------
+  // Same engine as the Cyber themes: each finished tool (CS.ev) feeds the Map and the window beside it.
+  dicopy: {
+    // BAM: 35 tracks (columns) x 12 sectors (rows); each finished tool fills the next sector, the current one blinks yellow
+    mapa: {
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        const tr = 35, se = 12, x0 = 44, y0 = 46, cw = Math.max(8, (w - x0 - 14) / tr), ch = Math.max(10, (h - y0 - 34) / se);
+        cyTexto(c, 'TRACK 01', x0, y0 - 14, cyCor('fg2'), 11); cyTexto(c, '35', x0 + (tr - 1) * cw, y0 - 14, cyCor('fg2'), 11);
+        const n = CS.ev.length, ult = CS.ev[n - 1], erros = new Set(CS.ev.filter(e => !e.ok).map(e => (e.n - 1) % (tr * se)));
+        const atual = n ? (ult.n - 1) % (tr * se) : -1, cheios = Math.min(tr * se, n);
+        for (let s = 0; s < se; s++) {
+          cyTexto(c, String(s).padStart(2, '0'), 12, y0 + s * ch + ch * .75, cyCor('mu'), 10);
+          for (let k = 0; k < tr; k++) {
+            const i = k * se + s, x = x0 + k * cw, y = y0 + s * ch;
+            if (i === atual) { c.fillStyle = (anima && Math.floor(t * 3) % 2) ? cyCor('a3') : cyCor('a1'); c.fillRect(x + 1, y + 1, cw - 2, ch - 2); }
+            else if (erros.has(i)) cyTexto(c, 'E', x + cw / 2, y + ch * .75, cyCor('bad'), 11, 'center');
+            else if (i < cheios || (n > tr * se)) { c.fillStyle = cyCor('good'); c.fillRect(x + 2, y + 2, cw - 4, ch - 4); }
+            else cyTexto(c, '·', x + cw / 2, y + ch * .75, cyCor('mu'), 11, 'center');
+          }
+        }
+        if (!n) cyTexto(c, 'INSERT DISK · WAITING FOR THE FIRST ACTION', w / 2, h / 2, cyCor('fg'), 12, 'center');
+        else cyTexto(c, 'TRACK ' + String(Math.floor(atual / se) + 1).padStart(2, '0') + '  SECTOR ' + String(atual % se).padStart(2, '0') + '  ' + ult.tool.toUpperCase() + ' ' + String(ult.alvo).split('/').pop().toUpperCase().slice(0, 40), 12, h - 10, cyCor('a1'), 11);
+      } },
+    // NIBBLE BACKUP: copy progress, the last action of each agent as A) B) C) lines and the prompt
+    jan: {
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        const n = CS.ev.length, ult = CS.ev[n - 1], tr = n ? Math.floor(((ult.n - 1) % 420) / 12) + 1 : 0, pct = Math.min(100, Math.round(n / 420 * 100));
+        const L = [['COPY FROM DISK DRIVE 08 TO 11', 'fg2'], ['SOURCE: ' + (String(raizProjeto).split(/[\\/]/).filter(Boolean).pop() || 'PROJECT').toUpperCase().slice(0, 28), 'fg'], ['TRACK ' + String(tr).padStart(2, '0') + ' / 35   HALF TRACKS: OFF', 'a3']];
+        let y = 22; L.forEach(([s, k]) => { cyTexto(c, s, 12, y, cyCor(k), 12); y += 20; });
+        const cheios = Math.round(pct / 5); cyTexto(c, '█'.repeat(cheios) + '░'.repeat(20 - cheios) + ' ' + pct + '%', 12, y, cyCor('a1'), 12); y += 26;
+        cyAgentes().forEach((a, i) => { let e = null; for (let j = n - 1; j >= 0; j--) if (CS.ev[j].ag.id === a.id) { e = CS.ev[j]; break; }
+          cyTexto(c, String.fromCharCode(65 + i) + ') ' + a.id.toUpperCase().padEnd(10).slice(0, 10) + ' - ' + (e ? (e.tool + ' ' + String(e.alvo).split('/').pop()).toUpperCase() : 'IDLE').slice(0, Math.max(8, Math.floor((w - 140) / 7))), 12, y, cyCor('mu'), 11); y += 18; });
+        cyTexto(c, 'PRESS SPACE TO ABORT' + (anima && Math.floor(t * 2) % 2 ? ' _' : ''), 12, Math.min(h - 12, y + 18), '#c88ae0', 12);
+      } },
+  },
+  machmon: {
+    // memory dump: each finished tool is 8 bytes at $C000 + 8n (from its hash); the byte being executed walks over the newest line
+    mapa: {
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        const lh = 17, nl = Math.max(3, Math.floor((h - 54) / lh)), lista = CS.ev.slice(-nl), cw = 7.4;
+        cyTexto(c, '.M C000 ' + (0xC000 + (CS.ev.length || nl) * 8).toString(16).toUpperCase(), 12, 32, cyCor('fg2'), 11);
+        lista.forEach((e, i) => {
+          const y = 54 + i * lh, ad = (0xC000 + (e.n - 1) * 8 % 0x1000).toString(16).toUpperCase(), ult = i === lista.length - 1;
+          cyTexto(c, '>C:' + ad, 12, y, cyCor('a2'), 11);
+          const b = Array.from({ length: 8 }, (_, j) => cyHash(e.h + j).slice(0, 2).toUpperCase()), cur = ult && anima ? Math.floor(t * 4) % 8 : -1;
+          b.forEach((v, j) => { const x = 76 + j * 3 * cw; if (j === cur) { c.fillStyle = cyCor('line'); c.fillRect(x - 2, y - 11, 2 * cw + 4, 14); } cyTexto(c, v, x, y, e.ok ? (j === cur ? cyCor('fg2') : cyCor('fg')) : cyCor('bad'), 11); });
+          const xa = 76 + 8 * 3 * cw + 8;
+          cyTexto(c, b.map(v => { const k = parseInt(v, 16); return k > 64 && k < 91 ? String.fromCharCode(k) : '.'; }).join(''), xa, y, cyCor('mu'), 11);
+          if (w > xa + 140) cyTexto(c, '; ' + (e.tool + ' ' + String(e.alvo).split('/').pop()).toUpperCase().slice(0, Math.floor((w - xa - 90) / 7)), xa + 80, y, cyCor('mu'), 11);
+        });
+        if (!CS.ev.length) for (let i = 0; i < nl; i++) { const y = 54 + i * lh; cyTexto(c, '>C:' + (0xC000 + i * 8).toString(16).toUpperCase(), 12, y, cyCor('a2'), 11); for (let j = 0; j < 8; j++) cyTexto(c, '00', 76 + j * 3 * cw, y, cyCor('mu'), 11); cyTexto(c, '........', 76 + 8 * 3 * cw + 8, y, cyCor('mu'), 11); }
+      } },
+    // registers and the disassembly of the last actions (each tool becomes a 6502 instruction)
+    jan: {
+      op(tool) { return ({ Read: 'LDA', Grep: 'CMP', Glob: 'CPX', Write: 'STA', Edit: 'STA', NotebookEdit: 'STX', Bash: 'JSR', PowerShell: 'JSR', Agent: 'JSR', Task: 'JSR', WebFetch: 'JMP', WebSearch: 'JMP' })[tool] || 'NOP'; },
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        const n = CS.ev.length, e = CS.ev[n - 1], hx = (v, k) => v.toString(16).toUpperCase().padStart(k, '0');
+        cyTexto(c, '    PC  SR AC XR YR SP', 12, 22, cyCor('fg2'), 12);
+        cyTexto(c, ';  ' + hx(0xC000 + n * 3 % 0x1000, 4) + ' 30 ' + hx(n * 7 % 256, 2) + ' ' + hx(n * 13 % 256, 2) + ' ' + hx(CS.ev.filter(x => !x.ok).length % 256, 2) + ' F6', 12, 42, cyCor('fg'), 12);
+        let y = 72; CS.ev.slice(-Math.max(1, Math.floor((h - 120) / 18))).forEach(x => {
+          cyTexto(c, '.D ' + hx(0xC000 + (x.n - 1) * 3 % 0x1000, 4) + '  ' + this.op(x.tool) + ' ' + String(x.alvo).split('/').pop().toUpperCase().slice(0, Math.max(6, Math.floor((w - 140) / 7))), 12, y, x.ok ? cyCor('fg') : cyCor('bad'), 11); y += 18; });
+        cyTexto(c, 'READY.', 12, h - 30, cyCor('fg2'), 12);
+        if (!anima || Math.floor(t * 2) % 2) { c.fillStyle = cyCor('fg'); c.fillRect(12, h - 22, 8, 12); }
+      } },
+  },
+  sector: {
+    // sector editor: 16 bytes per row from the hashes of the last actions; the red cursor walks over the bytes, ASCII column on the right
+    mapa: {
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        c.font = '11px ' + cyFonteAtual; const n = CS.ev.length, sec = n % 21, cw = Math.max(4, Math.min(7.4, (w - 48 - 24 - c.measureText('................').width) / 49)), lh = 17, nl = Math.max(4, Math.min(16, Math.floor((h - 60) / lh)));
+        cyTexto(c, 'TRK 18  SEC ' + String(sec).padStart(2, '0') + '  OFFSET $' + ((anima ? Math.floor(t * 3) : 0) % (nl * 16)).toString(16).toUpperCase().padStart(2, '0'), 12, 32, cyCor('a1'), 12);
+        const fonte = CS.ev.slice(-nl), cur = anima ? Math.floor(t * 3) % (nl * 16) : -1;
+        for (let r = 0; r < nl; r++) {
+          const e = fonte[r % Math.max(1, fonte.length)], y = 58 + r * lh, base = e ? e.h + r : 'vazio' + r;
+          cyTexto(c, ':' + (r * 16).toString(16).toUpperCase().padStart(2, '0'), 12, y, cyCor('a1'), 11);
+          let asc = '';
+          for (let j = 0; j < 16; j++) { const v = n ? cyHash(base + j).slice(0, 2).toUpperCase() : '00', x = 48 + j * 3 * cw + (j > 7 ? cw : 0), on = r * 16 + j === cur;
+            if (on) { c.fillStyle = cyCor('bad'); c.fillRect(x - 2, y - 11, 2 * cw + 4, 14); }
+            cyTexto(c, v, x, y, on ? '#ffffff' : (e && !e.ok ? cyCor('bad') : cyCor('fg')), 11); const k = parseInt(v, 16); asc += k > 64 && k < 91 ? String.fromCharCode(k) : '.'; }
+          cyTexto(c, asc, 48 + 16 * 3 * cw + cw + 8, y, cyCor('mu'), 11);
+        }
+      } },
+    // DIRECTORY of the disk: the project folders as DIR entries (blocks = actions), the files touched as SEQ/PRG
+    jan: { ok: 0,
+      ev(e) { this.ok = e.t; },
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        const nome = (String(raizProjeto).split(/[\\/]/).filter(Boolean).pop() || 'PROJECT').toUpperCase().slice(0, 24);
+        cyTexto(c, '0 "' + nome.padEnd(16) + '" 21 2A', 12, 22, cyCor('a1'), 12);
+        let y = 44, lin = Math.max(2, Math.floor((h - 90) / 18));
+        const pas = cyColunas().slice(1, 5).map(p => [CS.atividade[p] || 0, '"' + String(p).toUpperCase() + '"', 'DIR']);
+        const arq = []; for (let j = CS.ev.length - 1; j >= 0 && arq.length < 6; j--) { const b = String(CS.ev[j].alvo).split('/').pop().toUpperCase(); if (b && !arq.some(a => a[1] === '"' + b + '"')) arq.push([1 + CS.ev[j].n % 9, '"' + b.slice(0, 16) + '"', /\.(JS|TS|PS1|SH|EXE)$/.test(b) ? 'PRG' : 'SEQ']); }
+        pas.concat(arq).slice(0, lin).forEach(([b, s, k]) => { cyTexto(c, String(b).padEnd(5) + s.padEnd(20) + k, 12, y, k === 'DIR' ? cyCor('fg') : cyCor('a2'), 11); y += 18; });
+        cyTexto(c, Math.max(0, 664 - CS.ev.length) + ' BLOCKS FREE.', 12, y + 4, cyCor('mu'), 11);
+        if (t - this.ok < 1.2) cyTexto(c, 'WRITE OK', 12, h - 14, cyCor('good'), 12);
+      } },
+  },
+  raster: {
+    // raster bars: C64 color bands sliding, one bright band per agent, the logo band and the scroller with the latest actions
+    mapa: {
+      cores: ['#2e2c9b', '#706deb', '#75cec8', '#ffffff', '#75cec8', '#706deb', '#2e2c9b', '#813338', '#c46c71', '#edf171', '#ffffff', '#edf171', '#c46c71', '#813338'],
+      draw(c, w, h, t) {
+        c.fillStyle = '#000000'; c.fillRect(0, 0, w, h);
+        const nb = 14, bh = Math.max(6, (h - 40) / nb), k = anima ? Math.floor(t * 8) : 0;
+        for (let i = 0; i < nb; i++) { c.fillStyle = this.cores[(i + k) % this.cores.length]; c.fillRect(0, i * bh, w, bh - 1); }
+        const ly = Math.floor(nb / 3) * bh; c.fillStyle = '#000000'; c.fillRect(0, ly, w, bh * 2);
+        cyTexto(c, 'M 8 0   M A I N F R A M E', w / 2, ly + bh * 1.35, this.cores[(k + 3) % this.cores.length], Math.min(22, bh * 1.4), 'center');
+        cyAgentes().forEach((a, i) => { const y = (Math.floor(nb / 3) + 3 + i * 2) * bh; c.fillStyle = cyCor(a.cor); c.fillRect(0, y, w, bh - 1); cyTexto(c, a.id.toUpperCase(), 12, y + bh * .8, '#000000', Math.min(12, bh)); });
+        const msg = '     M80 PRESENTS ... ' + (CS.ev.slice(-6).map(e => (e.ag.id + ' ' + e.tool + ' ' + String(e.alvo).split('/').pop()).toUpperCase()).join(' ... ') || 'WAITING FOR THE FIRST ACTION') + ' ... GREETINGS TO EVERY C64 USER ...     ';
+        c.fillStyle = '#000000'; c.fillRect(0, h - 34, w, 34);
+        const off = anima ? (t * 90) % (msg.length * 9) : 0; cyTexto(c, msg + msg, 12 - off, h - 12, '#edf171', 14);
+      } },
+    // credits screen with the live numbers and the blinking PRESS FIRE
+    jan: {
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h); const cx = w / 2;
+        const L = [['*** M80 MAINFRAME ***', '#edf171', 14], ['', '', 0], ['CODE ......... CLAUDE', '#75cec8', 12], ['GFX .......... M80', '#c46c71', 12], ['SID .......... ' + ['THE LAST V8', 'COMIC BAKERY', 'MONTY'][Math.floor(t / 6) % 3], '#a9ff9f', 12], ['', '', 0],
+          ['AGENTS ONLINE: ' + cyAgentes().length, '#ffffff', 12], ['TOOLS RUN: ' + CS.ev.length, '#ffffff', 12]];
+        let y = Math.max(22, h / 2 - 90); L.forEach(([s, cor, tam]) => { if (s) cyTexto(c, s, cx, y, cor, tam, 'center'); y += 20; });
+        cyTexto(c, 'PRESS FIRE TO START', cx, Math.min(h - 14, y + 16), anima && Math.floor(t * 2) % 2 ? '#ffffff' : '#706deb', 12, 'center');
+      } },
+  },
+  drive1541: {
+    // the disk: tracks as rows (T01, T04...), read sectors filled, errors marked E, the read head (Ø) on the newest action
+    mapa: {
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        const rows = 12, cols = 32, x0 = 46, y0 = 44, cw = Math.max(8, (w - x0 - 12) / cols), ch = Math.max(10, (h - y0 - 30) / rows);
+        const n = CS.ev.length, atual = n ? (CS.ev[n - 1].n - 1) % (rows * cols) : -1, erros = new Set(CS.ev.filter(e => !e.ok).map(e => (e.n - 1) % (rows * cols)));
+        cyTexto(c, 'DISK 5.25 · 35 TRACKS · HEAD AT T' + (atual < 0 ? '01' : String(Math.floor(atual / cols) * 3 + 1).padStart(2, '0')), 12, 32, cyCor('fg'), 11);
+        for (let r = 0; r < rows; r++) {
+          cyTexto(c, 'T' + String(r * 3 + 1).padStart(2, '0'), 12, y0 + r * ch + ch * .75, cyCor('mu'), 10);
+          for (let k = 0; k < cols; k++) { const i = r * cols + k, x = x0 + k * cw, y = y0 + r * ch;
+            if (i === (atual < 0 ? 0 : atual)) cyTexto(c, 'Ø', x + cw / 2, y + ch * .8, cyCor('a1'), 13, 'center');
+            else if (erros.has(i)) cyTexto(c, 'E', x + cw / 2, y + ch * .75, cyCor('bad'), 11, 'center');
+            else if (i < Math.min(n, rows * cols) || n > rows * cols) { c.fillStyle = cyCor('fg'); c.fillRect(x + 2, y + 3, cw - 4, ch - 6); }
+            else cyTexto(c, '·', x + cw / 2, y + ch * .75, cyCor('mu'), 11, 'center'); }
+        }
+        cyTexto(c, Math.max(0, 664 - n) + ' BLOCKS FREE', w - 12, h - 10, cyCor('fg'), 11, 'right');
+      } },
+    // drive status: power and drive LEDs (red blinking on error), head track, DOS status channel and blocks free
+    jan: {
+      draw(c, w, h, t) {
+        c.fillStyle = cyCor('deep'); c.fillRect(0, 0, w, h);
+        const n = CS.ev.length, e = CS.ev[n - 1], erro = e && !e.ok && t - e.t < 4, pisca = !anima || Math.floor(t * 3) % 2;
+        cyTexto(c, 'DRIVE 8   1541', 14, 24, cyCor('fg'), 13);
+        const led = (x, cor, txt) => { c.fillStyle = cor; c.beginPath(); c.arc(x, 48, 6, 0, Math.PI * 2); c.fill(); cyTexto(c, txt, x + 12, 52, cyCor('mu'), 11); };
+        led(20, '#2f8a2a', 'POWER'); led(110, erro ? (pisca ? '#c0303a' : '#5a2020') : (e && t - e.t < 1.5 ? '#2f8a2a' : '#6a604c'), 'DRIVE');
+        const L = [['HEAD AT TRACK ' + (n ? Math.floor(((e.n - 1) % 384) / 32) * 3 + 1 : 1), 'fg'], ['', 'fg'], ['00, OK,00,00', 'fg'], [erro ? '23,READ ERROR,18,01' : (e ? '01, ' + (e.tool + ' ' + String(e.alvo).split('/').pop()).toUpperCase().slice(0, 24) + ',00' : '73, CBM DOS V2.6 1541,00,00'), erro ? 'bad' : 'mu'], ['', 'fg'], [Math.max(0, 664 - n) + ' BLOCKS FREE', 'fg'], ['LOAD"$",8', 'a2']];
+        let y = 84; L.forEach(([s, k]) => { if (s) cyTexto(c, s, 14, y, cyCor(k), 12); y += 19; });
+      } },
+  },
 };
 function cyMarca(f) {
   const arc = cyJanela === 'arcade';
@@ -1012,7 +1174,7 @@ window.M80Mapa = {
   montar, atualizar, fim, previa, aplicar, escolherEfeito, resumo: resumoVista,
   janela: () => JANELA,
   layouts: () => LAYOUTS,
-  formas: () => [['auto', 'Automatic (from theme)'], ['manifest', 'Manifest (CGA)'], ['fosforo', 'Phosphor'], ['lotus', '1-2-3 Spreadsheet'], ['norton', 'Commander'], ['moderna', 'Modern'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon District'], ['soc', 'SOC Watch'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher Ledger']],
+  formas: () => [['auto', 'Automatic (from theme)'], ['manifest', 'Manifest (CGA)'], ['fosforo', 'Phosphor'], ['lotus', '1-2-3 Spreadsheet'], ['norton', 'Commander'], ['moderna', 'Modern'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon District'], ['soc', 'SOC Watch'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher Ledger'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541']],
   efeitos: () => ORDEM.map(k => [k, EF[k].nome, EF[k].insp]),
   existe: k => !!EF[k],
   animar: v => { anima = !!v; },

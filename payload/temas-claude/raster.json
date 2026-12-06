@@ -1,0 +1,20 @@
+{
+  "name": "C64 Raster Demo",
+  "base": "dark",
+  "overrides": {
+    "claude": "#EDF171",
+    "claudeShimmer": "#F5F7A8",
+    "text": "#FFFFFF",
+    "inactive": "#B2B2B2",
+    "subtle": "#B2B2B2",
+    "promptBorder": "#B76FD0",
+    "permission": "#B76FD0",
+    "suggestion": "#75CEC8",
+    "success": "#A9FF9F",
+    "error": "#E08A8F",
+    "warning": "#EDF171",
+    "diffAdded": "#1F4D2E",
+    "diffRemoved": "#5A2328",
+    "userMessageBackground": "#1F0F24"
+  }
+}

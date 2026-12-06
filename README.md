@@ -2,27 +2,41 @@
 
 ![The M80 Console while Claude Code works: live map of tools, the Arcade window and the event log](images/console.gif)
 
-Retro 1980s, mainframe, cyber and clean modern themes for VS Code, a live console for [Claude Code](https://claude.com/claude-code), and a one-click installer for the M80 Claude Code components. Windows 10/11, Linux and macOS, VS Code 1.85 or newer.
+Retro 1980s, Commodore 64, mainframe, cyber and clean modern themes for VS Code, a live console for [Claude Code](https://claude.com/claude-code), and a one-click installer for the M80 Claude Code components. Windows 10/11, Linux and macOS, VS Code 1.85 or newer.
 
 M80 Mainframe has three parts. You can use the first two without Claude Code.
 
-1. **46 color themes** (23 looks, each in an original and a soft version) and a menu to switch between them.
+1. **56 color themes** (28 looks, each in an original and a soft version) and a menu to switch between them.
 2. **The M80 Console**: a panel next to your terminal that shows what Claude Code is doing, what it costs and how full its context is, with a map, an arcade and several tools.
 3. **The M80 components for Claude Code** (optional, installed only if you say yes): hooks, the `m80-motor` plugin, Claude themes, a project template and IBM fonts.
 
 ![VS Code in the Clipper Summer 87 look, with the M80 Console in the bottom panel](images/hero-clipper.png)
 
+## ★ New: five Commodore 64 looks
+
+> **CHOOSE YOUR WEAPON (A-E).** Inspired by the menu screens of the Commodore 64 disk utilities: black screen, light blue frame with corner squares, green titles, letter keys and the yellow bar at the bottom. Each look changes **everything at once**: the VS Code theme, the M80 Manifest panel (it becomes the C64 menu, keys A to I), the editor colors, the Claude status bar and "working" line, the M80 Console shape, the Map, the window beside the Map and the About screen. With `m80.aparencia` set to `tema`, the Explorer folders also take each look's colors (memory addresses on Mach Monitor, "DIR" on Sector Editor); the default keeps the Manifest Explorer.
+
+| | Look | Map | Window beside the Map | Console shape |
+|---|---|---|---|---|
+| **A** | **C64 Di-Copy** | BAM: tracks x sectors, each action fills a sector, the current one blinks yellow | Nibble Backup: copy progress, one line per agent | Utility menu: letter keys, the active tab is the yellow bar |
+| **B** | **C64 Mach Monitor** | Memory dump at $C000: each action is 8 bytes, the running byte walks along | Registers and the disassembly of the last actions | Machine language monitor: tabs as `.` commands on the blue screen |
+| **C** | **C64 Sector Editor** | Track 18 sector in hexadecimal with a red cursor and the ASCII column | Directory: folders as DIR, files touched as SEQ/PRG, blocks free | Hexadecimal grid, cyan fields |
+| **D** | **C64 Raster Demo** | Raster bars, one bright band per agent, the logo and the scroller with the latest actions | Credits screen with live numbers and PRESS FIRE | Tabs over raster bars |
+| **E** | **C64 Drive 1541** (light) | The disk: tracks, the read head on the newest action, errors marked | Drive status: power and drive LEDs, DOS status channel | Beige drive case, tabs as floppy labels |
+
+Pick them in **M80: Switch look** (group **C64**) or in the M80 Console **Settings** tab. All five have a soft version too.
+
 ## Themes
 
-Seven retro looks, a z/OS mainframe look, five cyber looks and ten modern ones. Every look has an **original** and a **soft** version (same colors, lower contrast for long sessions).
+Seven retro looks, a z/OS mainframe look, five cyber looks, five Commodore 64 looks and ten modern ones. Every look has an **original** and a **soft** version (same colors, lower contrast for long sessions).
 
-| Retro | Mainframe and Cyber | Modern |
-|---|---|---|
-| Clipper Summer 87, Turbo Pascal 7, Norton Commander 5, Green Phosphor 5151, dBase III Amber, LapLink White Paper, Quarterdeck Manifest | z/OS SDSF 3270, Neon District, SOC Watch, Red Cell, Zero Trust, Cipher Ledger | Graphite, Midnight, Daylight, Porcelain, Forest, Dusk, Ember, Ocean, Contrast, Mist |
+| Retro | Mainframe and Cyber | Commodore 64 | Modern |
+|---|---|---|---|
+| Clipper Summer 87, Turbo Pascal 7, Norton Commander 5, Green Phosphor 5151, dBase III Amber, LapLink White Paper, Quarterdeck Manifest | z/OS SDSF 3270, Neon District, SOC Watch, Red Cell, Zero Trust, Cipher Ledger | C64 Di-Copy, C64 Mach Monitor, C64 Sector Editor, C64 Raster Demo, C64 Drive 1541 | Graphite, Midnight, Daylight, Porcelain, Forest, Dusk, Ember, Ocean, Contrast, Mist |
 
 The switch changes the whole editor, the terminal colors and the M80 Console together.
 
-The mainframe and cyber looks go further: each one also brings its own Map view, its own window beside the Map (in place of the Arcade), its own console shape, its own Claude status bar and, optionally, its own Claude Code theme.
+The mainframe, cyber and Commodore 64 looks go further: each one also brings its own Map view, its own window beside the Map (in place of the Arcade), its own console shape, its own Claude status bar and, optionally, its own Claude Code theme.
 
 | Look | Map | Window beside the Map | Console shape |
 |---|---|---|---|
@@ -32,6 +46,11 @@ The mainframe and cyber looks go further: each one also brings its own Map view,
 | Red Cell | Kill chain: each tool falls in its attack step | Packet Sniffer | Dossier: outlined uppercase tabs, dashed rules |
 | Zero Trust (light) | Trust zones: every action is a request checked at each gate | Handshake | Clean cards, pill tabs |
 | Cipher Ledger | Ledger chain: each action is a block that gains confirmations | Hash Miner | Ledger: thin rules, underlined active tab |
+| C64 Di-Copy | BAM: tracks x sectors | Nibble Backup | Utility menu with letter keys and the yellow bar |
+| C64 Mach Monitor | Memory dump at $C000 | Registers | Machine language monitor on the blue screen |
+| C64 Sector Editor | Sector in hexadecimal | Directory | Hexadecimal grid |
+| C64 Raster Demo | Raster bars and scroller | Credits screen | Tabs over raster bars |
+| C64 Drive 1541 (light) | The disk and the read head | Drive status | Drive case, floppy labels |
 
 In **Settings** you can keep the classic Map views instead (**Theme view**), put the Arcade back beside the Map (**Window beside the Map**) and choose whether the Claude Code theme follows the look (**Claude theme**).
 
@@ -105,7 +124,7 @@ On the first run the extension **asks** whether to install these. Nothing is wri
 | **`m80-motor` plugin** | Picks the model and effort per request (simple work on a smaller model, hard work on a larger one), blocks destructive commands (recursive delete at the drive root, `git push --force`, `git reset --hard`, cloud write commands), shows a status bar (state, model, effort, context, cost, time) and guides the compaction summary. Commands: `/m80-modo`, `/m80-status`. |
 | **6 hooks** | Rules enforcement (blocks answers that claim a result without having run anything, blocks commits and deletions you did not ask for), task-completion gate, continuity summary on session start, project setup. |
 | **Project template** | New projects get a folder layout, a `CLAUDE.md` with working rules, three agents (`Explore`, `validador-visual`, `verificador`), the `/m80-faxina` memory cleanup skill and a Windows pitfalls guide. |
-| **23 Claude themes** | The same looks, for Claude Code's own interface. |
+| **28 Claude themes** | The same looks, for Claude Code's own interface. |
 | **8 IBM VGA fonts** | Px437 and PxPlus IBM VGA/EGA/MDA, for the retro looks. |
 
 Where it writes (all under your user profile): `~/.claude/hooks/m80/`, `~/.claude/themes/`, `~/.claude/m80/` and your user fonts folder (Windows: `%LOCALAPPDATA%MicrosoftWindowsFonts`, registered for your user only; Linux: `~/.local/share/fonts`, followed by `fc-cache`; macOS: `~/Library/Fonts`). It **merges** hooks, the plugin and a local marketplace into `~/.claude/settings.json`, keeps everything that was already there and saves a backup next to it. It runs `claude plugin install m80-motor@m80` through the Claude CLI.
@@ -121,7 +140,7 @@ The installer works on **Windows, Linux and macOS** (tested on Windows and Linux
 | Setting | Values |
 |---|---|
 | `m80.monitor.layout` | `sinotico`, `teletexto`, `circuito`, `radar` |
-| `m80.monitor.forma` | `auto`, `manifest`, `fosforo`, `lotus`, `norton`, `moderna`, `sdsf`, `neon`, `soc`, `red`, `zero`, `cipher` |
+| `m80.monitor.forma` | `auto`, `manifest`, `fosforo`, `lotus`, `norton`, `moderna`, `sdsf`, `neon`, `soc`, `red`, `zero`, `cipher`, `dicopy`, `machmon`, `sector`, `raster`, `drive1541` |
 | `m80.monitor.vista` | `tema` (the look's own Map view), `classica` (the layout above) |
 | `m80.monitor.janela` | `tema` (the look's own window), `arcade` |
 | `m80.barra` | `auto` (follows the look) or a fixed Claude bar style; `/m80-barra` in the chat does the same and the most recent choice wins |

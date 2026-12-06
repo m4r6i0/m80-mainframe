@@ -14,6 +14,20 @@ const CGA_ANSI = {
   'terminal.ansiBrightYellow': '#FFFF55', 'terminal.ansiBrightWhite': '#FFFFFF'
 };
 
+// C64 palette (Colodore) for the terminal of the C64 looks; the light one (1541) uses darker inks
+const C64_ANSI = {
+  'terminal.ansiBlack': '#000000', 'terminal.ansiRed': '#C46C71', 'terminal.ansiGreen': '#56AC4D', 'terminal.ansiYellow': '#EDF171',
+  'terminal.ansiBlue': '#706DEB', 'terminal.ansiMagenta': '#B76FD0', 'terminal.ansiCyan': '#75CEC8', 'terminal.ansiWhite': '#B2B2B2',
+  'terminal.ansiBrightBlack': '#7B7B7B', 'terminal.ansiBrightRed': '#E08A8F', 'terminal.ansiBrightGreen': '#A9FF9F', 'terminal.ansiBrightYellow': '#F5F7A8',
+  'terminal.ansiBrightBlue': '#A5A2FF', 'terminal.ansiBrightMagenta': '#D49AE8', 'terminal.ansiBrightCyan': '#A8EAE5', 'terminal.ansiBrightWhite': '#FFFFFF'
+};
+const C64_ANSI_CLARO = {
+  'terminal.ansiBlack': '#2A2418', 'terminal.ansiRed': '#813338', 'terminal.ansiGreen': '#2F6B2A', 'terminal.ansiYellow': '#6B5200',
+  'terminal.ansiBlue': '#2E2C9B', 'terminal.ansiMagenta': '#6E2F78', 'terminal.ansiCyan': '#1F6B66', 'terminal.ansiWhite': '#5A5140',
+  'terminal.ansiBrightBlack': '#4A4232', 'terminal.ansiBrightRed': '#9A3A40', 'terminal.ansiBrightGreen': '#3A7A33', 'terminal.ansiBrightYellow': '#7A5E00',
+  'terminal.ansiBrightBlue': '#3D3AB8', 'terminal.ansiBrightMagenta': '#80388C', 'terminal.ansiBrightCyan': '#24807A', 'terminal.ansiBrightWhite': '#1A160E'
+};
+
 const VISUAIS = [
   {
     id: 'clipper', tecla: 'F1', rotulo: 'CLIPPER', nome: 'M80 Clipper Summer 87', exibir: 'M80 Clipper Summer 87',
@@ -257,6 +271,105 @@ const VISUAIS = [
       tabs: '#15191C', tabAct: ['#101315', '#E8B54A'], tabIn: ['#15191C', '#8B95A1'],
       border: '#2B3338', focus: '#4FD1C5', input: ['#0C0F11', '#E6E9EC'], widget: ['#15191C', '#E6E9EC'],
       panel: '#101315', term: ['#0C0F11', '#E6E9EC'], activity: ['#1B2024', '#8B95A1']
+    }
+  },
+  // ---------- C64 looks (Commodore 64 disk utility) ----------
+  // 2026-12-05: the 5 proposals of the mockup .code/prototipos/2026-12-05-tema-c64-5-propostas.dc.html, all approved by the user.
+  // c64ui: the side menu (menu.js), the Explorer in the "tema" appearance (aparencia.js) and the About footer (monitor-tela.js).
+  // Colors: C64 palette (black, light blue frame, light green titles, light red names, yellow bar). Font: IBM VGA (no C64 font is bundled).
+  {
+    id: 'dicopy', tecla: '', rotulo: 'DI-COPY', nome: 'M80 C64 Di-Copy', exibir: 'M80 C64 Di-Copy', c64: true,
+    // menu and Explorer of the approved mockup (TEMAS in the .dc.html); Explorer folders in the mockup order
+    c64ui: { frame: '#706DEB', title: '#A9FF9F', bar: '#EDF171', barTx: '#000000', keyBg: '#EDF171', keyTx: '#000000', name: '#C46C71', desc: '#9A9A9A', prompt: '#C88AE0', sombra: '#2E2C9B', pastas: ['#2E2C9B', '#813338', '#8E3C97', '#813338', '#8E5029', '#2F6B2A', '#553800', '#4A4A4A'], pTx: '#FFFFFF', prefixo: '', rodape: 'COPY FROM DISK DRIVE 08 TO 11' },
+    descricao: 'Commodore 64 disk utility menu: black, light blue frame, green titles, letter keys and the yellow bar',
+    tipo: 'dark', fonte: 'PxPlus IBM VGA 8x16', cursor: 'underline', piscar: 'blink',
+    neutroSuave: '#0A0A14',
+    ansi: C64_ANSI,
+    c: {
+      bg: '#000000', fg: '#B2B2B2', kw: '#706DEB', str: '#A9FF9F', num: '#EDF171', cm: '#7B7B7B', fn: '#E08A8F', type: '#75CEC8',
+      sel: '#2E2C9B', cur: '#EDF171', lineNo: '#7B7B7B',
+      title: ['#0A0A14', '#A9FF9F'], menu: ['#0A0A14', '#B2B2B2'], menuSel: ['#EDF171', '#000000'],
+      status: ['#EDF171', '#000000'], side: ['#000000', '#B2B2B2'], sideHead: ['#000000', '#8E8BF0'],
+      listSel: ['#2E2C9B', '#FFFFFF'], listIn: ['#1A1850', '#B2B2B2'], hover: '#14123D',
+      tabs: '#0A0A14', tabAct: ['#000000', '#A9FF9F'], tabIn: ['#0A0A14', '#8F8F8F'],
+      border: '#706DEB', focus: '#EDF171', input: ['#0A0A14', '#B2B2B2'], widget: ['#0A0A14', '#B2B2B2'],
+      panel: '#000000', term: ['#000000', '#B2B2B2'], activity: ['#0A0A14', '#8E8BF0']
+    }
+  },
+  {
+    id: 'machmon', tecla: '', rotulo: 'MACH MON', nome: 'M80 C64 Mach Monitor', exibir: 'M80 C64 Mach Monitor', c64: true,
+    // menu and Explorer of the approved mockup (TEMAS in the .dc.html); Explorer folders in the mockup order
+    c64ui: { frame: '#706DEB', title: '#FFFFFF', bar: '#706DEB', barTx: '#000000', keyBg: '#C9C6FF', keyTx: '#2E2C9B', name: '#FFFFFF', desc: '#B4B0FF', prompt: '#EDF171', sombra: '#151360', pastas: ['#706DEB', '#C46C71', '#8E3C97', '#C46C71', '#EDF171', '#56AC4D', '#8E5029', '#7B7B7B'], pTx: '#000000', prefixo: 'endereco', rodape: '**** COMMODORE 64 BASIC V2 ****  64K RAM SYSTEM  38911 BASIC BYTES FREE' },
+    descricao: 'Commodore 64 boot screen and machine language monitor: light blue on blue, addresses, bytes and registers',
+    tipo: 'dark', fonte: 'PxPlus IBM VGA 8x16', cursor: 'block', piscar: 'blink',
+    neutroSuave: '#24227A',
+    ansi: C64_ANSI,
+    c: {
+      bg: '#2E2C9B', fg: '#C9C6FF', kw: '#FFFFFF', str: '#A9FF9F', num: '#EDF171', cm: '#A9A6F0', fn: '#75CEC8', type: '#EDF171',
+      sel: '#4A47C0', cur: '#C9C6FF', lineNo: '#A9A6F0',
+      title: ['#24227A', '#FFFFFF'], menu: ['#24227A', '#C9C6FF'], menuSel: ['#706DEB', '#000000'],
+      status: ['#706DEB', '#000000'], side: ['#24227A', '#C9C6FF'], sideHead: ['#24227A', '#B4B0FF'],
+      listSel: ['#4A47C0', '#FFFFFF'], listIn: ['#3A37A8', '#C9C6FF'], hover: '#3A37A8',
+      tabs: '#24227A', tabAct: ['#2E2C9B', '#FFFFFF'], tabIn: ['#24227A', '#B4B0FF'],
+      border: '#706DEB', focus: '#EDF171', input: ['#24227A', '#C9C6FF'], widget: ['#24227A', '#C9C6FF'],
+      panel: '#2E2C9B', term: ['#2E2C9B', '#C9C6FF'], activity: ['#24227A', '#B4B0FF']
+    }
+  },
+  {
+    id: 'sector', tecla: '', rotulo: 'SECTOR', nome: 'M80 C64 Sector Editor', exibir: 'M80 C64 Sector Editor', c64: true,
+    // menu and Explorer of the approved mockup (TEMAS in the .dc.html); Explorer folders in the mockup order
+    c64ui: { frame: '#7B7B7B', title: '#75CEC8', bar: '#75CEC8', barTx: '#000000', keyBg: '#75CEC8', keyTx: '#000000', name: '#EDF171', desc: '#8F8F8F', prompt: '#E08A8F', sombra: '#000000', pastas: ['#75CEC8', '#E08A8F', '#B08AE0', '#E08A8F', '#EDF171', '#7BD06F', '#C48A50', '#8F8F8F'], pTx: '#000000', prefixo: 'DIR ', rodape: '00, OK,00,00' },
+    descricao: 'Commodore 64 sector editor: graphite, cyan and yellow, the project read as a disk in hexadecimal',
+    tipo: 'dark', fonte: 'PxPlus IBM VGA 8x16', cursor: 'block', piscar: 'blink',
+    neutroSuave: '#1A1A1A',
+    ansi: C64_ANSI,
+    c: {
+      bg: '#141414', fg: '#B2B2B2', kw: '#75CEC8', str: '#EDF171', num: '#E08A8F', cm: '#858585', fn: '#FFFFFF', type: '#A9FF9F',
+      sel: '#2E3A3A', cur: '#E08A8F', lineNo: '#7B7B7B',
+      title: ['#1F1F1F', '#75CEC8'], menu: ['#1F1F1F', '#B2B2B2'], menuSel: ['#75CEC8', '#000000'],
+      status: ['#75CEC8', '#000000'], side: ['#1A1A1A', '#B2B2B2'], sideHead: ['#1A1A1A', '#8F8F8F'],
+      listSel: ['#2E3A3A', '#FFFFFF'], listIn: ['#242424', '#B2B2B2'], hover: '#242424',
+      tabs: '#1A1A1A', tabAct: ['#141414', '#75CEC8'], tabIn: ['#1A1A1A', '#8F8F8F'],
+      border: '#3A3A3A', focus: '#E08A8F', input: ['#0E0E0E', '#B2B2B2'], widget: ['#1F1F1F', '#B2B2B2'],
+      panel: '#141414', term: ['#0E0E0E', '#B2B2B2'], activity: ['#1F1F1F', '#8F8F8F']
+    }
+  },
+  {
+    id: 'raster', tecla: '', rotulo: 'RASTER', nome: 'M80 C64 Raster Demo', exibir: 'M80 C64 Raster Demo', c64: true,
+    // menu and Explorer of the approved mockup (TEMAS in the .dc.html); Explorer folders in the mockup order
+    c64ui: { frame: '#8E3C97', title: '#EDF171', bar: '#8E3C97', barTx: '#FFFFFF', keyBg: '#75CEC8', keyTx: '#000000', name: '#75CEC8', desc: '#B2B2B2', prompt: '#A9FF9F', sombra: '#813338', pastas: ['#2E2C9B', '#813338', '#8E3C97', '#8E5029', '#EDF171', '#56AC4D', '#75CEC8', '#7B7B7B'], pTx: '#FFFFFF', prefixo: '', rodape: 'M80 PRESENTS ... MAINFRAME ... CODE BY CLAUDE ... MUSIC BY SID ...' },
+    descricao: 'Commodore 64 demo scene intro: raster bars, logo and the scroller, purple and yellow on black',
+    tipo: 'dark', fonte: 'PxPlus IBM VGA 8x16', cursor: 'underline', piscar: 'phase',
+    neutroSuave: '#0D0D0D',
+    ansi: C64_ANSI,
+    c: {
+      bg: '#000000', fg: '#FFFFFF', kw: '#75CEC8', str: '#A9FF9F', num: '#EDF171', cm: '#8F8F8F', fn: '#E08A8F', type: '#D49AE8',
+      sel: '#3A1A40', cur: '#EDF171', lineNo: '#7B7B7B',
+      title: ['#0D0D0D', '#EDF171'], menu: ['#0D0D0D', '#FFFFFF'], menuSel: ['#8E3C97', '#FFFFFF'],
+      status: ['#8E3C97', '#FFFFFF'], side: ['#0D0D0D', '#FFFFFF'], sideHead: ['#0D0D0D', '#B2B2B2'],
+      listSel: ['#3A1A40', '#FFFFFF'], listIn: ['#1F0F24', '#FFFFFF'], hover: '#1F0F24',
+      tabs: '#0D0D0D', tabAct: ['#000000', '#EDF171'], tabIn: ['#0D0D0D', '#B2B2B2'],
+      border: '#8E3C97', focus: '#75CEC8', input: ['#0D0D0D', '#FFFFFF'], widget: ['#0D0D0D', '#FFFFFF'],
+      panel: '#000000', term: ['#000000', '#FFFFFF'], activity: ['#0D0D0D', '#B2B2B2']
+    }
+  },
+  {
+    id: 'drive1541', tecla: '', rotulo: 'DRIVE 1541', nome: 'M80 C64 Drive 1541', exibir: 'M80 C64 Drive 1541', c64: true,
+    // menu and Explorer of the approved mockup (TEMAS in the .dc.html); Explorer folders in the mockup order
+    c64ui: { frame: '#553800', title: '#553800', bar: '#813338', barTx: '#FFFFFF', keyBg: '#553800', keyTx: '#FFFFFF', name: '#813338', desc: '#5A5140', prompt: '#2E2C9B', sombra: '#8A8068', pastas: ['#2E2C9B', '#813338', '#8E3C97', '#813338', '#8E5029', '#2F6B2A', '#553800', '#4A4A4A'], pTx: '#FFFFFF', prefixo: '', rodape: '73, CBM DOS V2.6 1541,00,00' },
+    descricao: 'Commodore 1541 disk drive: beige case, brown frame, red bar, the read head moving across the tracks',
+    tipo: 'light', fonte: 'PxPlus IBM VGA 8x16', cursor: 'underline', piscar: 'blink',
+    neutroSuave: '#C9C1A3',
+    ansi: C64_ANSI_CLARO,
+    c: {
+      bg: '#D9D2B8', fg: '#2A2418', kw: '#2E2C9B', str: '#2F6B2A', num: '#813338', cm: '#5E5644', fn: '#6E2F78', type: '#553800',
+      sel: '#BFB596', cur: '#813338', lineNo: '#5E5644',
+      title: ['#C9C1A3', '#2A2418'], menu: ['#C9C1A3', '#2A2418'], menuSel: ['#813338', '#FFFFFF'],
+      status: ['#813338', '#FFFFFF'], side: ['#CFC7AA', '#2A2418'], sideHead: ['#CFC7AA', '#553800'],
+      listSel: ['#BFB596', '#000000'], listIn: ['#C9C1A3', '#2A2418'], hover: '#C9C1A3',
+      tabs: '#C9C1A3', tabAct: ['#D9D2B8', '#2A2418'], tabIn: ['#C9C1A3', '#5A5140'],
+      border: '#553800', focus: '#813338', input: ['#E6E0CA', '#2A2418'], widget: ['#CFC7AA', '#2A2418'],
+      panel: '#D9D2B8', term: ['#D9D2B8', '#2A2418'], activity: ['#C9C1A3', '#553800']
     }
   }
 ];

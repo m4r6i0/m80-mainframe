@@ -10,6 +10,7 @@ export type Peca = { t: string; cor?: string; fundo?: string; negrito?: boolean 
 const ACENTO: Record<string, string> = {
   clipper: '#FFFF55', turbo: '#FFFF55', norton: '#55FFFF', fosforo: '#33FF33', ambar: '#FFB000', laplink: '#0000AA', manifest: '#FFAA00',
   sdsf: '#3CF53C', neon: '#FF2BD6', soc: '#3D8BFF', red: '#E0262F', zero: '#2F62E8', cipher: '#E8B54A',
+  dicopy: '#EDF171', machmon: '#FFFFFF', sector: '#75CEC8', raster: '#EDF171', drive1541: '#813338',
   graphite: '#6AA6FF', midnight: '#3FD2C4', daylight: '#1D5FD6', porcelain: '#0B7A73', forest: '#6FDC9B', dusk: '#B79CFF', ember: '#FF8C4A', ocean: '#52C7FF', contrast: '#FFD60A', mist: '#4F46D8',
 }
 const MODERNOS = ['graphite', 'midnight', 'daylight', 'porcelain', 'forest', 'dusk', 'ember', 'ocean', 'contrast', 'mist']
@@ -106,6 +107,16 @@ export function pecasDoIndicador(id: string, p: Painel, feitas: string[]): Peca[
     }
     case 'cipher': { const hx = '0123456789abcdef'; const h = Array.from({ length: 10 }, (_, i) => hx[(q * 7 + i * 13 + n * 3) % 16]).join('');
       return [{ t: '0x' + h, cor: ac }, ESP, { t: f.tudo }, ESP, tp, { t: '  block #' + (812400 + n), cor: '#8B95A1' }, ESP, ...feitas.slice(-12).map(() => ({ t: '▰', cor: ac })), ...(rodando ? [{ t: '▱', cor: '#8B95A1' }] : [])] }
+    // ---- C64 (approved on 2026-12-05) ----
+    case 'dicopy': { const tr = String((n % 35) + 1).padStart(2, '0');
+      return [{ t: 'TRACK ' + tr + ' ', cor: '#A9FF9F' }, ...feitas.slice(-10).map(() => ({ t: '■', cor: '#A9FF9F' })), ...(rodando ? [{ t: '▓', cor: q % 2 ? ac : '#E08A8F' }] : []), ESP, { t: f.tudo.toUpperCase() }, ESP, tp, { t: '  ' + n + ' sectors', cor: '#8F8F8F' }] }
+    case 'machmon': return [{ t: '>C:C' + (n * 8 % 4096).toString(16).toUpperCase().padStart(3, '0') + ' ', cor: '#EDF171' }, { t: (f.verbo.split(' ')[0] || 'RUN').toUpperCase().slice(0, 3) + ' ', cor: ac, negrito: true }, { t: f.alvo || f.tudo }, ESP, tp, { t: q % 2 ? '  █' : '   ', cor: '#C9C6FF' }]
+    case 'sector': { const hx = '0123456789ABCDEF'; const b = Array.from({ length: 8 }, (_, i) => hx[(q + i * 5 + n) % 16] + hx[(q * 3 + i * 7) % 16]);
+      return [{ t: 'SEC ' + String(n % 21).padStart(2, '0') + ' ', cor: ac }, ...b.map((x, i) => ({ t: x + ' ', cor: i === q % 8 ? '#E08A8F' : '#8F8F8F' })), ESP, { t: f.tudo }, ESP, tp] }
+    case 'raster': { const CR = ['#2E2C9B', '#706DEB', '#75CEC8', '#FFFFFF', '#EDF171', '#C46C71', '#813338', '#8E3C97'];
+      return [...Array.from({ length: 12 }, (_, i) => ({ t: '▀', cor: CR[(i + q) % CR.length] })), ESP, { t: f.tudo.toUpperCase(), cor: ac, negrito: true }, ESP, tp, { t: '  ' + n + ' tools', cor: '#B2B2B2' }] }
+    case 'drive1541': { const pos = q % 12;
+      return [{ t: '●', cor: p.estado === 'erro' ? '#813338' : '#2F6B2A' }, { t: ' [' }, ...Array.from({ length: 12 }, (_, i) => ({ t: i === pos ? 'Ø' : '·', cor: i === pos ? ac : '#5E5644' })), { t: '] ' }, { t: f.tudo }, ESP, tp, { t: '  ' + Math.max(0, 664 - n) + ' blocks free', cor: '#5E5644' }] }
     // ---- current themes: thin track with a moving shine, action chip and a trail of dots ----
     default: {
       const pos = q % 14

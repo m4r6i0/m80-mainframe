@@ -731,6 +731,9 @@
   function kv(k, v, e) { return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="pt"></span><span class="v">' + esc(v) + '</span>' + (e !== undefined ? '<span class="e ' + (e === true ? 'ok' : 'av') + '">' + (e === true ? '[OK]' : e === false ? '[--]' : '—') + '</span>' : '') + '</div>'; }
   // ASCII lettering of the SDSF 3270 mockup (telaAbout), on top of the About in every look (decided on 2026-12-02)
   const LOGO_M80 = ["  __  __  ___   ___    __  __        _        __"," |  \\/  |( _ ) / _ \\  |  \\/  | __ _ (_) _ _  / _| _ _  __ _  _ __   ___"," | |\\/| |/ _ \\| (_) | | |\\/| |/ _` || || ' \\|  _|| '_|/ _` || '  \\ / -_)"," |_|  |_|\\___/ \\___/  |_|  |_|\\__,_||_||_||_||_|  |_|  \\__,_||_|_|_|\\___|"];
+  // C64 looks: the yellow (theme) bar under the About, with each look's line from the approved mockup (2026-12-05)
+  const RODAPE_C64 = { dicopy: () => 'COPY FROM DISK DRIVE 08 TO 11', machmon: () => '**** COMMODORE 64 BASIC V2 ****  64K RAM SYSTEM  38911 BASIC BYTES FREE', sector: () => '00, OK,00,00',
+    raster: V => 'M80 PRESENTS ... MAINFRAME ' + V.ext + ' ... CODE BY CLAUDE ... MUSIC BY SID ...', drive1541: () => '73, CBM DOS V2.6 1541,00,00' };
   function telaSobre() {
     const s = (d && d.sobre) || {};
     const V = vers();
@@ -758,6 +761,7 @@
       '</div>' +
       '<div class="bios-pe">' + tecla('readme', 'F1', 'README') + tecla('changelog', 'F2', 'CHANGELOG') + tecla('motor', 'F3', 'motor/README') + '<span data-f10><b>F10</b> Settings</span>' +
         '<span class="sum dir">Template ' + esc(V.tpl) + ' · M80 Mainframe ' + esc(V.ext) + ' · m80-motor ' + esc(V.motor) + ' · ' + hOk + ' hooks · ' + (ag ? ag.length : '—') + ' agents</span></div>' +
+      (RODAPE_C64[document.body.dataset.cyber] ? '<div class="c64-pe">' + esc(RODAPE_C64[document.body.dataset.cyber](V)) + '</div>' : '') +
     '</div>';
   }
   function marcaVersao() {
@@ -768,7 +772,7 @@
   function irConfig() { ui.aba = 'config'; guardar(); desenhar(true); }
 
   // ---------- Settings: mounted once (selects are never recreated while open) ----------
-  const VISUAIS = [['clipper', 'F1', 'Clipper Summer 87'], ['turbo', 'F2', 'Turbo Pascal 7'], ['norton', 'F3', 'Norton Commander 5'], ['fosforo', 'F4', 'Green Phosphor'], ['ambar', 'F5', 'dBase Amber'], ['laplink', 'F6', 'LapLink'], ['manifest', 'F7', 'Quarterdeck Manifest'], ['sdsf', 'F8', 'z/OS SDSF 3270'], ['neon', '', 'Neon District'], ['soc', '', 'SOC Watch'], ['red', '', 'Red Cell'], ['zero', '', 'Zero Trust'], ['cipher', '', 'Cipher Ledger'], ['graphite', '', 'Graphite'], ['midnight', '', 'Midnight'], ['daylight', '', 'Daylight'], ['porcelain', '', 'Porcelain'], ['forest', '', 'Forest'], ['dusk', '', 'Dusk'], ['ember', '', 'Ember'], ['ocean', '', 'Ocean'], ['contrast', '', 'Contrast'], ['mist', '', 'Mist']];
+  const VISUAIS = [['clipper', 'F1', 'Clipper Summer 87'], ['turbo', 'F2', 'Turbo Pascal 7'], ['norton', 'F3', 'Norton Commander 5'], ['fosforo', 'F4', 'Green Phosphor'], ['ambar', 'F5', 'dBase Amber'], ['laplink', 'F6', 'LapLink'], ['manifest', 'F7', 'Quarterdeck Manifest'], ['sdsf', 'F8', 'z/OS SDSF 3270'], ['neon', '', 'Neon District'], ['soc', '', 'SOC Watch'], ['red', '', 'Red Cell'], ['zero', '', 'Zero Trust'], ['cipher', '', 'Cipher Ledger'], ['dicopy', '', 'C64 Di-Copy'], ['machmon', '', 'C64 Mach Monitor'], ['sector', '', 'C64 Sector Editor'], ['raster', '', 'C64 Raster Demo'], ['drive1541', '', 'C64 Drive 1541'], ['graphite', '', 'Graphite'], ['midnight', '', 'Midnight'], ['daylight', '', 'Daylight'], ['porcelain', '', 'Porcelain'], ['forest', '', 'Forest'], ['dusk', '', 'Dusk'], ['ember', '', 'Ember'], ['ocean', '', 'Ocean'], ['contrast', '', 'Contrast'], ['mist', '', 'Mist']];
   // the theme name in VS Code is an identifier (workbench.colorTheme) and stays pt-BR; on screen, English
   const NOME_TEMA = [[/Fosforo Verde/, 'Green Phosphor'], [/Ambar dBase III/, 'dBase III Amber'], [/LapLink Papel Branco/, 'LapLink White Paper'], [/ Suave$/, ' Soft']];
   const nomeTema = n => NOME_TEMA.reduce((s, [re, en]) => s.replace(re, en), String(n || ''));
@@ -778,7 +782,7 @@
       '<div class="cartao"><h4> VS CODE LOOK ' + q('look', 'VS Code look') + '</h4><div class="cfg-vis">' +
         VISUAIS.map(([k, t, n]) => '<button class="vis" data-cmd="m80.visual.' + k + '" data-v="' + k + '"><span class="k">' + t + '</span> ' + n + '</button>').join('') +
         '</div><div class="cfg-linha"><button data-cmd="m80.alternarSuave">◐ toggle original / soft</button></div>' +
-        '<div class="cfg-linha">Claude bar <select id="cfg-barra" data-cfg="barra">' + opcoes([['auto', 'Follows the look (auto)'], ['dbase', 'dBase'], ['turbo', 'Turbo'], ['medidor', 'Meter'], ['scoreboard', 'Scoreboard'], ['lotus', 'Lotus'], ['fosforo', 'Phosphor'], ['ambar', 'Amber'], ['papel', 'Paper'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon'], ['soc', 'SOC'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher'], ['moderna', 'Modern']]) + '</select></div>' +
+        '<div class="cfg-linha">Claude bar <select id="cfg-barra" data-cfg="barra">' + opcoes([['auto', 'Follows the look (auto)'], ['dbase', 'dBase'], ['turbo', 'Turbo'], ['medidor', 'Meter'], ['scoreboard', 'Scoreboard'], ['lotus', 'Lotus'], ['fosforo', 'Phosphor'], ['ambar', 'Amber'], ['papel', 'Paper'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon'], ['soc', 'SOC'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541'], ['moderna', 'Modern']]) + '</select></div>' +
         '<div class="cfg-nota">The bar above the Claude message box. Follows the look: each look uses its own bar. /m80-barra in the chat does the same; the most recent choice wins.</div>' +
         '<div class="cfg-linha">Claude theme <span id="cfg-tclaude">' + [['acompanha', 'Follows the look'], ['manual', 'Leave as is']].map(([k, n]) => '<button data-cfgv="temaClaude" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
         '<div class="cfg-nota">Follows the look: switching the look also switches the Claude terminal theme. Leave as is: the Claude theme stays as you chose it with /theme.</div><div class="cfg-nota" id="cfg-tema"></div></div>' +
@@ -876,7 +880,7 @@
     document.body.dataset.cga = /^M80 (Clipper|Turbo|Norton|LapLink|Quarterdeck)/.test((d.tema && d.tema.nome) || '') ? '1' : '';
     // current themes (Graphite, Midnight...): the console skin follows the theme colors (see monitor-tela.css)
     document.body.dataset.sdsf = /SDSF 3270/i.test((d.tema && d.tema.nome) || '') ? '1' : '';
-    const cyb = [[/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher']].find(([re]) => re.test((d.tema && d.tema.nome) || ''));
+    const cyb = [[/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541']].find(([re]) => re.test((d.tema && d.tema.nome) || ''));
     if (cyb) document.body.dataset.cyber = cyb[1]; else delete document.body.dataset.cyber;
     document.body.dataset.moderno = /^M80 (Graphite|Midnight|Daylight|Porcelain|Forest|Dusk|Ember|Ocean|Contrast|Mist)/i.test((d.tema && d.tema.nome) || '') ? '1' : '';
     // each step isolated: an error in one does not stop the others, and shows up in the Map console

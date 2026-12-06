@@ -1,5 +1,5 @@
 # Changelog
 
-## 1.23.12
+## 1.24.0
 
 See the GitHub releases page: https://github.com/m4r6i0/m80-mainframe/releases

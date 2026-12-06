@@ -266,17 +266,17 @@ const umDe = lista => v => lista.includes(v);
 const CONFIG_LIVRE = {
   'efeitos.mapa': umDe(['nenhum', 'lixeira', 'rio', 'enxame', 'keystone', 'kaboom', 'missil', 'selva', 'invasores', 'sapo', 'asteroides', 'pong', 'enduro', 'comilao', 'poco', 'explosao', 'fogos']),
   'efeitos.animar': umDe(['sistema', 'sempre', 'nunca']),
-  'monitor.forma': umDe(['auto', 'manifest', 'fosforo', 'lotus', 'norton', 'moderna', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher']),
+  'monitor.forma': umDe(['auto', 'manifest', 'fosforo', 'lotus', 'norton', 'moderna', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher', 'dicopy', 'machmon', 'sector', 'raster', 'drive1541']),
   'monitor.layout': umDe(['sinotico', 'teletexto', 'circuito', 'radar']),
   'monitor.arcade': umDe(['shown', 'hidden']),
   'monitor.janela': umDe(['tema', 'arcade']),
   'monitor.vista': umDe(['tema', 'classica']),
   'temaClaude': umDe(['manual', 'acompanha']),
-  'barra': umDe(['auto', 'dbase', 'scoreboard', 'lotus', 'turbo', 'medidor', 'moderna', 'fosforo', 'ambar', 'papel', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher']),
+  'barra': umDe(['auto', 'dbase', 'scoreboard', 'lotus', 'turbo', 'medidor', 'moderna', 'fosforo', 'ambar', 'papel', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher', 'dicopy', 'machmon', 'sector', 'raster', 'drive1541']),
   'rotacao': umDe(['automatica', 'botao']),
   'maxConversas': v => Number.isInteger(v) && v >= 2 && v <= 8,
 };
-const COMANDOS_LIVRES = new Set(['m80.visual.clipper', 'm80.visual.turbo', 'm80.visual.norton', 'm80.visual.fosforo', 'm80.visual.ambar', 'm80.visual.laplink', 'm80.visual.manifest', 'm80.visual.sdsf', 'm80.visual.neon', 'm80.visual.soc', 'm80.visual.red', 'm80.visual.zero', 'm80.visual.cipher', 'm80.visual.graphite', 'm80.visual.midnight', 'm80.visual.daylight', 'm80.visual.porcelain', 'm80.visual.forest', 'm80.visual.dusk', 'm80.visual.ember', 'm80.visual.ocean', 'm80.visual.contrast', 'm80.visual.mist', 'm80.alternarSuave', 'm80.rotacionar']);
+const COMANDOS_LIVRES = new Set(['m80.visual.clipper', 'm80.visual.turbo', 'm80.visual.norton', 'm80.visual.fosforo', 'm80.visual.ambar', 'm80.visual.laplink', 'm80.visual.manifest', 'm80.visual.sdsf', 'm80.visual.neon', 'm80.visual.soc', 'm80.visual.red', 'm80.visual.zero', 'm80.visual.cipher', 'm80.visual.dicopy', 'm80.visual.machmon', 'm80.visual.sector', 'm80.visual.raster', 'm80.visual.drive1541', 'm80.visual.graphite', 'm80.visual.midnight', 'm80.visual.daylight', 'm80.visual.porcelain', 'm80.visual.forest', 'm80.visual.dusk', 'm80.visual.ember', 'm80.visual.ocean', 'm80.visual.contrast', 'm80.visual.mist', 'm80.alternarSuave', 'm80.rotacionar']);
 function configAtual() {
   const c = vscode.workspace.getConfiguration('m80');
   return { visual: c.get('visual', 'clipper'), forma: c.get('monitor.forma', 'auto'), layout: ['sinotico', 'teletexto', 'circuito', 'radar'].includes(c.get('monitor.layout')) ? c.get('monitor.layout') : 'sinotico', efeito: c.get('efeitos.mapa', 'lixeira'), animar: c.get('efeitos.animar', 'sistema'), arcade: c.get('monitor.arcade', 'shown') === 'hidden' ? 'hidden' : 'shown',
