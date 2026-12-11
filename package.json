@@ -2,7 +2,7 @@
   "name": "m80-mainframe",
   "displayName": "M80 Mainframe",
   "description": "Retro 80s and modern VS Code themes, a live console for Claude Code (map, arcade, costs, context) and a one-click installer for the M80 Claude Code components. Windows.",
-  "version": "1.24.1",
+  "version": "1.24.8",
   "publisher": "m80-mainframe-id",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -606,7 +606,7 @@
             "drive1541"
           ],
           "default": "auto",
-          "description": "Claude bar (EXEC / model / CTX above the message box): auto follows the look; any other value keeps that bar in every look. /m80-barra in the chat does the same; the most recent choice wins."
+          "description": "Claude bar (EXEC / model / CTX above the message box): auto follows the look; any other value keeps that bar in every look. /m80-bar in the chat does the same; the most recent choice wins."
         },
         "m80.barraLateral": {
           "type": "string",

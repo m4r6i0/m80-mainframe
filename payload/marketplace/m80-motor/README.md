@@ -7,7 +7,7 @@ The engine of the M80 template v21 for Claude Code.
 - **Status bar**: state, model, effort, context, estimated cost and time, above the message box. The text form is `M80 AUTO | opus/high | ctx 42% | US$ 1.23 est.` (the cost is a client-side estimate).
 - **Compaction**: asks the summary to preserve tasks, decisions, files and verifications.
 - **Continuity**: writes a continuity note at 60, 75 and 85% of the context so a new conversation can resume the work.
-- **Commands**: `/m80-modo auto|economico|normal|maximo|fixo`, `/m80-status`, `/m80-ficha`, `/m80-continuar` and `/m80-barra`.
+- **Commands**: `/m80-mode auto|economico|normal|maximo|fixo`, `/m80-status`, `/m80-handoff`, `/m80-continue` and `/m80-bar`.
 
 ## Install
 

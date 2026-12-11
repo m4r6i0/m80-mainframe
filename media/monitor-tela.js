@@ -727,8 +727,8 @@
   // ---------- About: BIOS SYSTEM INFO (proposal C approved in the mockup 2026-11-22-aba-sobre.html) ----------
   // Versions and states come from d.sobre (read by the extension from the installed files); what could not be checked shows "—".
   const HOOKS_DESC = { 'iniciar-projeto': 'sets up the new project', 'continuidade': 'injects the handoff card', 'verificar-afirmacoes': 'blocks claims without proof', 'portao-tarefa': 'task only closes with a test', 'guardiao-regras': 'commit, push and delete only on request' };
-  // the values of /m80-modo and /m80-barra are command arguments: they do not change
-  const CMDS = [['/m80-modo', 'auto · economico · normal · maximo · fixo'], ['/m80-status', 'the router decision'], ['/m80-barra', 'dbase · scoreboard · lotus · turbo · medidor'], ['/m80-ficha', 'writes the handoff card now'], ['/m80-continuar', 'moves to a new conversation'], ['/m80-faxina', 'cleans up the memory budget']];
+  // the values of /m80-mode and /m80-bar are command arguments: they do not change
+  const CMDS = [['/m80-mode', 'auto · economico · normal · maximo · fixo'], ['/m80-status', 'the router decision'], ['/m80-bar', 'dbase · scoreboard · lotus · turbo · medidor'], ['/m80-handoff', 'writes the handoff card now'], ['/m80-continue', 'moves to a new conversation'], ['/m80-faxina', 'cleans up the memory budget']];
   const vers = () => { const s = (d && d.sobre) || {}; return { tpl: s.tpl || '—', ext: s.ext || '—', motor: s.motor || '—' }; };
   function kv(k, v, e) { return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="pt"></span><span class="v">' + esc(v) + '</span>' + (e !== undefined ? '<span class="e ' + (e === true ? 'ok' : 'av') + '">' + (e === true ? '[OK]' : e === false ? '[--]' : '—') + '</span>' : '') + '</div>'; }
   // ASCII lettering of the SDSF 3270 mockup (telaAbout), on top of the About in every look (decided on 2026-12-02)
@@ -785,7 +785,7 @@
         VISUAIS.map(([k, t, n]) => '<button class="vis" data-cmd="m80.visual.' + k + '" data-v="' + k + '"><span class="k">' + t + '</span> ' + n + '</button>').join('') +
         '</div><div class="cfg-linha"><button data-cmd="m80.alternarSuave">◐ toggle original / soft</button></div>' +
         '<div class="cfg-linha">Claude bar <select id="cfg-barra" data-cfg="barra">' + opcoes([['auto', 'Follows the look (auto)'], ['dbase', 'dBase'], ['turbo', 'Turbo'], ['medidor', 'Meter'], ['scoreboard', 'Scoreboard'], ['lotus', 'Lotus'], ['fosforo', 'Phosphor'], ['ambar', 'Amber'], ['papel', 'Paper'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon'], ['soc', 'SOC'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541'], ['moderna', 'Modern']]) + '</select></div>' +
-        '<div class="cfg-nota">The bar above the Claude message box. Follows the look: each look uses its own bar. /m80-barra in the chat does the same; the most recent choice wins.</div>' +
+        '<div class="cfg-nota">The bar above the Claude message box. Follows the look: each look uses its own bar. /m80-bar in the chat does the same; the most recent choice wins.</div>' +
         '<div class="cfg-linha">Claude theme <span id="cfg-tclaude">' + [['acompanha', 'Follows the look'], ['manual', 'Leave as is']].map(([k, n]) => '<button data-cfgv="temaClaude" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
         '<div class="cfg-nota">Follows the look: switching the look also switches the Claude terminal theme. Leave as is: the Claude theme stays as you chose it with /theme.</div><div class="cfg-nota" id="cfg-tema"></div></div>' +
       '<div class="cartao"><h4> MAP LAYOUT ' + q('layout', 'Map layout') + '</h4><select id="cfg-layout" data-cfg="monitor.layout">' + opcoes(window.M80Mapa.layouts()) + '</select>' +
@@ -807,7 +807,7 @@
         '<div class="cfg-linha">Open tabs <select id="cfg-max" data-cfg="maxConversas" data-num>' + opcoes([2, 3, 4, 5, 6, 7, 8].map(n => [String(n), n + ' conversations'])) + '</select></div>' +
         '<div class="cfg-linha"><button data-cmd="m80.rotacionar" class="b-rodar">► rotate to a new conversation now</button></div></div>' +
       '<div class="cartao"><h4> INSIDE CLAUDE ' + q('inside', 'Inside Claude') + '</h4><div class="cfg-nota">These live in the Claude plugin; type them in the chat:</div>' +
-        '<div class="cfg-cmd"><b>/m80-barra</b> dbase · scoreboard · lotus · turbo · medidor<br><b>/m80-modo</b> model and effort per turn<br><b>/m80-faxina</b> memory budget cleanup</div></div>' +
+        '<div class="cfg-cmd"><b>/m80-bar</b> dbase · scoreboard · lotus · turbo · medidor<br><b>/m80-mode</b> model and effort per turn<br><b>/m80-faxina</b> memory budget cleanup</div></div>' +
       '</div>';
   }
   function atualizarConfig() {

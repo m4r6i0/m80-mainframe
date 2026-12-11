@@ -73,7 +73,7 @@ function gravarTemaAtivo() {
     const moderno = /^M80 (Graphite|Midnight|Daylight|Porcelain|Forest|Dusk|Ember|Ocean|Contrast|Mist)/i.test(nome);
     // id of the look (without "-suave"): the plugin draws the look's own "working" line with it (approved on 2026-11-29)
     const v = VISUAIS.find(x => x.nome === nome), id = v ? (v.original || v.id) : '';
-    // Claude bar chosen in the Settings tab and when (the plugin uses the most recent between this and /m80-barra)
+    // Claude bar chosen in the Settings tab and when (the plugin uses the most recent between this and /m80-bar)
     const barraEscolhida = vscode.workspace.getConfiguration('m80').get('barra', 'auto');
     require('fs').writeFileSync(require('path').join(dir, 'm80-tema.json'), JSON.stringify({ nome, moderno, id, barra: barraEscolhida, barraEm }));
   } catch { /* no folder or no permission: the bar keeps the default style */ }
@@ -169,7 +169,7 @@ function activate(context) {
     vscode.workspace.onDidChangeConfiguration(e => {
       if (e.affectsConfiguration('workbench.colorTheme')) { atualizarBarra(); aplicarAparencia(vscode, visualAtual(), estadoGlobal).catch(() => { /* optional */ }); }
       if (e.affectsConfiguration('m80.aparencia')) aplicarAparencia(vscode, visualAtual(), estadoGlobal).catch(() => { /* optional */ });
-      // Claude bar chosen in Settings: records when, so the most recent choice (Settings or /m80-barra) wins
+      // Claude bar chosen in Settings: records when, so the most recent choice (Settings or /m80-bar) wins
       if (e.affectsConfiguration('m80.barra')) { barraEm = Date.now(); if (estadoGlobal) estadoGlobal.update('m80.barraEm', barraEm); atualizarBarra(); }
       // turning "Follows the look" on applies the current look's Claude theme right away
       if (e.affectsConfiguration('m80.temaClaude') && temaClaudeAcompanha()) { const v = visualAtual(); if (v) gravarClaude(v, true); }

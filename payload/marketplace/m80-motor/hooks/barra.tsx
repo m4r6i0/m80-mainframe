@@ -131,7 +131,7 @@ function estiloTurbo(p: Painel, colunas: number): Peca[] {
   const f = CGA.cinza
   const tecla = (k: string, a: string): Peca[] => [{ t: ` ${k}`, cor: CGA.vermelho, fundo: f, negrito: true }, { t: ` ${a} `, cor: CGA.preto, fundo: f }]
   const pecas: Peca[] = [
-    ...tecla('F2', '/m80-modo'), ...tecla('F3', '/m80-status'), ...tecla('F4', '/m80-barra'), ...tecla('^T', 'Tasks'), ...tecla('F9', 'Visual'),
+    ...tecla('F2', '/m80-mode'), ...tecla('F3', '/m80-status'), ...tecla('F4', '/m80-bar'), ...tecla('^T', 'Tasks'), ...tecla('F9', 'Visual'),
   ]
   const resumo = ` ${modelo(p)}·${p.effort.toUpperCase()} │ ${p.ctx ?? '--'}% ${ocupado(p) ? GIRO[p.quadro % 4] : '■'} `
   const usado = pecas.reduce((n, x) => n + x.t.length, 0)

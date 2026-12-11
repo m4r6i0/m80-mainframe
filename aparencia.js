@@ -82,6 +82,9 @@ function cssWebview(v) {
     "[class*='toolNameText_']": { 'background-color': 'var(--vscode-button-background)', color: 'var(--vscode-button-foreground) !important', padding: '0 7px', 'box-shadow': s ? '4px 3px 0 #000000' : 'none', 'margin-right': '10px !important' },
     "[class*='codeBlockWrapper_'] pre": { background: 'var(--vscode-editorWidget-background) !important', color: 'var(--vscode-editorWidget-foreground) !important', 'border-radius': '0 !important', 'box-shadow': s ? '7px 6px 0 #000000' : 'none', 'margin-right': '10px !important' },
     "[class*='messageInputContainer_']": { 'border-radius': '0 !important' },
+    // OUTPUT panel of the two-panel mode (/m80-output): the m80-motor draws an empty mark colored rgb(1, 2, 3) in its bar;
+    // that panel's typing box is hidden, the bar stays (rule tested on the Claude panel's real DOM, 2026-12-11)
+    "[class*='inputContainer_']:has([data-engine-site=\"AbovePrompt\"] [style*=\"rgb(1, 2, 3)\"]) > div:has([class*='inputWrapper_'])": { display: 'none !important' },
     "[class*='inputContainer_']:has([class*='messageInputContainer_'])": { border: '3px double var(--vscode-focusBorder) !important', 'border-radius': '0 !important', 'box-shadow': s ? '8px 8px 0 #000000 !important' : 'none !important' }
   };
 }

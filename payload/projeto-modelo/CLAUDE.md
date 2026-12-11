@@ -35,7 +35,7 @@ When the user asks for something, do it to the end and report afterwards. Do not
 
 ## 4. Model and tokens
 
-- The `m80-motor` plugin picks the model and effort for each round (`/m80-modo` changes the mode, `/m80-status` shows it). Do not switch models on your own.
+- The `m80-motor` plugin picks the model and effort for each round (`/m80-mode` changes the mode, `/m80-status` shows it). Do not switch models on your own.
 - Search and exploration go to the `Explore` subagent. Checking a delivery goes to the `verificador` subagent.
 - Read the relevant part, not the whole file, when you know where to look. Filter large command output (`| tail`, `| grep`) before it enters the context.
 

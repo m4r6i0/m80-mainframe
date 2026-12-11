@@ -26,6 +26,35 @@ M80 Mainframe has three parts. You can use the first two without Claude Code.
 
 Pick them in **M80: Switch look** (group **C64**) or in the M80 Console **Settings** tab. All five have a soft version too.
 
+## ★ New: two Claude panels (type on one side, read on the other)
+
+Open two Claude Code panels side by side: a narrow one where you type and a wide one where Claude answers. The wide panel hides its own typing box and keeps the M80 bar, so the whole width goes to the answers.
+
+**Set it up (once per panel, after opening it):**
+
+1. In the **wide** panel, type `/m80-output`. Its typing box disappears; the M80 bar stays.
+2. In the **narrow** panel, type `/m80-input`. From now on, what you type there is answered in the wide panel.
+
+**Using it:**
+
+| You type in the narrow panel | What happens |
+|---|---|
+| Any text | Sent to the wide panel and answered there. The narrow panel shows `Prompt dropped by a hook: sent to the OUTPUT panel` (Claude Code's own wording: the text left this panel on purpose). |
+| Text with pasted images or files | The images go along: they are saved in `.sessions/m80-ponte-anexos/` and Claude in the wide panel opens them. |
+| `/command` | Runs in the narrow panel itself. |
+| `>> /command` | Runs the command in the wide panel, which has no typing box. Example: `>> /reload-plugins`. |
+
+**Commands:**
+
+| Command | What it does |
+|---|---|
+| `/m80-output` | Marks this panel as the OUTPUT panel (answers, M80 bar, no typing box). |
+| `/m80-input` | Marks this panel as the INPUT panel (what you type goes to the OUTPUT panel). |
+| `/m80-panel-reset` | This panel works alone again. In the OUTPUT panel, send it from the INPUT panel: `>> /m80-panel-reset`. |
+| `/m80-diagnostics` | Tests the bridge on this machine (system, `base64`, panel role, motor version) and writes `.sessions/m80-diagnostico.txt`. Every message and attachment is also logged in `.sessions/m80-ponte.log`. |
+
+The panel roles last until the panel is closed or its plugins are reloaded; then type `/m80-output` and `/m80-input` again. Hiding the typing box needs the *Interface look* (Custom UI Style) to be active.
+
 ## Themes
 
 Seven retro looks, a z/OS mainframe look, five cyber looks, five Commodore 64 looks and ten modern ones. Every look has an **original** and a **soft** version (same colors, lower contrast for long sessions).
@@ -121,7 +150,7 @@ On the first run the extension **asks** whether to install these. Nothing is wri
 
 | Component | What it does |
 |---|---|
-| **`m80-motor` plugin** | Picks the model and effort per request (simple work on a smaller model, hard work on a larger one), blocks destructive commands (recursive delete at the drive root, `git push --force`, `git reset --hard`, cloud write commands), shows a status bar (state, model, effort, context, cost, time) and guides the compaction summary. Commands: `/m80-modo`, `/m80-status`. |
+| **`m80-motor` plugin** | Picks the model and effort per request (simple work on a smaller model, hard work on a larger one), blocks destructive commands (recursive delete at the drive root, `git push --force`, `git reset --hard`, cloud write commands), shows a status bar (state, model, effort, context, cost, time) and guides the compaction summary. Commands: `/m80-mode`, `/m80-status`. |
 | **6 hooks** | Rules enforcement (blocks answers that claim a result without having run anything, blocks commits and deletions you did not ask for), task-completion gate, continuity summary on session start, project setup. |
 | **Project template** | New projects get a folder layout, a `CLAUDE.md` with working rules, three agents (`Explore`, `validador-visual`, `verificador`), the `/m80-faxina` memory cleanup skill and a Windows pitfalls guide. |
 | **28 Claude themes** | The same looks, for Claude Code's own interface. |
@@ -143,7 +172,7 @@ The installer works on **Windows, Linux and macOS** (tested on Windows and Linux
 | `m80.monitor.forma` | `auto`, `manifest`, `fosforo`, `lotus`, `norton`, `moderna`, `sdsf`, `neon`, `soc`, `red`, `zero`, `cipher`, `dicopy`, `machmon`, `sector`, `raster`, `drive1541` |
 | `m80.monitor.vista` | `tema` (the look's own Map view), `classica` (the layout above) |
 | `m80.monitor.janela` | `tema` (the look's own window), `arcade` |
-| `m80.barra` | `auto` (follows the look) or a fixed Claude bar style; `/m80-barra` in the chat does the same and the most recent choice wins |
+| `m80.barra` | `auto` (follows the look) or a fixed Claude bar style; `/m80-bar` in the chat does the same and the most recent choice wins |
 | `m80.barraLateral` | `manifest` (default: the side bar opens on the M80 Manifest panel), `livre` |
 | `m80.aparencia` | `manifest` (default: Manifest Explorer in every look), `tema` (follows the look), `desligada` |
 | `m80.temaClaude` | `acompanha` (the Claude Code theme follows the look), `manual` |

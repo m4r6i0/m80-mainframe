@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Global SessionStart hook of the M80 Continuity System.
 // - startup / clear: if there is a recent PENDING handoff note (written by m80-motor at 85%
-//   or by /m80-continuar), injects the note and the open tasks and marks it as consumed.
+//   or by /m80-continue), injects the note and the open tasks and marks it as consumed.
 // - compact: after a compaction, always re-injects the most recent note.
 // - resume: does nothing (the resumed conversation already has its own history).
 // M80_CONTINUIDADE=0 turns it off.

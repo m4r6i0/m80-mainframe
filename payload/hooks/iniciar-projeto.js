@@ -142,7 +142,7 @@ function principal() {
 
   if (pastaVazia(dir)) {
     const feitos = instalar(dir, true);
-    msg(`M80: new project prepared with template v${VERSAO} (${feitos.join(', ')}). Look: Ctrl+Alt+F9. Router mode: /m80-modo.`);
+    msg(`M80: new project prepared with template v${VERSAO} (${feitos.join(', ')}). Look: Ctrl+Alt+F9. Router mode: /m80-mode.`);
     return;
   }
   if (!jaAvisado(dir)) {
