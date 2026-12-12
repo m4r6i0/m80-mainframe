@@ -337,3 +337,33 @@ export function agrupar(pecas: Peca[]): Peca[] {
   }
   return out
 }
+
+// ---- two-panel setup progress (option A, approved on 2026-12-12, mockup .code/prototipos/2026-12-12-barra-montagem.html):
+// while the M80 extension builds the INPUT/OUTPUT panels, the bar becomes "MOUNTING  SETUP ▮▮▮▯▯  55%  step…  T+2.3s";
+// the extension writes .sessions/m80-montagem.json { inicio, pct, passo, erro?, fim?, em } at each real step ----
+export type Montagem = { inicio: number; pct: number; passo: string; erro?: string; fim?: number; em: number }
+
+// the progress shows while the setup runs (file touched in the last 45 s, no end) and a failure stays 60 s
+export function montagemAtiva(m: Montagem | null, agora: number): boolean {
+  if (!m || !Number.isFinite(m.inicio) || m.fim) return false
+  return m.erro ? agora - m.em < 60000 : agora - m.em < 45000
+}
+
+export function pecasDaMontagem(m: Montagem, agora: number): Peca[] {
+  const pct = Math.max(0, Math.min(100, Math.round(m.pct)))
+  const cheios = Math.round(pct / 5)
+  const seg = Math.max(0, (agora - m.inicio) / 1000)
+  if (m.erro) {
+    return [
+      { t: ' FAILED ', cor: '#07111F', fundo: '#FF4D5E', negrito: true }, { t: '  SETUP ', cor: '#7F93B3' },
+      { t: '▮'.repeat(cheios), cor: '#FF4D5E' }, { t: '▯'.repeat(20 - cheios), cor: '#1E3556' },
+      { t: ` ${pct}%  `, cor: '#D6E2F5' }, { t: '✕ ' + m.erro, cor: '#FF4D5E' },
+    ]
+  }
+  return [
+    { t: ' MOUNTING ', cor: '#07111F', fundo: '#FFB020', negrito: true }, { t: '  SETUP ', cor: '#7F93B3' },
+    { t: '▮'.repeat(cheios), cor: '#19D3C5' }, { t: '▯'.repeat(20 - cheios), cor: '#1E3556' },
+    { t: ` ${String(pct).padStart(3)}%  `, cor: '#FFFFFF', negrito: true }, { t: m.passo + '…  ', cor: '#D6E2F5' },
+    { t: 'T+' + seg.toFixed(1) + 's', cor: '#7F93B3' },
+  ]
+}

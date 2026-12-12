@@ -32,7 +32,7 @@ function pastaPermitida(dir) {
   const r = path.resolve(dir);
   return path.dirname(r) !== r && r.toLowerCase() !== path.resolve(os.homedir()).toLowerCase();
 }
-const PASTAS = ['.analisys', '.report', '.code', '.files', '.scripts', '.sessions', '.claude/agents', '.claude/skills', '.claude/skills/m80-faxina', '.claude/docs'];
+const PASTAS = ['.analisys', '.report', '.code', '.files', '.scripts', '.sessions', '.claude/agents', '.claude/skills', '.claude/skills/m80-cleanup', '.claude/docs'];
 const AVISADOS = path.join(os.homedir(), '.claude', 'hooks', 'm80', 'avisados.json');
 
 function msg(texto) {
@@ -85,7 +85,7 @@ function instalar(destino, completo) {
     if (!s.env.CLAUDE_CODE_TASK_LIST_ID) { s.env.CLAUDE_CODE_TASK_LIST_ID = nome; mudou = true; }
     if (mudou) { fs.writeFileSync(settingsDestino, JSON.stringify(s, null, 2) + '\n'); feitos.push('task-list env'); }
   }
-  for (const rel of [...arquivosDoModelo('.claude/agents'), ...arquivosDoModelo('.claude/docs'), ...arquivosDoModelo('.claude/skills/m80-faxina'), ...arquivosDoModelo('.scripts')]) {
+  for (const rel of [...arquivosDoModelo('.claude/agents'), ...arquivosDoModelo('.claude/docs'), ...arquivosDoModelo('.claude/skills/m80-cleanup'), ...arquivosDoModelo('.scripts')]) {
     if (copiar(rel, destino, false)) feitos.push(rel);
   }
   indice(destino);
@@ -98,7 +98,7 @@ function instalar(destino, completo) {
 
 function atualizar(destino, versaoAtual) {
   const feitos = [];
-  for (const rel of [...arquivosDoModelo('.claude/agents'), ...arquivosDoModelo('.claude/docs'), ...arquivosDoModelo('.claude/skills/m80-faxina'), ...arquivosDoModelo('.scripts')]) {
+  for (const rel of [...arquivosDoModelo('.claude/agents'), ...arquivosDoModelo('.claude/docs'), ...arquivosDoModelo('.claude/skills/m80-cleanup'), ...arquivosDoModelo('.scripts')]) {
     if (copiar(rel, destino, true)) feitos.push(rel);
   }
   marcar(destino);

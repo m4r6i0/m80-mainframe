@@ -18,7 +18,7 @@
   const errosTela = [];
   const GIRO = ['|', '/', '-', '\\'];
   // names and keys from the glossary (.code/glossario-en.md); the internal id of each tab does not change
-  const ABAS = [['mapa', 'M', 'Map'], ['jobs', 'J', 'Jobs'], ['gravador', 'R', 'Recorder'], ['scripts', 'S', 'Scripts'], ['maquina', 'Y', 'System'], ['contexto', 'C', 'Context'], ['economia', 'V', 'Savings'], ['config', 'T', 'Settings'], ['sobre', 'A', 'About']];
+  const ABAS = [['mapa', 'M', 'Map'], ['jobs', 'J', 'Jobs'], ['gravador', 'R', 'Recorder'], ['scripts', 'S', 'Scripts'], ['maquina', 'Y', 'System'], ['contexto', 'C', 'Context'], ['economia', 'V', 'Savings'], ['config', 'T', 'Settings'], ['ajuda', 'H', 'Help'], ['sobre', 'A', 'About']];
   // states written by m80-motor (values are pt-BR in the file; shown in English on screen)
   const ESTADOS = { pronto: 'done', pensando: 'thinking', ferramenta: 'tool', compactando: 'compacting', erro: 'error', aguardando: 'waiting' };
   const est = v => ESTADOS[v] || v || '';
@@ -728,7 +728,7 @@
   // Versions and states come from d.sobre (read by the extension from the installed files); what could not be checked shows "—".
   const HOOKS_DESC = { 'iniciar-projeto': 'sets up the new project', 'continuidade': 'injects the handoff card', 'verificar-afirmacoes': 'blocks claims without proof', 'portao-tarefa': 'task only closes with a test', 'guardiao-regras': 'commit, push and delete only on request' };
   // the values of /m80-mode and /m80-bar are command arguments: they do not change
-  const CMDS = [['/m80-mode', 'auto · economico · normal · maximo · fixo'], ['/m80-status', 'the router decision'], ['/m80-bar', 'dbase · scoreboard · lotus · turbo · medidor'], ['/m80-handoff', 'writes the handoff card now'], ['/m80-continue', 'moves to a new conversation'], ['/m80-faxina', 'cleans up the memory budget']];
+  const CMDS = [['/m80-mode', 'auto · economico · normal · maximo · fixo'], ['/m80-status', 'the router decision'], ['/m80-bar', 'dbase · scoreboard · lotus · turbo · medidor'], ['/m80-handoff', 'writes the handoff card now'], ['/m80-continue', 'moves to a new conversation'], ['/m80-cleanup', 'cleans up the memory budget']];
   const vers = () => { const s = (d && d.sobre) || {}; return { tpl: s.tpl || '—', ext: s.ext || '—', motor: s.motor || '—' }; };
   function kv(k, v, e) { return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="pt"></span><span class="v">' + esc(v) + '</span>' + (e !== undefined ? '<span class="e ' + (e === true ? 'ok' : 'av') + '">' + (e === true ? '[OK]' : e === false ? '[--]' : '—') + '</span>' : '') + '</div>'; }
   // ASCII lettering of the SDSF 3270 mockup (telaAbout), on top of the About in every look (decided on 2026-12-02)
@@ -736,6 +736,25 @@
   // C64 looks: the yellow (theme) bar under the About, with each look's line from the approved mockup (2026-12-05)
   const RODAPE_C64 = { dicopy: () => 'COPY FROM DISK DRIVE 08 TO 11', machmon: () => '**** COMMODORE 64 BASIC V2 ****  64K RAM SYSTEM  38911 BASIC BYTES FREE', sector: () => '00, OK,00,00',
     raster: V => 'M80 PRESENTS ... MAINFRAME ' + V.ext + ' ... CODE BY CLAUDE ... MUSIC BY SID ...', drive1541: () => '73, CBM DOS V2.6 1541,00,00' };
+  // ---------- Help: settings and commands (proposal A approved in the mockup 2026-12-12-paineis-escolha-help.html) ----------
+  const AJUDA_CONFIG = [
+    ['CLAUDE PANELS', [['m80.claudePanels', 'paineis', 'twoPanels', 'twoPanels: type in the left panel, read in the right one. traditional: one Claude panel, as VS Code ships it. A new conversation takes the role back by itself and continues from the handoff note.']]],
+    ['CONVERSATIONS', [['m80.rotacao', 'rotacao', 'automatica', 'How a full conversation moves to a new one.'], ['m80.maxConversas', 'maxConversas', '3', 'Claude conversations kept open in tabs.']]],
+    ['LOOK', [['m80.aparencia', 'aparencia', 'manifest'], ['m80.barra', 'barra', 'auto'], ['m80.temaClaude', 'temaClaude', 'manual']]],
+    ['CONSOLE', [['m80.monitor.layout', 'layout', 'sinotico'], ['m80.monitor.arcade', 'arcade', 'shown'], ['m80.efeitos.animar', 'animar', 'sistema']]],
+  ];
+  const AJUDA_CMDS = [['/m80-input', 'this panel types'], ['/m80-output', 'this panel answers'], ['/m80-panel-reset', 'back to one panel'], ['>> /command', 'runs it in OUTPUT'], ['/m80-diagnostics', 'tests the panels'],
+    ['/m80-mode', 'model router'], ['/m80-status', 'router decision'], ['/m80-bar', 'bar style'], ['/m80-handoff', 'writes the note now'], ['/m80-continue', 'new conversation'], ['/m80-cleanup', 'memory budget']];
+  function telaAjuda() {
+    const c = (d && d.config) || {};
+    const desc = t => '<div class="aj-d">' + esc(t) + '</div>';
+    const esq = AJUDA_CONFIG.map(([sec, itens]) => '<h3>' + sec + '</h3>' + itens.map(([k, campo, padrao, t]) => kv(k, String(c[campo] != null ? c[campo] : padrao)) + (t ? desc(t) : '')).join('')).join('');
+    const dir = '<h3>COMMANDS (type in Claude)</h3>' + AJUDA_CMDS.map(([k, v]) => kv(k, v)).join('') +
+      desc('/m80-cleanup (was /m80-faxina) measures the files loaded in every conversation and proposes what to trim; you approve item by item.') +
+      '<h3>FILES (.sessions)</h3>' + desc('m80-canal.jsonl · m80-papel-*.json · m80-ponte.log · continuidade.md');
+    return '<div class="pc"><div class="bios-cab">M80 HELP  ·  SETTINGS AND COMMANDS  <small>press the key in yellow to open a tab</small></div>' +
+      '<div class="bios"><div>' + esq + '</div><div class="c2">' + dir + '</div></div></div>';
+  }
   function telaSobre() {
     const s = (d && d.sobre) || {};
     const V = vers();
@@ -807,7 +826,9 @@
         '<div class="cfg-linha">Open tabs <select id="cfg-max" data-cfg="maxConversas" data-num>' + opcoes([2, 3, 4, 5, 6, 7, 8].map(n => [String(n), n + ' conversations'])) + '</select></div>' +
         '<div class="cfg-linha"><button data-cmd="m80.rotacionar" class="b-rodar">► rotate to a new conversation now</button></div></div>' +
       '<div class="cartao"><h4> INSIDE CLAUDE ' + q('inside', 'Inside Claude') + '</h4><div class="cfg-nota">These live in the Claude plugin; type them in the chat:</div>' +
-        '<div class="cfg-cmd"><b>/m80-bar</b> dbase · scoreboard · lotus · turbo · medidor<br><b>/m80-mode</b> model and effort per turn<br><b>/m80-faxina</b> memory budget cleanup</div></div>' +
+        '<div class="cfg-cmd"><b>/m80-bar</b> dbase · scoreboard · lotus · turbo · medidor<br><b>/m80-mode</b> model and effort per turn<br><b>/m80-cleanup</b> memory budget cleanup</div></div>' +
+      '<div class="cartao"><h4> CLAUDE PANELS </h4><div class="cfg-nota">Layout now: ' + (c.paineis === 'traditional' ? 'traditional (one panel)' : 'two panels (INPUT + OUTPUT)') + '. Also in VS Code Settings: m80.claudePanels.</div>' +
+        '<div class="cfg-linha"><button data-cmd="m80.claudePanels.choose" class="b-rodar">► choose the layout</button> <button data-cmd="m80.claudePanels.setup" class="b-rodar">► set up two panels now</button></div></div>' +
       '</div>';
   }
   function atualizarConfig() {
@@ -869,7 +890,7 @@
     const rolagem = elC.scrollTop;
     // these tabs are redrawn every second: a focused "?" regains focus after the redraw
     const focoAjuda = document.activeElement && elC.contains(document.activeElement) && document.activeElement.dataset.h;
-    elC.innerHTML = ui.aba === 'jobs' ? telaJobs() : ui.aba === 'gravador' ? telaGravador() : ui.aba === 'contexto' ? telaContexto() : ui.aba === 'economia' ? telaEconomia() : ui.aba === 'sobre' ? telaSobre() : telaMaquina();
+    elC.innerHTML = ui.aba === 'jobs' ? telaJobs() : ui.aba === 'gravador' ? telaGravador() : ui.aba === 'contexto' ? telaContexto() : ui.aba === 'economia' ? telaEconomia() : ui.aba === 'sobre' ? telaSobre() : ui.aba === 'ajuda' ? telaAjuda() : telaMaquina();
     if (focoAjuda) { const b = elC.querySelector('[data-h="' + focoAjuda + '"]'); if (b) b.focus(); }
     elC.scrollTop = rolagem;
   }

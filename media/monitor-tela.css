@@ -260,6 +260,7 @@ body[data-forma=fosforo] .formulario { text-shadow: 0 0 5px var(--m-pt); }
 .bios > div:last-child { border-right: 0; }
 .bios h3 { margin: 0 0 2px; font-weight: normal; color: var(--cga-ciano); white-space: nowrap; font-size: 1em; }
 .kv { display: flex; white-space: nowrap; }
+.aj-d { margin: 0 0 4px 12px; line-height: 1; white-space: normal; opacity: .85; } /* Help tab: one line under a setting */
 .kv .k { color: #fff; }
 .kv .pt { flex: 1 1 auto; overflow: hidden; color: #5555FF; margin: 0 6px; }
 .kv .pt::after { content: '..................................................................................................................................'; }

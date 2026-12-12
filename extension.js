@@ -8,6 +8,7 @@ const { registrarMenu } = require('./menu');
 const { registrarMonitor } = require('./monitor');
 const { registrarInstalador } = require('./instalador');
 const { aplicarAparencia } = require('./aparencia');
+const { registrarPaineis } = require('./paineis');
 
 const ESCOPO_PADRAO = vscode.ConfigurationTarget.Global;
 
@@ -141,6 +142,7 @@ function activate(context) {
   registrarMenu(context);
   registrarMonitor(context);
   registrarInstalador(context);
+  registrarPaineis(context);
   estadoGlobal = context.globalState;
   barraEm = Number(estadoGlobal.get('m80.barraEm', 0)) || 0;
   barra = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1000);

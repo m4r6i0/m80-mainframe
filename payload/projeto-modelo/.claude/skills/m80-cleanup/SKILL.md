@@ -1,6 +1,6 @@
 ---
-name: m80-faxina
-description: Memory budget cleanup for the M80 template. Measures the files loaded in every conversation (the project's CLAUDE.md, ~/.claude/CLAUDE.md and RTK.md, the project's MEMORY.md) and the old session records, and PROPOSES a cleanup for the user to approve item by item. Use when the user types /m80-faxina or when the M80 Monitor warns that memory went over the limit.
+name: m80-cleanup
+description: Memory budget cleanup for the M80 template. Measures the files loaded in every conversation (the project's CLAUDE.md, ~/.claude/CLAUDE.md and RTK.md, the project's MEMORY.md) and the old session records, and PROPOSES a cleanup for the user to approve item by item. Use when the user types /m80-cleanup or when the M80 Monitor warns that memory went over the limit.
 ---
 
 # Memory budget cleanup (M80)

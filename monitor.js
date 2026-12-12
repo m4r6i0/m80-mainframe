@@ -238,7 +238,10 @@ async function rotacionar(context, motivo) {
     return false;
   }
   conversas(context);
-  const ordem = depois.filter(t => !t.isActive).sort((a, b) => ((vistas.get(a) || {}).desde || 0) - ((vistas.get(b) || {}).desde || 0));
+  // only tabs of the group where the new conversation opened: with two Claude panels the INPUT panel lives in another
+  // group and must never be closed by a rotation of the OUTPUT panel (2026-12-12)
+  const grupo = vscode.window.tabGroups.activeTabGroup;
+  const ordem = depois.filter(t => !t.isActive && t.group === grupo).sort((a, b) => ((vistas.get(a) || {}).desde || 0) - ((vistas.get(b) || {}).desde || 0));
   const fechar = ordem.slice(0, Math.max(0, depois.length - max));
   if (fechar.length) await vscode.window.tabGroups.close(fechar);
   vscode.window.showInformationMessage(`M80: new conversation opened with the handoff card (${motivo}). ${fechar.length ? fechar.length + ' old conversation closed; it stays in the history.' : ''}`);
@@ -281,7 +284,7 @@ function configAtual() {
   const c = vscode.workspace.getConfiguration('m80');
   return { visual: c.get('visual', 'clipper'), forma: c.get('monitor.forma', 'auto'), layout: ['sinotico', 'teletexto', 'circuito', 'radar'].includes(c.get('monitor.layout')) ? c.get('monitor.layout') : 'sinotico', efeito: c.get('efeitos.mapa', 'lixeira'), animar: c.get('efeitos.animar', 'sistema'), arcade: c.get('monitor.arcade', 'shown') === 'hidden' ? 'hidden' : 'shown',
     temaClaude: c.get('temaClaude', 'manual'), barra: c.get('barra', 'auto'), janela: c.get('monitor.janela', 'tema'), vista: c.get('monitor.vista', 'tema'),
-    rotacao: c.get('rotacao', 'automatica'), maxConversas: c.get('maxConversas', 3), temaVSCode: vscode.workspace.getConfiguration('workbench').get('colorTheme', '') };
+    rotacao: c.get('rotacao', 'automatica'), maxConversas: c.get('maxConversas', 3), paineis: c.get('claudePanels', 'twoPanels'), aparencia: c.get('aparencia', 'manifest'), temaVSCode: vscode.workspace.getConfiguration('workbench').get('colorTheme', '') };
 }
 
 // ---------- About tab and version mark: everything read from the installed files (every 15 s) ----------

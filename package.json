@@ -2,7 +2,7 @@
   "name": "m80-mainframe",
   "displayName": "M80 Mainframe",
   "description": "Retro 80s and modern VS Code themes, a live console for Claude Code (map, arcade, costs, context) and a one-click installer for the M80 Claude Code components. Windows.",
-  "version": "1.24.8",
+  "version": "1.24.15",
   "publisher": "m80-mainframe-id",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -397,6 +397,14 @@
       {
         "command": "m80.rotacionar",
         "title": "M80: Rotate to a new conversation"
+      },
+      {
+        "command": "m80.claudePanels.choose",
+        "title": "M80: Choose Claude panel layout"
+      },
+      {
+        "command": "m80.claudePanels.setup",
+        "title": "M80: Set up two Claude panels"
       }
     ],
     "keybindings": [
@@ -456,6 +464,19 @@
           "type": "string",
           "default": "manifest",
           "description": "Last M80 look applied (written by the extension)."
+        },
+        "m80.claudePanels": {
+          "type": "string",
+          "enum": [
+            "twoPanels",
+            "traditional"
+          ],
+          "default": "twoPanels",
+          "enumDescriptions": [
+            "Two panels: the left Claude panel is for typing (INPUT), the right one shows the answers and the M80 bar (OUTPUT). A new conversation takes over by itself.",
+            "Traditional: one Claude panel, as VS Code ships it."
+          ],
+          "description": "Claude panel layout. Asked once after install; change it here any time."
         },
         "m80.rotacao": {
           "type": "string",

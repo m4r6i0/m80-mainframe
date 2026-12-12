@@ -12,8 +12,10 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 import type { Estilo, Painel } from '../types'
-import { agrupar, estiloDoTema, pecasDaBarra } from './barra'
+import { agrupar, estiloDoTema, montagemAtiva, pecasDaBarra, pecasDaMontagem } from './barra'
+import type { Montagem } from './barra'
 import { pecasDoIndicador, temIndicador } from './indicador'
+import { iniciarPaineis, MARCA_SAIDA, papelAtual, registrarPaineis, soltarPapel } from './paineis'
 
 type Modo = 'auto' | 'economico' | 'normal' | 'maximo' | 'fixo'
 type Classe = 'continuacao' | 'simples' | 'normal' | 'complexo'
@@ -104,6 +106,46 @@ async function mudarPainel($: any, patch: Partial<Painel>) {
   void gravarAoVivo($)
 }
 
+// two-panel setup progress, written by the M80 extension to .sessions/m80-montagem.json at each real step; read about every 300 ms
+let montagem: Montagem | null = null
+let lerMontagemEm = 0
+// own path lookup (not caminhoDoArquivo: its cache also turns on the live file writer)
+let caminhoMontagem: string | null | undefined
+async function arquivoMontagem($: any): Promise<string | null> {
+  if (caminhoMontagem !== undefined) return caminhoMontagem
+  try { caminhoMontagem = String(await $.session.root()).split(String.fromCharCode(92)).join('/') + '/.sessions/m80-montagem.json' } catch { caminhoMontagem = null }
+  return caminhoMontagem
+}
+async function lerMontagem($: any) {
+  if (Date.now() - lerMontagemEm < 300) return
+  lerMontagemEm = Date.now()
+  try {
+    const f = await arquivoMontagem($)
+    if (!f) return
+    montagem = (await $.fs.exists(f)) ? JSON.parse(String(await $.fs.read(f))) : null
+  } catch { montagem = null }
+}
+
+// a panel opened by the setup has no turn running (the bar clock is off): for 60 s after the start, read the
+// progress file and redraw the bar while it changes, so MOUNTING moves and the normal bar comes back at the end
+function acompanharMontagem($: any) {
+  const ate = Date.now() + 60000
+  let antes = ''
+  let parar: any
+  const passo = async () => {
+    try {
+      if (Date.now() > ate) { if (typeof parar === 'function') parar(); return }
+      lerMontagemEm = 0
+      await lerMontagem($)
+      const agora = JSON.stringify(montagem) + (montagemAtiva(montagem, Date.now()) ? Math.floor(Date.now() / 300) : '')
+      if (agora === antes) return
+      antes = agora
+      await update($, painelA, (p: Painel) => ({ ...p, agora: Date.now() }))
+    } catch { /* the panel closed: nothing to redraw */ }
+  }
+  try { parar = $.clock.every(300, () => { passo().catch(() => {}) }) } catch { /* no clock: the next turn redraws */ }
+}
+
 // active VS Code theme, written by the M80 extension to .sessions/m80-tema.json; read about every 5 s
 async function lerTema($: any) {
   if (Date.now() - lerTemaEm < 5000) return
@@ -135,6 +177,7 @@ function ligarRelogio($: any) {
   if (relogio) return
   relogio = $.clock.every(250, () => {
     void lerTema($)
+    void lerMontagem($)
     void update($, painelA, (p: Painel) => ({ ...p, quadro: p.quadro + 1, agora: Date.now() }))
   })
 }
@@ -206,6 +249,7 @@ async function escreverFicha($: any, motivo: string, final: boolean) {
     await $.fs.write(dir + '/fichas/ficha-' + slotFicha + '.md', texto)
     ultimaFicha = agora
     if (final) {
+      await soltarPapel($, 'handover note', true)
       rotacaoPedida = agora
       await $.fs.write(dir + '/continuidade.json', JSON.stringify({ pendente: true, criada: agora, motivo, ctx: p.ctx }))
     }
@@ -363,105 +407,21 @@ async function classificar($: any, texto: string): Promise<{ classe: Classe; mot
   return { classe: 'normal', motivo: 'default' }
 }
 
-// two-panel bridge: role of THIS panel ('' = works alone), last line handed over, timer
-let papel: '' | 'entrada' | 'saida' = ''
-// empty Text in this exact color, drawn only in the OUTPUT panel: the M80 extension's webview CSS finds it
-// (style "color: rgb(1, 2, 3)") and hides that panel's typing box, keeping the bar (tested on the real DOM, 2026-12-11)
-const MARCA_SAIDA = '#010203'
-let vistas = 0
-let parar: () => void = () => {}
-let entregando = false
-
-type LinhaPonte = { id: number; texto: string; anexos?: string[] }
-
-// images and documents attached in the INPUT panel: read through $.prompt.media (base64, in 4 MiB pieces),
-// written as .b64 (the plugin writes text only) and decoded to the real file by a local node call: no model involved
-// bridge log (.sessions/m80-ponte.log): every message and attachment, with "ok" or the reason it failed,
-// so a problem on another machine (macOS, Linux) can be read afterwards; keeps the last 300 lines
-async function logPonte($: any, dir: string, msg: string) {
-  try {
-    const f = dir + "/m80-ponte.log"
-    const antes = (await $.fs.exists(f)) ? String(await $.fs.read(f)).split("\n").filter(Boolean) : []
-    antes.push(new Date().toISOString() + " [" + (papel || "-") + "] " + msg)
-    await $.fs.write(f, antes.slice(-300).join("\n") + "\n")
-  } catch { /* the log never stops the bridge */ }
-}
-
-// base64 text file -> real file, with the base64 command (macOS, Linux and Git Bash have it; macOS before 13 spells it -D);
-// answers the size written, or the reason it failed
-async function decodificar($: any, origem: string, destino: string): Promise<{ bytes?: number; erro?: string }> {
-  const q = (x: string) => "'" + x.split("\\").join("/").split("'").join("'\\''") + "'"
-  const ent = q(origem), sai = q(destino)
-  const cmd = "(base64 -d < " + ent + " > " + sai + " 2>/dev/null || base64 -D < " + ent + " > " + sai + ")"
-  let r: any
-  try { r = await $.tool.call({ tool: "Bash", command: cmd } as any) } catch (x: any) { return { erro: "Bash: " + String(x?.message ?? x).slice(0, 200) } }
-  if (r?.deny) return { erro: "Bash negado: " + String(r.deny).slice(0, 200) }
-  try {
-    const st: any = await $.fs.stat(destino)
-    return st && st.size > 0 ? { bytes: st.size } : { erro: "arquivo vazio depois do base64: " + JSON.stringify(r).slice(0, 200) }
-  } catch { return { erro: "arquivo não criado: " + JSON.stringify(r).slice(0, 200) } }
-}
-
-async function guardarAnexos($: any, e: any, dir: string, id: number): Promise<string[]> {
-  const saida: string[] = []
-  const pasta = dir + "/m80-ponte-anexos"
-  for (const [n, a] of (e.attachments ?? []).entries()) {
-    if (!a.id) continue
-    let base64 = "", offset: number | undefined = 0, tipo = a.mediaType ?? ""
-    while (offset !== undefined) {
-      let m: any
-      try { m = await $.prompt.media({ id: a.id, offset }) } catch { m = undefined }
-      if (!m || m.deny || m.unreadable) { await logPonte($, dir, "anexo " + id + "-" + (n + 1) + " NÃO LIDO: " + (m?.deny ?? m?.unreadable ?? "prompt.media sem resposta")); base64 = ""; break }
-      base64 += m.base64
-      tipo = m.mediaType || tipo
-      offset = m.next
-    }
-    if (!base64) continue
-    const ext = (tipo.split("/")[1] || "bin").replace("jpeg", "jpg").replace(/[^a-z0-9]/gi, "")
-    const destino = pasta + "/" + id + "-" + (n + 1) + "." + ext
-    await $.fs.write(destino + ".b64", base64)
-    const res = await decodificar($, destino + ".b64", destino)
-    await $.fs.write(destino + ".b64", "")
-    if (res.bytes) { saida.push(destino.split("\\").join("/")); await logPonte($, dir, "anexo " + id + "-" + (n + 1) + " gravado: " + res.bytes + " bytes, " + tipo) }
-    else await logPonte($, dir, "anexo " + id + "-" + (n + 1) + " FALHOU: " + res.erro)
-  }
-  return saida
-}
-
-async function lerPonte($: any, dir: string): Promise<LinhaPonte[]> {
-  const f = dir + '/m80-ponte.jsonl'
-  try {
-    if (!(await $.fs.exists(f))) return []
-    return String(await $.fs.read(f)).split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(l => Number.isFinite(l.id) && typeof l.texto === 'string')
-  } catch {
-    return []
-  }
-}
-
-async function entregar($: any, dir: string) {
-  if (entregando || papel !== 'saida') return
-  entregando = true
-  try {
-    for (const l of (await lerPonte($, dir)).filter(x => x.id > vistas)) {
-      vistas = l.id
-      void logPonte($, dir, "recebida " + l.id + (l.texto.startsWith("/") ? " (comando " + l.texto.slice(0, 60) + ")" : ""))
-      // a command typed as ">> /name args" in the INPUT panel runs HERE as a slash command (this panel has no typing box);
-      // an unknown name is refused by the engine and never reaches the model
-      if (l.texto.startsWith("/")) {
-        const [nome, ...resto] = l.texto.slice(1).trim().split(/\s+/)
-        void Promise.resolve($.command.run({ command: nome, args: resto.join(" ") })).catch(() => {})
-        continue
-      }
-      void $.prompt.submit({ text: l.texto })
-    }
-  } finally {
-    entregando = false
-  }
-}
-
 export const register: Register = on => {
+  registrarPaineis(on)
+
   on('session.start', async ($, e, next) => {
     const r = await next(e)
+    // first, so nothing below can keep the two panels from coming back
+    await iniciarPaineis($)
+    // MOUNTING bar: only when the M80 extension is building the two panels right now (progress file active)
+    void arquivoMontagem($).then(async f => {
+      if (!f || !(await $.fs.exists(f))) return
+      lerMontagemEm = 0
+      await lerMontagem($)
+      if (montagemAtiva(montagem, Date.now())) acompanharMontagem($)
+    }).catch(() => {})
+    // only when the M80 extension is building the two panels right now (progress file active)
     try {
       const salvo = await $.store.get('modo')
       if (typeof salvo === 'string' && (MODOS as readonly string[]).includes(salvo)) modo = salvo as Modo
@@ -473,10 +433,6 @@ export const register: Register = on => {
       description: 'M80 router mode: auto, economico, normal, maximo or fixo',
       argumentHint: '[auto|economico|normal|maximo|fixo]',
     })
-    await $.command.register({ name: 'm80-input', description: 'Marks this panel as the INPUT panel: what you type here is answered in the OUTPUT panel' })
-    await $.command.register({ name: 'm80-output', description: 'Marks this panel as the OUTPUT panel: answers what is typed in the INPUT panel and shows the M80 bar' })
-    await $.command.register({ name: 'm80-diagnostics', description: 'Tests the two-panel bridge on this machine (system, base64, role, version) and writes .sessions/m80-diagnostics.txt' })
-    await $.command.register({ name: 'm80-panel-reset', description: 'Clears the role of this panel (works alone again)' })
     await $.command.register({ name: 'm80-status', description: 'Shows the mode, the last router decision and the context' })
     await $.command.register({ name: 'm80-handoff', description: 'Writes the continuity note of this conversation now' })
     await $.command.register({ name: 'm80-continue', description: 'Writes the final note and hands the work over to a new conversation' })
@@ -519,78 +475,21 @@ export const register: Register = on => {
     return { text: `M80 bar: ${pedido}${pedido === 'auto' ? ' (follows the look)' : ''}.`, isTextDisplayOnly: true }
   })
 
-  // ---------- two panels: type in one, answers and bar in the other (decision of 2026-12-11, option B) ----------
-  // /m80-input marks THIS panel as the input one: what is typed here is handed over (.sessions/m80-ponte.jsonl)
-  // and dropped here. /m80-output marks it as the output one: it reads the file and submits each line as its own prompt,
-  // so the answer is written in this panel, and only this panel draws the bar.
-  on('command.run', { command: 'm80-input' }, async $ => {
-    papel = 'entrada'
-    parar()
-    return { text: 'This panel is now the INPUT panel: what you type here is sent to the OUTPUT panel (run /m80-output there).', isTextDisplayOnly: true }
-  })
-  on('command.run', { command: 'm80-output' }, async $ => {
-    papel = 'saida'
-    const dir = await raizSessoes($)
-    if (!dir) return { text: 'Could not find the .sessions folder of this project.', isTextDisplayOnly: true }
-    vistas = (await lerPonte($, dir)).reduce((m, l) => Math.max(m, l.id), 0)
-    parar()
-    parar = $.clock.every(700, () => { void entregar($, dir) })
-    return { text: 'This panel is now the OUTPUT panel: it answers what is typed in the INPUT panel, and only it shows the M80 bar.', isTextDisplayOnly: true }
-  })
-  // bridge self-test on THIS machine, no model: what runs it, base64 writing a known image and reading its size back,
-  // this panel's role and the motor version; the report goes to .sessions/m80-diagnostics.txt and to the screen
-  on('command.run', { command: 'm80-diagnostics' }, async $ => {
-    const dir = await raizSessoes($)
-    if (!dir) return { text: 'Could not find the .sessions folder of this project.', isTextDisplayOnly: true }
-    const linhas: string[] = ['M80 bridge diagnostic ' + new Date().toISOString()]
-    let sistema = '?'
-    try { const r: any = await $.tool.call({ tool: 'Bash', command: 'uname -a' } as any); sistema = JSON.stringify(r?.result ?? r).slice(0, 300) } catch (x: any) { sistema = 'Bash failed: ' + String(x?.message ?? x).slice(0, 200) }
-    linhas.push('system: ' + sistema)
-    // 1x1 PNG, 70 bytes
-    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
-    const alvo = dir + '/m80-ponte-anexos/diagnostico.png'
-    await $.fs.write(alvo + '.b64', png)
-    const res = await decodificar($, alvo + '.b64', alvo)
-    await $.fs.write(alvo + '.b64', '')
-    linhas.push(res.bytes === 70 ? 'base64: OK (70 bytes)' : 'base64: FAILED (' + (res.bytes ? res.bytes + ' bytes, expected 70' : res.erro) + ')')
-    linhas.push('panel role: ' + (papel || 'none'))
-    let versao = '?'
-    try { versao = JSON.parse(String(await $.fs.read($.plugin.root + '/.claude-plugin/plugin.json'))).version } catch { /* unknown */ }
-    linhas.push('motor version: ' + versao)
-    linhas.push('bridge file: ' + ((await $.fs.exists(dir + '/m80-ponte.jsonl')) ? 'present' : 'not yet'))
-    const texto = linhas.join('\n')
-    await $.fs.write(dir + '/m80-diagnostics.txt', texto + '\n')
-    await logPonte($, dir, 'diagnostic: ' + linhas.slice(2, 3).join(''))
-    return { text: texto, isTextDisplayOnly: true }
-  })
-  on('command.run', { command: 'm80-panel-reset' }, async () => {
-    papel = ''
-    parar()
-    return { text: 'Panel role cleared: this panel works alone again.', isTextDisplayOnly: true }
-  })
-
-  on('prompt.submit', async ($, e, next) => {
-    const paraSaida = e.text.trim().startsWith('>>')
-    if (papel !== 'entrada' || (!paraSaida && e.text.trim().startsWith('/'))) return next(e)
-    const dir = await raizSessoes($)
-    if (!dir) return next(e)
-    const linhas = await lerPonte($, dir)
-    const id = linhas.reduce((m, l) => Math.max(m, l.id), 0) + 1
-    if (paraSaida) {
-      linhas.push({ id, texto: e.text.trim().slice(2).trim() })
-    } else {
-      const anexos = await guardarAnexos($, e, dir, id)
-      // the attachment paths go INSIDE the text, so any version of the OUTPUT panel delivers them
-      const lista = anexos.map(a => "- " + a).join("\n")
-      linhas.push(anexos.length ? { id, texto: e.text + "\n\n[Anexos enviados no painel de entrada; abra cada um com Read]\n" + lista, anexos } : { id, texto: e.text })
-    }
-    await $.fs.write(dir + '/m80-ponte.jsonl', linhas.slice(-50).map(l => JSON.stringify(l)).join('\n') + '\n')
-    await logPonte($, dir, (paraSaida ? "comando " : "mensagem ") + id + " enviada à saída" + (paraSaida ? ": " + e.text.trim().slice(2).trim().slice(0, 80) : ""))
-    return { drop: paraSaida ? 'command sent to the OUTPUT panel' : 'sent to the OUTPUT panel' }
-  })
-
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (papel === 'entrada') return next(e)
+    // while the two panels are being built, both panels show the setup progress (option A, approved on 2026-12-12)
+    if (montagemAtiva(montagem, Date.now())) {
+      const { Box, Text } = $.ui.resolve(e) as any
+      const pecas = agrupar(pecasDaMontagem(montagem!, Date.now()))
+      return (
+        <Box flexDirection="row" flexWrap="nowrap">
+          {pecas.map(x => (
+            <Text mono color={x.cor} backgroundColor={x.fundo} bold={x.negrito}>{x.t}</Text>
+          ))}
+          {papelAtual() === 'saida' ? <Text color={MARCA_SAIDA}>{'\u200b'}</Text> : null}
+        </Box>
+      )
+    }
+    if (papelAtual() === 'entrada') return next(e)
     const p = await read($, painelA)
     const estilo = await estiloEmUso($)
     const colunas = Math.max(40, Number((e.props as any).bodyColumns) || 100)
@@ -602,7 +501,7 @@ export const register: Register = on => {
         {pecas.map(x => (
           <Text mono color={x.cor} backgroundColor={x.fundo} bold={x.negrito}>{x.t}</Text>
         ))}
-        {papel === 'saida' ? <Text color={MARCA_SAIDA}>{'\u200b'}</Text> : null}
+        {papelAtual() === 'saida' ? <Text color={MARCA_SAIDA}>{'\u200b'}</Text> : null}
       </Box>
     )
   })
