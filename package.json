@@ -2,7 +2,7 @@
   "name": "m80-mainframe",
   "displayName": "M80 Mainframe",
   "description": "Retro 80s and modern VS Code themes, a live console for Claude Code (map, arcade, costs, context) and a one-click installer for the M80 Claude Code components. Windows.",
-  "version": "1.24.15",
+  "version": "1.25.0",
   "publisher": "m80-mainframe-id",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -143,6 +143,16 @@
         "path": "./themes/drive1541.json"
       },
       {
+        "label": "M80 DV/X Workstation",
+        "uiTheme": "vs-dark",
+        "path": "./themes/dvx.json"
+      },
+      {
+        "label": "M80 Disk Cockpit 486",
+        "uiTheme": "vs-dark",
+        "path": "./themes/cockpit.json"
+      },
+      {
         "label": "M80 Graphite",
         "uiTheme": "vs-dark",
         "path": "./themes/graphite.json"
@@ -281,6 +291,16 @@
         "label": "M80 C64 Drive 1541 Soft",
         "uiTheme": "vs",
         "path": "./themes/drive1541-suave.json"
+      },
+      {
+        "label": "M80 DV/X Workstation Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/dvx-suave.json"
+      },
+      {
+        "label": "M80 Disk Cockpit 486 Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/cockpit-suave.json"
       },
       {
         "label": "M80 Graphite Soft",
@@ -577,7 +597,9 @@
             "machmon",
             "sector",
             "raster",
-            "drive1541"
+            "drive1541",
+            "dvx",
+            "cockpit"
           ],
           "enumDescriptions": [
             "Automatic: picks from the theme colors (M80 looks have their own shape)",
@@ -596,7 +618,9 @@
             "C64 Mach Monitor: machine language monitor, tabs as commands on the blue screen (used by the C64 Mach Monitor theme)",
             "C64 Sector Editor: hexadecimal grid, cyan titles and the active tab as a cyan field (used by the C64 Sector Editor theme)",
             "C64 Raster Demo: tabs over raster bars, the active one gets the bright bar (used by the C64 Raster Demo theme)",
-            "C64 Drive 1541: drive panel, tabs as floppy labels, beige case (used by the C64 Drive 1541 theme)"
+            "C64 Drive 1541: drive panel, tabs as floppy labels, beige case (used by the C64 Drive 1541 theme)",
+            "DV/X Workstation: X desktop with numbered windows, the tabs as numbered title bars and Alt for the menu (used by the DV/X Workstation theme)",
+            "Disk Cockpit 486: khaki embossed panels, the tabs as khaki buttons with the underlined letter, the active one sunk (used by the Disk Cockpit 486 theme)"
           ],
           "default": "auto",
           "description": "Shape of the M80 Console interface. Colors always come from the active theme."
@@ -624,7 +648,9 @@
             "machmon",
             "sector",
             "raster",
-            "drive1541"
+            "drive1541",
+            "dvx",
+            "cockpit"
           ],
           "default": "auto",
           "description": "Claude bar (EXEC / model / CTX above the message box): auto follows the look; any other value keeps that bar in every look. /m80-bar in the chat does the same; the most recent choice wins."

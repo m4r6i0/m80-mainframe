@@ -15,7 +15,7 @@ import type { Estilo, Painel } from '../types'
 import { agrupar, estiloDoTema, montagemAtiva, pecasDaBarra, pecasDaMontagem } from './barra'
 import type { Montagem } from './barra'
 import { pecasDoIndicador, temIndicador } from './indicador'
-import { iniciarPaineis, MARCA_SAIDA, papelAtual, registrarPaineis, soltarPapel } from './paineis'
+import { iniciarPaineis, MARCA_SAIDA, papelAtual, registrarDesenho, registrarPaineis, soltarPapel } from './paineis'
 
 type Modo = 'auto' | 'economico' | 'normal' | 'maximo' | 'fixo'
 type Classe = 'continuacao' | 'simples' | 'normal' | 'complexo'
@@ -84,7 +84,7 @@ let ultima: Decisao | undefined
 let ultimoCusto = ''
 
 // ---------- barra de status ao vivo ----------
-const ESTILOS: readonly Estilo[] = ['dbase', 'scoreboard', 'lotus', 'turbo', 'medidor', 'moderna', 'fosforo', 'ambar', 'papel', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher', 'dicopy', 'machmon', 'sector', 'raster', 'drive1541', 'auto']
+const ESTILOS: readonly Estilo[] = ['dbase', 'scoreboard', 'lotus', 'turbo', 'medidor', 'moderna', 'fosforo', 'ambar', 'papel', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher', 'dicopy', 'machmon', 'sector', 'raster', 'drive1541', 'dvx', 'cockpit', 'auto']
 const PAINEL_INICIAL: Painel = {
   estado: 'pronto', modo: 'auto', modelo: '', effort: '', ctx: null, custo: null,
   ferramenta: '', detalhe: '', inicio: 0, agora: 0, quadro: 0, ferramentas: 0,
@@ -128,22 +128,30 @@ async function lerMontagem($: any) {
 
 // a panel opened by the setup has no turn running (the bar clock is off): for 60 s after the start, read the
 // progress file and redraw the bar while it changes, so MOUNTING moves and the normal bar comes back at the end
+// runs while the setup is active and stops after the redraw that brings the normal bar back (or after 5 min)
+let acompanhando = false
 function acompanharMontagem($: any) {
-  const ate = Date.now() + 60000
+  if (acompanhando) return
+  acompanhando = true
+  const ate = Date.now() + 5 * 60000
   let antes = ''
   let parar: any
+  const fim = () => { acompanhando = false; if (typeof parar === 'function') parar(); else if (parar && typeof parar.cancel === 'function') parar.cancel() }
   const passo = async () => {
     try {
-      if (Date.now() > ate) { if (typeof parar === 'function') parar(); return }
+      if (Date.now() > ate) return fim()
       lerMontagemEm = 0
       await lerMontagem($)
-      const agora = JSON.stringify(montagem) + (montagemAtiva(montagem, Date.now()) ? Math.floor(Date.now() / 300) : '')
-      if (agora === antes) return
-      antes = agora
-      await update($, painelA, (p: Painel) => ({ ...p, agora: Date.now() }))
+      const ativa = montagemAtiva(montagem, Date.now())
+      const agora = JSON.stringify(montagem) + (ativa ? Math.floor(Date.now() / 300) : '')
+      if (agora !== antes) {
+        antes = agora
+        await update($, painelA, (p: Painel) => ({ ...p, agora: Date.now() }))
+      }
+      if (!ativa) fim()
     } catch { /* the panel closed: nothing to redraw */ }
   }
-  try { parar = $.clock.every(300, () => { passo().catch(() => {}) }) } catch { /* no clock: the next turn redraws */ }
+  try { parar = $.clock.every(300, () => { passo().catch(() => {}) }) } catch { acompanhando = false }
 }
 
 // active VS Code theme, written by the M80 extension to .sessions/m80-tema.json; read about every 5 s
@@ -438,8 +446,8 @@ export const register: Register = on => {
     await $.command.register({ name: 'm80-continue', description: 'Writes the final note and hands the work over to a new conversation' })
     await $.command.register({
       name: 'm80-bar',
-      description: 'M80 bar: auto (follows the look) or a fixed style (dbase, turbo, medidor, fosforo, ambar, papel, sdsf, neon, soc, red, zero, cipher, dicopy, machmon, sector, raster, drive1541, moderna...)',
-      argumentHint: '[auto|dbase|scoreboard|lotus|turbo|medidor|moderna|fosforo|ambar|papel|sdsf|neon|soc|red|zero|cipher|dicopy|machmon|sector|raster|drive1541]',
+      description: 'M80 bar: auto (follows the look) or a fixed style (dbase, turbo, medidor, fosforo, ambar, papel, sdsf, neon, soc, red, zero, cipher, dicopy, machmon, sector, raster, drive1541, dvx, cockpit, moderna...)',
+      argumentHint: '[auto|dbase|scoreboard|lotus|turbo|medidor|moderna|fosforo|ambar|papel|sdsf|neon|soc|red|zero|cipher|dicopy|machmon|sector|raster|drive1541|dvx|cockpit]',
     })
     try {
       const e2 = await $.store.get('estilo')
@@ -454,6 +462,8 @@ export const register: Register = on => {
 
   on('command.run', { command: 'm80-handoff' }, async $ => {
     const ok = await escreverFicha($, 'requested by the user (/m80-handoff)', false)
+    // the note is meant for the next conversation (reload, new tab): mark it pending so the SessionStart hook delivers it
+    if (ok) { try { const dir = await raizSessoes($); if (dir) await $.fs.write(dir + '/continuidade.json', JSON.stringify({ pendente: true, criada: Date.now(), motivo: 'requested by the user (/m80-handoff)', ctx: null })) } catch { /* the note stays written */ } }
     return { text: ok ? 'Continuity note written to .sessions/continuidade.md.' : 'Could not write the note (project without a .sessions folder, or the parallel question did not answer).', isTextDisplayOnly: true }
   })
 
@@ -476,10 +486,20 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    // read first, on every path: the drawing subscribes to the panel state, so the MOUNTING timer's updates redraw it
+    // (2026-12-13: the MOUNTING branch returned before this read and the INPUT panel froze at 25%)
+    const p = await read($, painelA)
+    const largura = Number((e.props as any).bodyColumns) || 0
+    const colunas = Math.max(40, largura || 100)
+    // this conversation is on screen: tell the M80 extension (two-panel setup finds the conversation its tab opened)
+    void registrarDesenho($, largura)
     // while the two panels are being built, both panels show the setup progress (option A, approved on 2026-12-12)
     if (montagemAtiva(montagem, Date.now())) {
+      if (!acompanhando) acompanharMontagem($)
       const { Box, Text } = $.ui.resolve(e) as any
-      const pecas = agrupar(pecasDaMontagem(montagem!, Date.now()))
+      // the real width, not the 40-column floor of the normal bar (2026-12-13: in the 26-column side panel the
+      // floor made the MOUNTING line think it had 40 columns and it wrapped into 3 rows)
+      const pecas = agrupar(pecasDaMontagem(montagem!, Date.now(), largura, await estiloEmUso($)))
       return (
         <Box flexDirection="row" flexWrap="nowrap">
           {pecas.map(x => (
@@ -490,9 +510,7 @@ export const register: Register = on => {
       )
     }
     if (papelAtual() === 'entrada') return next(e)
-    const p = await read($, painelA)
     const estilo = await estiloEmUso($)
-    const colunas = Math.max(40, Number((e.props as any).bodyColumns) || 100)
     const { Box, Text } = $.ui.resolve(e) as any
     if (!barraDesenhada) { barraDesenhada = true; $.ui.status(undefined) }
     const pecas = agrupar(pecasDaBarra(estilo, p, colunas))

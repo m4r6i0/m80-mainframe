@@ -371,6 +371,57 @@ const VISUAIS = [
       border: '#553800', focus: '#813338', input: ['#E6E0CA', '#2A2418'], widget: ['#CFC7AA', '#2A2418'],
       panel: '#D9D2B8', term: ['#D9D2B8', '#2A2418'], activity: ['#C9C1A3', '#553800']
     }
+  },
+  // ---------- DOS PC looks ----------
+  // 2026-12-13: approved by the user. dos: true marks them (menu group "DOS PC").
+  // DV/X Workstation: palette B (DWM 2.x, measured), mockups .code/prototipos/2026-12-13-tema-desqview-x.html and -maquete-desqview-x.html.
+  {
+    id: 'dvx', tecla: '', rotulo: 'DV/X', nome: 'M80 DV/X Workstation', exibir: 'M80 DV/X Workstation', dos: true,
+    // dosui: the side menu (menu.js) and the Explorer in the "tema" appearance (aparencia.js), colors of the mockup
+    // .code/prototipos/2026-12-13-maquete-desqview-x.html: embossed gray face, petrol title, speckled cyan backdrop, orange selection
+    dosui: {
+      estilo: 'dvx', face: '#ADADAD', luz: '#E2E2E2', sombra: '#848484', titulo: '#006B8C', moldura: '#00ADAD', fundo: '#5FA9B6', ponto: '#3C8C9A', sel: '#FF9C31', tx: '#000000',
+      faixas: { visual: '#006B8C', suave: '#848484', analises: '#0000AD', relatorios: '#0000AD', scripts: '#AD00AD', anexos: '#848484', claudemd: '#AD0000', explorador: '#00AD00' }
+    },
+    descricao: 'X Window desktop of the early 90s: gray root window, numbered windows, petrol title bars and a DOS window editor',
+    tipo: 'dark', fonte: 'PxPlus IBM VGA 8x16', cursor: 'block', piscar: 'blink',
+    neutroSuave: '#3A3A40',
+    ansi: CGA_ANSI,
+    c: {
+      bg: '#0000AD', fg: '#FFFFFF', kw: '#FFFF52', str: '#52FFFF', num: '#FF9C31', cm: '#9A9AD8', fn: '#FFFFFF', type: '#52FFFF',
+      sel: '#3A3AD8', cur: '#FFFF52', lineNo: '#9A9AD8',
+      title: ['#006B8C', '#FFFFFF'], menu: ['#ADADAD', '#000000'], menuSel: ['#FF9C31', '#000000'],
+      status: ['#006B8C', '#FFFFFF'], side: ['#525252', '#FFFFFF'], sideHead: ['#525252', '#E2E2E2'],
+      listSel: ['#00ADAD', '#000000'], listIn: ['#848484', '#000000'], hover: '#6A6A6A',
+      tabs: '#848484', tabAct: ['#0000AD', '#FFFFFF'], tabIn: ['#848484', '#000000'],
+      border: '#00ADAD', focus: '#FF9C31', input: ['#FFFFFF', '#000000'], widget: ['#ADADAD', '#000000'],
+      panel: '#000000', term: ['#000000', '#CFCFCF'], activity: ['#ADADAD', '#000000']
+    }
+  },
+  // Disk Cockpit 486: palette A (16 colors measured on the 6.25 screenshot), mockups .code/prototipos/2026-12-13-tema-vga-copy.html and -maquete-vga-copy.html.
+  {
+    id: 'cockpit', tecla: '', rotulo: 'COCKPIT', nome: 'M80 Disk Cockpit 486', exibir: 'M80 Disk Cockpit 486', dos: true,
+    // dosui: colors of the mockup .code/prototipos/2026-12-13-maquete-vga-copy.html: khaki embossed buttons, lamps, counters, LED marquee
+    dosui: { estilo: 'cockpit', face: '#AAB296', luz: '#FFFFFF', sombra: '#555555', lampada: '#AAFF00', apagada: '#2A3315', chave: '#FF0055', letreiro: '#FFAA55', tx: '#000000', trelica: '#000079' },
+    descricao: 'DOS floppy copier cockpit: khaki embossed buttons, orange LED marquee, colored track map on black',
+    tipo: 'dark', fonte: 'PxPlus IBM VGA 8x16', cursor: 'block', piscar: 'blink',
+    neutroSuave: '#14160F',
+    ansi: {
+      'terminal.ansiBlack': '#000000', 'terminal.ansiRed': '#CB0000', 'terminal.ansiGreen': '#00AA00', 'terminal.ansiYellow': '#AAAA00',
+      'terminal.ansiBlue': '#0000CB', 'terminal.ansiMagenta': '#AA00AA', 'terminal.ansiCyan': '#00AAAA', 'terminal.ansiWhite': '#AAB296',
+      'terminal.ansiBrightBlack': '#555555', 'terminal.ansiBrightRed': '#FF5555', 'terminal.ansiBrightGreen': '#AAFF00', 'terminal.ansiBrightYellow': '#FFFF00',
+      'terminal.ansiBrightBlue': '#5555FF', 'terminal.ansiBrightMagenta': '#FF0055', 'terminal.ansiBrightCyan': '#AAFFFF', 'terminal.ansiBrightWhite': '#FFFFFF'
+    },
+    c: {
+      bg: '#000000', fg: '#AAB296', kw: '#AAFF00', str: '#AAFFFF', num: '#FFAA55', cm: '#AAAA00', fn: '#FFFFFF', type: '#AAFFFF',
+      sel: '#1A1A7A', cur: '#AAFF00', lineNo: '#7A8070',
+      title: ['#AAB296', '#000000'], menu: ['#AAB296', '#000000'], menuSel: ['#000000', '#AAFF00'],
+      status: ['#AAB296', '#000000'], side: ['#000000', '#AAB296'], sideHead: ['#000000', '#FFAA55'],
+      listSel: ['#AAB296', '#000000'], listIn: ['#2A2D24', '#AAB296'], hover: '#14160F',
+      tabs: '#AAB296', tabAct: ['#000000', '#AAFF00'], tabIn: ['#AAB296', '#000000'],
+      border: '#555555', focus: '#FFAA55', input: ['#000000', '#AAB296'], widget: ['#AAB296', '#000000'],
+      panel: '#000000', term: ['#000000', '#AAB296'], activity: ['#AAB296', '#000000']
+    }
   }
 ];
 

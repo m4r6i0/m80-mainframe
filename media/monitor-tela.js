@@ -134,17 +134,19 @@
   const sessao = () => (vivo() && vivo().sessao) || null;
 
   // ---------- tabs ----------
+  // DV/X Workstation: each tab is a numbered window (1 Map ... 9 Help, A About); the number key switches to it, Alt opens the menu
+  const JANELA_N = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A'];
   function desenharAbas() {
     const s = sessao();
     const info = s ? est(s.estado) + ' · ctx ' + (s.ctx == null ? '--' : s.ctx + '%') : 'no session recorded';
     const fg = folga();
     const alarme = fg != null && fg < 0.1;
-    elAbas.innerHTML = ABAS.map(([id, k, nome]) => {
+    elAbas.innerHTML = ABAS.map(([id, k, nome], ix) => {
       // the key may be lowercase in the name (S-y-stem, Sa-v-ings, Se-t-tings)
       const i = nome.toUpperCase().indexOf(k);
       const rot = i >= 0 ? esc(nome.slice(0, i)) + '<span class="k">' + nome[i] + '</span>' + esc(nome.slice(i + 1)) : esc(nome);
       const al = id === 'contexto' && alarme;
-      return '<button data-aba="' + id + '" class="' + (ui.aba === id ? 'on' : '') + (al ? ' alerta' : '') + '"' + (al ? ' style="background:#AA0000;color:#fff"' : '') + '>' + (al ? '● ' : '') + rot + '</button>';
+      return '<button data-aba="' + id + '" data-n="' + JANELA_N[ix] + '" class="' + (ui.aba === id ? 'on' : '') + (al ? ' alerta' : '') + '"' + (al ? ' style="background:#AA0000;color:#fff"' : '') + '>' + (al ? '● ' : '') + rot + '</button>';
     }).join('') + '<span class="info">' + esc((d && d.projeto) || '') + ' · ' + esc(info) + '</span>' + marcaVersao();
   }
   elAbas.addEventListener('click', e => {
@@ -201,10 +203,10 @@
     if (v) {
       const s = v.sessao || {};
       const ocup = s.estado && s.estado !== 'pronto';
-      L.push({ job: 'Main session', tipo: 'conversation', modelo: s.modelo ? mdl(s.modelo) + ' ' + esc(String(s.effort || '').toUpperCase()) : '--', tok: s.ctx == null ? '--' : 'ctx ' + s.ctx + '%', tempo: s.inicio && ocup ? '<span data-desde="' + s.inicio + '">' + tempo(agora() - s.inicio) + '</span>' : '--', st: ocup ? '<span class="s-run">' + giro() + ' ' + esc(est(s.estado)) + '</span>' : '<span class="s-ok">done</span>' });
+      L.push({ ag: 'principal', job: 'Main session', tipo: 'conversation', modelo: s.modelo ? mdl(s.modelo) + ' ' + esc(String(s.effort || '').toUpperCase()) : '--', tok: s.ctx == null ? '--' : 'ctx ' + s.ctx + '%', tempo: s.inicio && ocup ? '<span data-desde="' + s.inicio + '">' + tempo(agora() - s.inicio) + '</span>' : '--', st: ocup ? '<span class="s-run">' + giro() + ' ' + esc(est(s.estado)) + '</span>' : '<span class="s-ok">done</span>' });
       for (const a of v.agentes || []) {
         const roda = a.status === 'running' || a.status === 'pending';
-        L.push({ job: a.nome, tipo: 'subagent', modelo: mdl(a.modelo), tok: kTok(a.tokens), tempo: roda ? '<span data-desde="' + a.inicio + '">' + tempo(agora() - a.inicio) + '</span>' : '--', st: roda ? '<span class="s-run">' + giro() + ' running</span>' : a.status === 'completed' ? '<span class="s-ok">✓ completed</span>' : '<span class="s-err">✗ ' + esc(a.status) + '</span>' });
+        L.push({ ag: a.id, job: a.nome, tipo: 'subagent', modelo: mdl(a.modelo), tok: kTok(a.tokens), tempo: roda ? '<span data-desde="' + a.inicio + '">' + tempo(agora() - a.inicio) + '</span>' : '--', st: roda ? '<span class="s-run">' + giro() + ' running</span>' : a.status === 'completed' ? '<span class="s-ok">✓ completed</span>' : '<span class="s-err">✗ ' + esc(a.status) + '</span>' });
       }
       for (const e of (v.eventos || []).filter(e => e.fim == null)) {
         L.push({ job: e.tool + (e.detalhe ? ': ' + e.detalhe : ''), tipo: 'tool', modelo: '--', tok: '--', tempo: '<span data-desde="' + e.ini + '">' + tempo(agora() - e.ini) + '</span>', st: '<span class="s-run">' + giro() + ' running</span>' });
@@ -229,6 +231,10 @@
   }
 
   // ---------- 3 recorder ----------
+  // transport buttons: 30 s back and forward, back to live, size of the window
+  const transporte = fim => '<div class="transporte"><button data-g="volta">◄◄ 30s</button><button data-g="frente">30s ►►</button>' +
+    (ui.recuo ? '<button data-g="vivo" class="aovivo">► Live</button><span>rewound ' + tempo(ui.recuo * 1000) + '</span>' : '<button class="rec">● Recording</button>') +
+    '<button data-g="zoom">window ' + tempo(ui.janela * 1000) + '</button>' + fim + '</div>';
   function telaGravador() {
     const v = vivo();
     const fim = agora() - ui.recuo * 1000;
@@ -250,9 +256,7 @@
         evs.filter(e => e.agente === id).map(e => clip(e.ini, e.fim || agora(), e.tool + (e.detalhe ? ' ' + e.detalhe : ''), classeFerr(e.tool))).join('') + agulha + '</div></div>';
     }
     h += '<div class="pista"><span class="lbl">SCRIPTS</span><div class="faixa">' + execs.map(x => clip(x.inicio, x.fim || agora(), x.nome, x.fim && x.codigo !== 0 ? 'f-Agent' : 'f-Edit')).join('') + agulha + '</div></div>';
-    h += '<div class="transporte"><button data-g="volta">◄◄ 30s</button><button data-g="frente">30s ►►</button>' +
-      (ui.recuo ? '<button data-g="vivo" class="aovivo">► Live</button><span>rewound ' + tempo(ui.recuo * 1000) + '</span>' : '<button class="rec">● Recording</button>') +
-      '<button data-g="zoom">window ' + tempo(ui.janela * 1000) + '</button>' + q('mesa', 'Mixer') + '</div>';
+    h += transporte(q('mesa', 'Mixer'));
     // mixer: one VU per channel, from the recent token change (agents) or active tools (main)
     const canais = [['MAIN', ((v && v.sessao && v.sessao.estado) || 'pronto') !== 'pronto' ? 6 + (quadro % 3) : 1]];
     for (const a of (v && v.agentes) || []) {
@@ -314,10 +318,18 @@
     return null;
   }
   function montarScripts() {
-    elC.innerHTML = '<div class="scr"><div class="lista" id="sl"></div><div><div class="saida" id="so"></div><div class="regua-scr" id="sg"></div>' +
-      '<div class="acoes"><button class="b-rodar" data-acao="rodar">► Run</button><button class="b-parar" data-acao="parar">■ Stop</button>' +
-      '<input id="si" placeholder="reply to the script, Enter sends"><button class="b-enviar" data-acao="enviar">Send</button><button class="b-limpar" data-acao="limpar">Clear</button>' + q('scripts', 'Scripts') + '</div>' +
-      '<div class="estado-scr" id="se"></div></div></div>';
+    const acoes = '<div class="acoes"><button class="b-rodar" data-acao="rodar">► Run</button><button class="b-parar" data-acao="parar">■ Stop</button>' +
+      '<input id="si" placeholder="reply to the script, Enter sends"><button class="b-enviar" data-acao="enviar">Send</button><button class="b-limpar" data-acao="limpar">Clear</button>' + q('scripts', 'Scripts') + '</div>';
+    const p = peleDos();
+    // DOS PC looks: same elements (ids, buttons, field), drawn as the mockup. DV/X: the "Open Window" menu and the output in a red
+    // numbered window; Cockpit: grid of khaki buttons, the output in a black well and the result on the LED marquee.
+    elC.innerHTML = p === 'dvx' ? '<div class="scr d-scr d-desk"><div class="d-ow"><div class="d-owt">Open Window · scripts</div><div class="lista" id="sl"></div></div>' +
+        '<div class="d-w on"><div class="d-tb"><b>4</b><span class="d-t" id="so-t"></span><span class="d-bt"><i></i><i></i></span></div><div class="d-bd d-red">' +
+        '<div class="saida" id="so"></div><div class="regua-scr" id="sg"></div><div class="estado-scr" id="se"></div>' + acoes + '</div></div></div>'
+      : p === 'cockpit' ? '<div class="scr d-scr d-desk"><div class="d-cp"><div class="d-cpt">Scripts</div><div class="lista" id="sl"></div></div>' +
+        '<div class="d-cp"><div class="d-cpt" id="so-t"></div><div class="saida d-poco" id="so"></div><div class="regua-scr" id="sg"></div><div class="estado-scr d-led" id="se"></div>' + acoes + '</div></div>'
+      : '<div class="scr"><div class="lista" id="sl"></div><div><div class="saida" id="so"></div><div class="regua-scr" id="sg"></div>' + acoes +
+        '<div class="estado-scr" id="se"></div></div></div>';
     document.getElementById('si').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); acaoScript('enviar'); } e.stopPropagation(); });
     atualizarScripts();
   }
@@ -326,9 +338,14 @@
     const lista = (d && d.scripts) || [];
     if (!ui.script && lista.length) ui.script = lista[0];
     const execs = (d && d.execucoes) || [];
+    const p = peleDos(), letra = p ? letrasScripts(lista) : {};
+    // DOS PC looks: the key letter of each script, underlined in the name (Cockpit) or on the right of the menu (DV/X)
+    const rotulo = n => { const k = letra[n], i = k ? n.toUpperCase().indexOf(k) : -1; return i < 0 ? esc(n) : esc(n.slice(0, i)) + '<u>' + esc(n[i]) + '</u>' + esc(n.slice(i + 1)); };
+    const soT = document.getElementById('so-t');
+    if (soT) soT.textContent = (ui.script || 'no script') + (p === 'dvx' ? ' (local)' : '');
     sl.innerHTML = (lista.length ? lista.map(n => {
       const roda = execs.some(x => x.nome === n && x.fim == null);
-      return '<button data-script="' + esc(n) + '" class="' + (n === ui.script ? 'sel' : '') + '">' + esc(n) + (roda ? '<span class="r">' + GIRO[quadro % 4] + '</span>' : '') + '</button>';
+      return '<button data-script="' + esc(n) + '" class="' + (n === ui.script ? 'sel' : '') + '">' + (p ? '<span class="d-n">' + rotulo(n) + '</span>' : esc(n)) + (roda ? '<span class="r">' + GIRO[quadro % 4] + '</span>' : '') + (p && letra[n] ? '<span class="d-lt">' + letra[n] + '</span>' : '') + '</button>';
     }).join('') : '<div>No scripts in .scripts</div>') +
       (execs.length ? '<div class="hist">Runs:</div>' + execs.slice().reverse().slice(0, 8).map(x => '<button data-exec="' + x.id + '">' + esc(x.nome) + ' ' + (x.fim == null ? '…' : x.codigo === 0 ? '✓' : '✗') + '</button>').join('') : '');
     const ex = execAtual();
@@ -390,6 +407,15 @@
       });
     } catch { /* no audio */ }
   }
+  // context in use (%), the beep below 3% of headroom and the line about the handoff card (shared by every look)
+  function usoContexto() { const c = cont(), s = sessao(); return s && s.ctx != null ? s.ctx : (c && c.janela && c.usados != null ? Math.round(100 * c.usados / c.janela) : null); }
+  function vigiarFolga() {
+    const f = folga(), critico = f != null && f < 0.03;
+    if (critico && !bipou) { bipou = true; bipe(); }
+    if (!critico) bipou = false;
+    return critico;
+  }
+  const avisoFolga = (critico, pctUso) => critico ? 'Less than 3% left: rotate to a new tab now.' : (pctUso || 0) >= 85 ? 'Final handoff card written; rotation at the next pause.' : (pctUso || 0) >= 60 ? 'Handoff card already written.' : 'Comfortable headroom.';
   function telaContexto() {
     const c = cont();
     const s = sessao();
@@ -412,17 +438,13 @@
       '<span>' + (d && d.fichaPendente ? '<span style="color:#FFFF55">handoff card pending: goes into the next conversation</span>' : 'rotation ' + esc(ROT[d && d.rotacao] || (d && d.rotacao) || '')) + '</span></div></div>';
 
     // until compaction
-    const f = folga();
-    const pctUso = s && s.ctx != null ? s.ctx : (c && c.janela && c.usados != null ? Math.round(100 * c.usados / c.janela) : null);
-    const critico = f != null && f < 0.03;
-    if (critico && !bipou) { bipou = true; bipe(); }
-    if (!critico) bipou = false;
+    const pctUso = usoContexto();
+    const critico = vigiarFolga();
     h += '<div class="cartao' + (critico ? ' alerta' : '') + '"><h4> UNTIL COMPACTION ' + q('compacta', 'Until compaction') + '</h4>' +
       '<div class="grande">' + nf(c && c.livre) + ' <small style="font-size:.5em;color:#ccc">tokens</small></div>' +
       lin('window', pctUso || 0, pctUso == null ? '--' : pctUso + '%', (pctUso || 0) >= 85) +
       (c && c.janela ? lin('reserve', 100 * (c.reserva || 0) / c.janela, Math.round(100 * (c.reserva || 0) / c.janela) + '%') : '') +
-      '<div style="color:' + (critico ? '#FF5555' : (pctUso || 0) >= 75 ? '#FFAA00' : '#ccc') + '">' +
-      (critico ? 'Less than 3% left: rotate to a new tab now.' : (pctUso || 0) >= 85 ? 'Final handoff card written; rotation at the next pause.' : (pctUso || 0) >= 60 ? 'Handoff card already written.' : 'Comfortable headroom.') + '</div></div>';
+      '<div style="color:' + (critico ? '#FF5555' : (pctUso || 0) >= 75 ? '#FFAA00' : '#ccc') + '">' + avisoFolga(critico, pctUso) + '</div></div>';
 
     // cache
     h += '<div class="cartao"><h4> CACHE ' + q('cache', 'Cache') + '</h4>' +
@@ -515,6 +537,9 @@
       // console in dot-matrix printer format: head bar + striped continuous form
       '<div class="cons"><div class="cons-barra" id="cons-barra"></div><div class="cabeca" id="cabeca"><span class="agulha"></span></div><div class="cons-linhas formulario" id="cl"></div></div></div>';
     window.M80Mapa.montar(document.getElementById('mapa-v3'), lay || 'sinotico');
+    // DOS PC looks: the Map "?" goes into the Map title strip, so it covers neither the window beside the Map nor its title
+    const tt = peleDos() && document.querySelector('#mapa-v3 .cy-tt'), qm = elC.querySelector('.q-mapa');
+    if (tt && qm) tt.insertBefore(qm, tt.lastElementChild);
   }
   function atualizarMapa() {
     const ligado = podeAnimar();
@@ -696,12 +721,11 @@
   // prices per million tokens (official claude-api reference, table of 2026-11-03)
   // Haiku 5.5: the reference has no cache-read price, so it stays out of the cache calculation
   const PRECO = { opus: { e: 4, s: 20, c: 0.2 }, sonnet: { e: 2, s: 10, c: 0.1 }, haiku: { e: 0.1, s: 0.5, c: null } };
-  function telaEconomia() {
+  // the savings of the session (shared by every look)
+  function calcEconomia() {
     const c = cont() || {};
     const pm = c.porModelo || {};
     const r = d && d.rtk;
-    const usd = n => '$' + n.toFixed(2);
-    const lin = (rot, pct, txt) => '<div class="lin"><span>' + rot + '</span><span class="barra">' + blocos(pct, 14) + '</span><span>' + txt + '</span></div>';
     // cache: each token read from the cache cost the read price instead of the input price
     let cacheTok = 0, cacheUsd = 0, rotUsd = 0, rodadas = 0;
     const porRod = {};
@@ -713,7 +737,12 @@
       if (m !== 'opus') rotUsd += (t.entrada * (PRECO.opus.e - p.e) + t.saida * (PRECO.opus.s - p.s) + (p.c != null ? t.cacheLido * (PRECO.opus.c - p.c) : 0)) / 1e6;
     }
     const rtkUsd = r && r.poupados ? r.poupados * PRECO.opus.e / 1e6 : 0;
-    const total = cacheUsd + rotUsd + rtkUsd;
+    return { c, pm, r, cacheTok, cacheUsd, rotUsd, rodadas, porRod, rtkUsd, total: cacheUsd + rotUsd + rtkUsd };
+  }
+  function telaEconomia() {
+    const { c, r, cacheTok, cacheUsd, rotUsd, rodadas, porRod, rtkUsd, total } = calcEconomia();
+    const usd = n => '$' + n.toFixed(2);
+    const lin = (rot, pct, txt) => '<div class="lin"><span>' + rot + '</span><span class="barra">' + blocos(pct, 14) + '</span><span>' + txt + '</span></div>';
     const s = sessao();
     let h = '<div class="cartoes">';
     h += '<div class="cartao"><h4> TOTAL SAVED THIS SESSION ' + q('total', 'Total saved') + '</h4><div class="grande">' + usd(total) + '</div><div>cache ' + usd(cacheUsd) + ' · router ' + usd(rotUsd) + ' · rtk ' + usd(rtkUsd) + '</div>' +
@@ -735,7 +764,10 @@
   const LOGO_M80 = ["  __  __  ___   ___    __  __        _        __"," |  \\/  |( _ ) / _ \\  |  \\/  | __ _ (_) _ _  / _| _ _  __ _  _ __   ___"," | |\\/| |/ _ \\| (_) | | |\\/| |/ _` || || ' \\|  _|| '_|/ _` || '  \\ / -_)"," |_|  |_|\\___/ \\___/  |_|  |_|\\__,_||_||_||_||_|  |_|  \\__,_||_|_|_|\\___|"];
   // C64 looks: the yellow (theme) bar under the About, with each look's line from the approved mockup (2026-12-05)
   const RODAPE_C64 = { dicopy: () => 'COPY FROM DISK DRIVE 08 TO 11', machmon: () => '**** COMMODORE 64 BASIC V2 ****  64K RAM SYSTEM  38911 BASIC BYTES FREE', sector: () => '00, OK,00,00',
-    raster: V => 'M80 PRESENTS ... MAINFRAME ' + V.ext + ' ... CODE BY CLAUDE ... MUSIC BY SID ...', drive1541: () => '73, CBM DOS V2.6 1541,00,00' };
+    raster: V => 'M80 PRESENTS ... MAINFRAME ' + V.ext + ' ... CODE BY CLAUDE ... MUSIC BY SID ...', drive1541: () => '73, CBM DOS V2.6 1541,00,00',
+    // DOS PC looks (2026-12-13): the About window line of each mockup (DV/X: the title bar of the About window; Cockpit: the LED marquee)
+    dvx: V => 'A  About · M80 DV/X Workstation · X Workstation look for VS Code · Extension ' + V.ext + ' · m80-motor ' + V.motor,
+    cockpit: V => 'M80 Disk Cockpit 486 · M80 Mainframe ' + V.ext + ' · m80-motor ' + V.motor + ' · ready for the next disk' };
   // ---------- Help: settings and commands (proposal A approved in the mockup 2026-12-12-paineis-escolha-help.html) ----------
   const AJUDA_CONFIG = [
     ['CLAUDE PANELS', [['m80.claudePanels', 'paineis', 'twoPanels', 'twoPanels: type in the left panel, read in the right one. traditional: one Claude panel, as VS Code ships it. A new conversation takes the role back by itself and continues from the handoff note.']]],
@@ -793,17 +825,20 @@
   function irConfig() { ui.aba = 'config'; guardar(); desenhar(true); }
 
   // ---------- Settings: mounted once (selects are never recreated while open) ----------
-  const VISUAIS = [['clipper', 'F1', 'Clipper Summer 87'], ['turbo', 'F2', 'Turbo Pascal 7'], ['norton', 'F3', 'Norton Commander 5'], ['fosforo', 'F4', 'Green Phosphor'], ['ambar', 'F5', 'dBase Amber'], ['laplink', 'F6', 'LapLink'], ['manifest', 'F7', 'Quarterdeck Manifest'], ['sdsf', 'F8', 'z/OS SDSF 3270'], ['neon', '', 'Neon District'], ['soc', '', 'SOC Watch'], ['red', '', 'Red Cell'], ['zero', '', 'Zero Trust'], ['cipher', '', 'Cipher Ledger'], ['dicopy', '', 'C64 Di-Copy'], ['machmon', '', 'C64 Mach Monitor'], ['sector', '', 'C64 Sector Editor'], ['raster', '', 'C64 Raster Demo'], ['drive1541', '', 'C64 Drive 1541'], ['graphite', '', 'Graphite'], ['midnight', '', 'Midnight'], ['daylight', '', 'Daylight'], ['porcelain', '', 'Porcelain'], ['forest', '', 'Forest'], ['dusk', '', 'Dusk'], ['ember', '', 'Ember'], ['ocean', '', 'Ocean'], ['contrast', '', 'Contrast'], ['mist', '', 'Mist']];
+  const VISUAIS = [['clipper', 'F1', 'Clipper Summer 87'], ['turbo', 'F2', 'Turbo Pascal 7'], ['norton', 'F3', 'Norton Commander 5'], ['fosforo', 'F4', 'Green Phosphor'], ['ambar', 'F5', 'dBase Amber'], ['laplink', 'F6', 'LapLink'], ['manifest', 'F7', 'Quarterdeck Manifest'], ['sdsf', 'F8', 'z/OS SDSF 3270'], ['neon', '', 'Neon District'], ['soc', '', 'SOC Watch'], ['red', '', 'Red Cell'], ['zero', '', 'Zero Trust'], ['cipher', '', 'Cipher Ledger'], ['dicopy', '', 'C64 Di-Copy'], ['machmon', '', 'C64 Mach Monitor'], ['sector', '', 'C64 Sector Editor'], ['raster', '', 'C64 Raster Demo'], ['drive1541', '', 'C64 Drive 1541'], ['dvx', '', 'DV/X Workstation'], ['cockpit', '', 'Disk Cockpit 486'], ['graphite', '', 'Graphite'], ['midnight', '', 'Midnight'], ['daylight', '', 'Daylight'], ['porcelain', '', 'Porcelain'], ['forest', '', 'Forest'], ['dusk', '', 'Dusk'], ['ember', '', 'Ember'], ['ocean', '', 'Ocean'], ['contrast', '', 'Contrast'], ['mist', '', 'Mist']];
   // the theme name in VS Code is an identifier (workbench.colorTheme) and stays pt-BR; on screen, English
   const NOME_TEMA = [[/Fosforo Verde/, 'Green Phosphor'], [/Ambar dBase III/, 'dBase III Amber'], [/LapLink Papel Branco/, 'LapLink White Paper'], [/ Suave$/, ' Soft']];
   const nomeTema = n => NOME_TEMA.reduce((s, [re, en]) => s.replace(re, en), String(n || ''));
+  // the look really active (id, with -suave on the Soft ones): from the VS Code theme; m80.visual only when the theme is not an M80 one
+  const visualAtivo = c => (c && (c.ativo || c.visual)) || '';
   const opcoes = lista => lista.map(([k, n]) => '<option value="' + esc(k) + '">' + esc(n) + '</option>').join('');
   function montarConfig() {
+    const c = (d && d.config) || {};
     elC.innerHTML = '<div class="cfg">' +
       '<div class="cartao"><h4> VS CODE LOOK ' + q('look', 'VS Code look') + '</h4><div class="cfg-vis">' +
         VISUAIS.map(([k, t, n]) => '<button class="vis" data-cmd="m80.visual.' + k + '" data-v="' + k + '"><span class="k">' + t + '</span> ' + n + '</button>').join('') +
         '</div><div class="cfg-linha"><button data-cmd="m80.alternarSuave">◐ toggle original / soft</button></div>' +
-        '<div class="cfg-linha">Claude bar <select id="cfg-barra" data-cfg="barra">' + opcoes([['auto', 'Follows the look (auto)'], ['dbase', 'dBase'], ['turbo', 'Turbo'], ['medidor', 'Meter'], ['scoreboard', 'Scoreboard'], ['lotus', 'Lotus'], ['fosforo', 'Phosphor'], ['ambar', 'Amber'], ['papel', 'Paper'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon'], ['soc', 'SOC'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541'], ['moderna', 'Modern']]) + '</select></div>' +
+        '<div class="cfg-linha">Claude bar <select id="cfg-barra" data-cfg="barra">' + opcoes([['auto', 'Follows the look (auto)'], ['dbase', 'dBase'], ['turbo', 'Turbo'], ['medidor', 'Meter'], ['scoreboard', 'Scoreboard'], ['lotus', 'Lotus'], ['fosforo', 'Phosphor'], ['ambar', 'Amber'], ['papel', 'Paper'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon'], ['soc', 'SOC'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541'], ['dvx', 'DV/X Workstation'], ['cockpit', 'Disk Cockpit 486'], ['moderna', 'Modern']]) + '</select></div>' +
         '<div class="cfg-nota">The bar above the Claude message box. Follows the look: each look uses its own bar. /m80-bar in the chat does the same; the most recent choice wins.</div>' +
         '<div class="cfg-linha">Claude theme <span id="cfg-tclaude">' + [['acompanha', 'Follows the look'], ['manual', 'Leave as is']].map(([k, n]) => '<button data-cfgv="temaClaude" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
         '<div class="cfg-nota">Follows the look: switching the look also switches the Claude terminal theme. Leave as is: the Claude theme stays as you chose it with /theme.</div><div class="cfg-nota" id="cfg-tema"></div></div>' +
@@ -836,7 +871,7 @@
     window.M80Mapa.aplicar(d); window.M80Mapa.animar(podeAnimar()); window.M80Mapa.escolherEfeito(efAtual());
     const marcar = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el && v != null && el.value !== String(v)) el.value = String(v); };
     marcar('cfg-barra', c.barra || 'auto'); marcar('cfg-forma', c.forma); marcar('cfg-layout', c.layout || 'sinotico'); marcar('ef-sel', efAtual()); marcar('cfg-rot', c.rotacao); marcar('cfg-max', c.maxConversas);
-    const base = String(c.visual || '').replace(/-suave$/, '');
+    const base = visualAtivo(c).replace(/-suave$/, '');
     document.querySelectorAll('.cfg-vis .vis').forEach(b => b.classList.toggle('on', b.dataset.v === base));
     document.querySelectorAll('#cfg-anim button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.animar || 'sistema')));
     document.querySelectorAll('#cfg-arc button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.arcade || 'shown')));
@@ -844,8 +879,9 @@
     document.querySelectorAll('#cfg-vista button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.vista || 'tema')));
     document.querySelectorAll('#cfg-jan button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.janela || 'tema')));
     const t = window.M80Mapa.tema();
-    document.getElementById('cfg-tema').textContent = 'Active: ' + (nomeTema(c.temaVSCode) || '—') + (/-suave$/.test(c.visual || '') ? ' (soft)' : '') + ' · shape in use: ' + t.forma;
+    document.getElementById('cfg-tema').textContent = 'Active: ' + (nomeTema(c.temaVSCode) || '—') + (/-suave$/.test(visualAtivo(c)) ? ' (soft)' : '') + ' · shape in use: ' + t.forma;
     document.getElementById('cfg-anim-nota').textContent = podeAnimar() ? 'Animating now.' : 'Stopped now: Windows asks for less motion. Choose "always" to turn it on.';
+    if (document.getElementById('cfg-look')) atualizarSetup();
   }
   elC.addEventListener('click', e => {
     const cmd = e.target.closest('[data-cmd]'); if (cmd) { vs.postMessage({ tipo: 'comando', id: cmd.dataset.cmd }); return; }
@@ -859,19 +895,358 @@
     vs.postMessage({ tipo: 'config', chave: s.dataset.cfg, valor: s.hasAttribute('data-num') ? Number(s.value) : s.value });
   });
 
+  // ---------- DOS PC looks (2026-12-13): every tab drawn as in the approved mockups ----------
+  // DV/X: .code/prototipos/2026-12-13-maquete-desqview-x.html (array G); Cockpit: .code/prototipos/2026-12-13-maquete-vga-copy.html (array G).
+  // Same data and the same actions as in the other looks (data-job, data-g, data-r, data-doc, data-f10, "?"); only the drawing changes.
+  function peleDos() { const p = document.body.dataset.cyber; return p === 'dvx' || p === 'cockpit' ? p : null; }
+  // DV/X numbered window: title bar with the number box, the title and the two buttons; the body class gives its color (d-dos, d-blk, d-wht, d-red)
+  const dw = (n, t, corpo, cls, on, extra) => '<div class="d-w' + (on ? ' on' : '') + (extra ? ' ' + extra : '') + '"><div class="d-tb"><b>' + n + '</b><span class="d-t">' + t + '</span><span class="d-bt"><i></i><i></i></span></div><div class="d-bd' + (cls ? ' ' + cls : '') + '">' + corpo + '</div></div>';
+  // Cockpit: khaki panel with the engraved title, black well, lamp, green counter, 7-segment digits
+  const cp = (t, corpo, extra) => '<div class="d-cp' + (extra ? ' ' + extra : '') + '">' + (t ? '<div class="d-cpt">' + t + '</div>' : '') + corpo + '</div>';
+  const poco = (corpo, extra) => '<div class="d-poco' + (extra ? ' ' + extra : '') + '">' + corpo + '</div>';
+  const lampada = on => '<span class="d-lamp' + (on ? '' : ' off') + '"></span>';
+  const contador = n => '<span class="d-cnt">' + esc(n) + '</span>';
+  const seg7 = (txt, tam) => '<span class="d-seg" style="font-size:' + tam + 'px"><s>' + esc(String(txt).replace(/[0-9]/g, '8')) + '</s><span>' + esc(txt) + '</span></span>';
+  const diag = (k, v) => '<div class="d-dg"><span>' + esc(k) + '</span><span>:</span><span>' + v + '</span></div>';
+  const nbsp = (s, n) => esc(String(s).padEnd(n).slice(0, n)).replace(/ /g, '&nbsp;');
+  // color of the Cockpit legend (same rule as the track map): Read, Write, Format, Verify, Analyse, Error
+  const tipoDisco = e => e.ok === false ? 'err' : /^(Read|Grep|Glob)$/.test(e.tool) ? 'rd' : /^(Edit|Write|NotebookEdit)$/.test(e.tool) ? 'wr' : /^(Bash|PowerShell)$/.test(e.tool) ? 'fmt' : /^(Agent|Task)$|Handback/.test(e.tool) ? 'ver' : 'ana';
+  const PALAVRA_DISCO = { rd: 'read OK', wr: 'written', fmt: 'formatted', ver: 'verified', ana: 'analysed', err: 'bad sector' };
+  const curtoDos = e => { const s = String(e.detalhe || ''); return /^(Bash|PowerShell)$/.test(e.tool) ? s.replace(/^\s*cd\s+[^;&]+[;&]+\s*/, '') : s.split(/[\\/]/).filter(Boolean).pop() || s; };
+  const segs = ms => (Math.max(0, ms) / 1000).toFixed(1) + 's';
+  // each conversation is a window (DV/X: 1, 2, 3...) or a drive (Cockpit: A:, 1:, 2:...)
+  function conversasDos() {
+    const v = vivo(), evs = (v && v.eventos) || [], s = sessao();
+    const L = [{ id: 'principal', nome: 'Claude (local)', vivo: !!(s && s.estado && s.estado !== 'pronto') }]
+      .concat(((v && v.agentes) || []).map(a => ({ id: a.id, nome: a.nome || 'agent', vivo: a.status === 'running' || a.status === 'pending' })));
+    return L.map((c, i) => Object.assign(c, { n: i < 9 ? String(i + 1) : String.fromCharCode(56 + i), drv: i ? i + ':' : 'A:', evs: evs.filter(e => e.agente === c.id) }));
+  }
+  // the key letter of each script: the first letter of the name that is not a tab key nor taken by another script
+  function letrasScripts(lista) {
+    const usadas = new Set(ABAS.map(a => a[1])), m = {};
+    for (const n of lista) { const k = [...String(n).toUpperCase()].find(x => /[A-Z]/.test(x) && !usadas.has(x)); if (k) { usadas.add(k); m[n] = k; } }
+    return m;
+  }
+
+  // Jobs. DV/X: "Switch Windows · jobs" and "Job detail"; Cockpit: "Drives" with counter and lamp, and the well with the last actions
+  function dosJobs(p) {
+    const L = linhasJobs();
+    if (!L.length) return '<div class="d-desk">' + (p === 'dvx' ? dw('2', 'Switch Windows · jobs ' + q('jobs', 'Jobs'), 'Nothing running and no tasks in the list.', 'd-dos', true) : cp('Drives ' + q('jobs', 'Jobs'), poco('Nothing running and no tasks in the list.'))) + '</div>';
+    ui.selJob = Math.min(ui.selJob, L.length - 1);
+    const sel = L[ui.selJob], convs = conversasDos(), conv = convs.find(c => c.id === sel.ag);
+    const ex = sel.exec != null ? ((d && d.execucoes) || []).find(x => x.id === sel.exec) : null;
+    const detalhe = linha => conv ? (conv.evs.length ? conv.evs.slice(-14).map(linha).join('') : '<div>No actions yet.</div>')
+      : ex ? '<div class="d-pre">' + esc((ex.saida || '').replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').split('\n').filter(Boolean).slice(-14).join('\n')) + '</div>' : '<div>' + esc(sel.job) + '</div><div>' + sel.st + '</div>';
+    const titulo = conv ? conv.nome : sel.job;
+    if (p === 'dvx') {
+      const linhas = L.map((l, i) => '<div class="d-row' + (i === ui.selJob ? ' d-hl' : '') + '" data-job="' + i + '"><span>' + (i < 9 ? i + 1 : '') + '</span><span class="d-ell">' + esc(l.job) + '</span><span>' + l.tipo + '</span><span class="d-ell">' + l.st + '</span><span>' + l.tok + '</span></div>').join('');
+      return '<div class="d-desk d-duas d-cheio">' + dw('2', 'Switch Windows · jobs ' + q('jobs', 'Jobs'), linhas + '<div class="d-dica">↑↓ select · F8 stop script · Alt menu · 1-9 switch window</div>', 'd-dos', true) +
+        dw('3', 'Job detail · ' + esc(titulo), detalhe(e => '<div class="d-ln">' + (e.ok === false ? '<span class="d-x">x</span>' : '&nbsp;') + nbsp(e.tool, 11) + ' ' + esc(curtoDos(e)) + '</div>'), 'd-blk') + '</div>';
+    }
+    const botoes = L.map((l, i) => {
+      const c = convs.find(x => x.id === l.ag);
+      return '<div class="d-kb' + (i === ui.selJob ? ' dn' : '') + '" data-job="' + i + '"><span class="d-ell">' + (c ? '<u>' + esc(c.drv) + '</u> ' + esc(c.nome) : esc(l.job)) + '</span><span class="d-kd">' +
+        (c ? contador(String(c.evs.length).padStart(2, '0')) + lampada(c.vivo) : l.st) + '</span></div>';
+    }).join('');
+    return '<div class="d-desk d-duas d-cheio">' + cp('Drives ' + q('jobs', 'Jobs'), '<div class="d-lista">' + botoes + '</div><div class="d-cpt d-nota">A: = main session · 1:, 2: = subagents · lamp lit = running · ↑↓ select · F8 stop script</div>') +
+      cp(conv ? 'Drive ' + esc(conv.drv) + ' · last actions' : esc(titulo), poco(detalhe(e => '<div class="d-ln"><i class="d-sq d-t-' + tipoDisco(e) + '"></i>' + nbsp(e.tool, 11) + ' ' + esc(curtoDos(e)) + '</div>'))) + '</div>';
+  }
+
+  // Recorder. DV/X: "Recorder · xterm" as a process list; Cockpit: lines aligned on the colon with the color square and the disk word.
+  // The actions of the visible window (◄◄ / ►► / window move it, as in the other looks), the newest at the bottom.
+  function dosGravador(p) {
+    const v = vivo(), evs = (v && v.eventos) || [], execs = (d && d.execucoes) || [];
+    const fim = agora() - ui.recuo * 1000, ini = fim - ui.janela * 1000;
+    const tty = {}; conversasDos().forEach(c => { tty[c.id] = c; });
+    const L = evs.map((e, i) => ({ e, i, a: e.ini, b: e.fim || agora() })).concat(execs.map(x => ({ x, a: x.inicio, b: x.fim || agora() })))
+      .filter(o => o.b >= ini && o.a <= fim).sort((m, n) => m.a - n.a).slice(-12);
+    const vazio = '<div>No actions between -' + tempo((ui.janela + ui.recuo) * 1000) + ' and -' + tempo(ui.recuo * 1000) + '.</div>';
+    if (p === 'dvx') {
+      const lin = o => {
+        if (o.x) return '<div class="d-ln' + (o.x.fim != null && o.x.codigo !== 0 ? ' d-falha' : '') + '">' + nbsp(String(9000 + o.x.id).padStart(5), 6) + 'sh&nbsp;&nbsp;&nbsp;&nbsp;' + nbsp(o.x.fim ? segs(o.x.fim - o.x.inicio) : 'run', 8) + esc(o.x.nome) + (o.x.fim == null ? ' (running)' : o.x.codigo !== 0 ? ' (exit ' + o.x.codigo + ')' : '') + '</div>';
+        const e = o.e, c = tty[e.agente];
+        return '<div class="d-ln' + (e.ok === false ? ' d-falha' : '') + '">' + nbsp(String(o.i + 1).padStart(5), 6) + nbsp('p' + (c ? c.n : '?'), 6) + nbsp(e.fim ? segs(e.fim - e.ini) : 'run', 8) + esc(e.tool) + ' ' + esc(curtoDos(e)) + (e.fim == null ? ' (running)' : e.ok === false ? ' (failed)' : '') + '</div>';
+      };
+      return '<div class="d-desk d-cheio">' + dw('3', 'Recorder · xterm ' + q('gravador', 'Recorder'), '<div class="d-ln">$ ps -m80 --session</div><div class="d-ln">' + nbsp('  PID', 6) + nbsp('TTY', 6) + nbsp('TIME', 8) + 'COMMAND</div>' +
+        (L.length ? L.map(lin).join('') : vazio) + transporte(''), 'd-wht', true) + '</div>';
+    }
+    const lin = o => {
+      if (o.x) return '<div class="d-rec' + (o.x.fim != null && o.x.codigo !== 0 ? ' d-falha' : '') + '"><i class="d-sq d-t-' + (o.x.fim != null && o.x.codigo !== 0 ? 'err' : 'fmt') + '"></i><span>script</span><span>:</span><span class="d-ell">' + esc(o.x.nome) + '</span><span>' + (o.x.fim == null ? 'running' : o.x.codigo === 0 ? 'formatted ' + segs(o.x.fim - o.x.inicio) : 'bad sector, exit ' + o.x.codigo) + '</span></div>';
+      const e = o.e, t = tipoDisco(e);
+      return '<div class="d-rec' + (e.ok === false ? ' d-falha' : '') + '"><i class="d-sq d-t-' + t + '"></i><span>' + esc(e.tool) + '</span><span>:</span><span class="d-ell">' + esc(curtoDos(e)) + '</span><span>' + (e.fim == null ? 'reading ...' : PALAVRA_DISCO[t] + ' ' + segs(e.fim - e.ini)) + '</span></div>';
+    };
+    return '<div class="d-desk d-cheio">' + cp('Recorder ' + q('gravador', 'Recorder'), poco(L.length ? L.map(lin).join('') : vazio) + transporte('')) + '</div>';
+  }
+
+  // System. DV/X: "System Monitor" with the bars; Cockpit: the diagnostics sheet
+  function dosMaquina(p) {
+    const m = (d && d.maquina) || { nucleos: [], mem: 0 }, s = sessao(), nuc = m.nucleos || [];
+    const NOMES_LIM = { five_hour: '5 hours', seven_day: '7 days', seven_day_opus: '7 days Opus', spend_limit: 'spend' };
+    const custo = s && s.custo != null ? 'US$ ' + Number(s.custo).toFixed(2) : '--';
+    if (p === 'dvx') {
+      const barra = (r, pct, txt, cor) => '<div class="d-br"><span class="d-ell">' + esc(r) + '</span><span class="d-brt"><u style="width:' + Math.max(0, Math.min(100, pct || 0)) + '%;background:' + cor + '"></u></span><span class="d-ell">' + esc(txt) + '</span></div>';
+      let h = '<div class="d-bars2">' + nuc.map((v, i) => barra('CPU ' + i, v, v + '%', v > 60 ? '#AD0000' : '#006B8C')).join('') + '</div>';
+      h += '<div class="d-sep">' + q('memdisco', 'Memory and disk') + '</div>' + barra('Memory', m.mem, m.mem + '% · ' + (m.memTotalGb == null ? '--' : m.memTotalGb) + ' GB', m.mem >= 90 ? '#AD0000' : '#00AD00');
+      if (m.disco) h += barra('Disk', m.disco.pct, m.disco.pct + '% · ' + m.disco.livreGb + ' GB free', m.disco.pct >= 90 ? '#AD0000' : '#00AD00');
+      h += '<div class="d-sep">' + q('claude', 'Claude') + '</div>';
+      if (s) h += barra('Context', s.ctx || 0, s.ctx == null ? '--' : s.ctx + '%', (s.ctx || 0) >= 80 ? '#AD0000' : '#006B8C') +
+        (s.limites || []).map(l => barra(NOMES_LIM[l.nome] || l.nome, Math.round(l.pct), Math.round(l.pct) + '%', l.pct >= 80 ? '#AD0000' : '#006B8C')).join('') +
+        '<div class="d-ln d-info">Claude ' + custo + ' (estimate) · ' + mdl(s.modelo) + ' ' + esc(String(s.effort || '').toUpperCase()) + ' · mode ' + esc(s.modo || '') + '</div>';
+      else h += '<div>No session recorded in this project.</div>';
+      return '<div class="d-desk d-cheio">' + dw('5', 'System Monitor ' + q('cpu', 'CPU'), h, '', true) + '</div>';
+    }
+    const media = nuc.length ? Math.round(nuc.reduce((a, b) => a + b, 0) / nuc.length) : null;
+    let h = diag('CPU', nuc.length ? nuc.length + ' cores · average ' + media + '% · busiest ' + Math.max(...nuc) + '%' : '--') +
+      diag('Cores', nuc.map(v => String(v).padStart(2, '0')).join(' ') || '--') +
+      diag('Memory', m.mem + '% used of ' + (m.memTotalGb == null ? '--' : m.memTotalGb) + ' GB' + (m.mem >= 90 ? ' · <span class="d-alerta">high</span>' : '')) +
+      (m.disco ? diag('Disk', m.disco.pct + '% used · ' + m.disco.livreGb + ' GB free' + (m.disco.pct >= 90 ? ' · <span class="d-alerta">high</span>' : '')) : '');
+    if (s) h += diag('Session cost', custo + ' (estimate)') + diag('Context', s.ctx == null ? '--' : s.ctx + '%') +
+      (s.limites || []).map(l => diag('Limit ' + (NOMES_LIM[l.nome] || l.nome), Math.round(l.pct) + '%')).join('') +
+      diag('Model', mdl(s.modelo) + ' ' + esc(String(s.effort || '').toUpperCase()) + ' · mode ' + esc(s.modo || ''));
+    else h += diag('Claude', 'no session recorded in this project');
+    return '<div class="d-desk d-cheio">' + cp('System diagnostics ' + q('cpu', 'CPU') + q('memdisco', 'Memory and disk') + q('claude', 'Claude'), poco(h)) + '</div>';
+  }
+
+  // Context. DV/X: "Memory Status · context" and "Cache"; Cockpit: the blue meter and the cache on the 7 segments.
+  // Below, the conversations (Rotate now, Reopen) and the memory budget, as in the other looks.
+  function dosContexto(p) {
+    const c = cont(), conv = (d && d.conversas) || { abertas: [], arquivadas: [] };
+    const nf = n => n == null ? '--' : Number(n).toLocaleString('en-US');
+    const cats = ((c && c.categorias) || []).slice().sort((a, b) => b.tokens - a.tokens);
+    const totCat = cats.reduce((n, x) => n + x.tokens, 0) || 1;
+    const jan = c && c.janela, pct = n => jan ? Math.max(0, Math.min(100, 100 * (n || 0) / jan)) : 0;
+    const pctUso = usoContexto(), critico = vigiarFolga();
+    const aviso = '<div class="d-ln' + (critico ? ' d-alerta' : '') + '">Until compaction: ' + nf(c && c.livre) + ' tokens · ' + esc(avisoFolga(critico, pctUso)) + ' ' + q('compacta', 'Until compaction') + '</div>';
+    const cache = c && c.cacheSessao != null ? c.cacheSessao : null;
+    const marcos = c && c.marcos && c.marcos.length ? c.marcos.map(m => m + '%').join(' · ') : 'none';
+    const ficha = c && c.ultimaFicha ? new Date(c.ultimaFicha).toLocaleTimeString('en-GB') : 'none';
+    const ROT = { automatica: 'automatic', botao: 'button only' };
+    const maxC = Number((d && d.config && d.config.maxConversas) || 3), lim = conv.limiteAbas || 10;
+    const acoesConv = '<div class="acoes"><button class="b-rodar" data-r="rotacionar">► Rotate now to a new tab</button><button class="b-limpar" data-r="reabrir">Reopen closed conversation</button>' +
+      '<span>' + (d && d.fichaPendente ? 'handoff card pending: goes into the next conversation' : 'rotation ' + esc(ROT[d && d.rotacao] || (d && d.rotacao) || '')) + '</span></div>';
+    const orc = ((d && d.orcamento) || []).map(o => [o.nome, o.valor == null ? '--' : (o.unidade === 'bytes' ? (o.valor / 1024).toFixed(1) + ' KB' : o.valor + ' lines') + ' of ' + (o.unidade === 'bytes' ? (o.teto / 1024).toFixed(0) + ' KB' : o.teto + ' lines') + (o.valor > o.teto ? ' · over the limit: ask for /m80-faxina' : '')]);
+    const contas = [['Conversations', conv.abertas.length + ' of ' + maxC + ' open'], ['Tabs', (conv.totalAbas || 0) + ' of ' + lim]].concat(d && d.memoriaCode != null ? [['VS Code memory', d.memoriaCode + ' GB']] : []);
+    const cadeia = conv.arquivadas.map(a => ({ r: a.rotulo, t: 'archived', on: false })).concat(conv.abertas.map(a => ({ r: a.rotulo, t: a.ativa ? 'active' : 'open', on: !!a.ativa })));
+    if (p === 'dvx') {
+      const barra = (r, larg, cor, txt) => '<div class="d-br d-brl"><span class="d-ell">' + esc(r) + '</span><span class="d-brf"><u style="width:' + larg + '%;background:' + cor + '"></u></span><span class="d-ell">' + esc(txt) + '</span></div>';
+      const janela = '<div class="d-br d-brl"><span>Context window</span><span class="d-brt">' + (jan ? '<u style="width:' + pct(c.usados) + '%;background:#00AD00"></u><u style="width:' + pct(c.reserva) + '%;background:#FF9C31"></u>' : '') + '</span><span class="d-ell">' + nf(c && c.usados) + ' / ' + nf(jan) + '</span></div>';
+      const esq = janela + (cats.length ? cats.slice(0, 8).map(x => barra(x.nome, Math.max(.6, 100 * x.tokens / totCat), '#006B8C', nf(x.tokens))).join('') : '<div>Waiting for the first turn. ' + q('ocupa', 'What fills the context') + '</div>') + aviso;
+      const dir = '<div>Session cache hit</div><div class="d-big">' + (cache == null ? '--' : cache + '%') + '</div><div>This turn: ' + (c && c.cacheRodada != null ? c.cacheRodada + '%' : '--') + '</div>' +
+        '<div>Compactions: ' + ((c && c.compactacoes) || 0) + '</div><div>Handoff notes at: ' + esc(marcos) + '</div><div>Last handoff card: ' + esc(ficha) + '</div>';
+      const baixo = '<div class="d-cadeia">' + (cadeia.length ? cadeia.map(x => '<span class="d-elo' + (x.on ? ' d-hl' : '') + '">' + esc(x.r) + ' · ' + x.t + '</span>').join(' ─► ') : 'No Claude conversation open in a tab.') + '</div>' + acoesConv +
+        contas.concat(orc).map(([k, v]) => kv(k, v)).join('');
+      return '<div class="d-desk d-ctx">' + dw('6', 'Memory Status · context ' + q('ocupa', 'What fills the context'), esq, '', true) + dw('7', 'Cache ' + q('cache', 'Cache'), dir, '') +
+        dw('8', 'Conversations · memory budget ' + q('cadeia', 'Conversation map') + q('orcamento', 'Memory budget'), baixo, '', false, 'd-larga') + '</div>';
+    }
+    const medidor = '<div class="d-medidor">' + (jan ? '<u style="width:' + pct(c.usados) + '%;background:#0000CB"></u><u style="width:' + pct(c.reserva) + '%;background:#AAAA00"></u>' : '') + '</div>';
+    const esq = '<div class="d-cab">' + medidor + '<span>' + nf(c && c.usados) + ' / ' + nf(jan) + '</span></div>' +
+      (cats.length ? cats.slice(0, 8).map(x => '<div class="d-cat"><span class="d-ell">' + esc(x.nome) + '</span><span>:</span><span><i style="width:' + Math.max(.6, 100 * x.tokens / totCat) + '%"></i></span><span>' + nf(x.tokens) + '</span></div>').join('') : '<div>Waiting for the first turn.</div>') + aviso;
+    const dir = '<div>Session cache hit</div>' + seg7(cache == null ? '--' : String(cache), 56) + '<div>This turn : ' + (c && c.cacheRodada != null ? c.cacheRodada + '%' : '--') + '</div><div>Compactions : ' + ((c && c.compactacoes) || 0) + '</div><div>Handoff notes : ' + esc(marcos) + '</div><div>Last handoff : ' + esc(ficha) + '</div>';
+    const baixo = '<div class="d-lista">' + (cadeia.length ? cadeia.map(x => '<div class="d-kb' + (x.on ? ' dn' : '') + '"><span class="d-ell">' + esc(x.r) + '</span><span class="d-kd">' + x.t + ' ' + lampada(x.t !== 'archived') + '</span></div>').join('') : '<div>No Claude conversation open in a tab.</div>') + '</div>' + acoesConv +
+      poco(contas.concat(orc).map(([k, v]) => diag(k, esc(v))).join(''), 'd-baixo');
+    return '<div class="d-desk d-ctx">' + cp('Context · memory for buffering ' + q('ocupa', 'What fills the context'), poco(esq)) + cp('Cache ' + q('cache', 'Cache'), poco(dir)) +
+      cp('Conversations · memory budget ' + q('cadeia', 'Conversation map') + q('orcamento', 'Memory budget'), baixo, 'd-larga') + '</div>';
+  }
+
+  // Savings. DV/X: "Tune Performance"; Cockpit: one well per model and the session cost on the 7 segments
+  function dosEconomia(p) {
+    const { c, pm, r, cacheTok, cacheUsd, rotUsd, rodadas, porRod, rtkUsd, total } = calcEconomia();
+    const s = sessao(), usd = n => '$' + n.toFixed(2), nf = n => Number(n || 0).toLocaleString('en-US');
+    const modelos = Object.entries(pm).filter(([m]) => PRECO[m]);
+    const linhas = [
+      ['Saved this session', usd(total) + ' (cache ' + usd(cacheUsd) + ' · router ' + usd(rotUsd) + ' · rtk ' + usd(rtkUsd) + ')', 'total'],
+      ['Prompt cache', (cacheTok / 1000).toFixed(0) + 'k read from cache · hit ' + (c.cacheSessao || 0) + '%', 'cacheprompt'],
+      ['Model router', rodadas ? Object.entries(porRod).map(([m, n]) => m + ' ' + Math.round(100 * n / rodadas) + '%').join(' · ') + ' of ' + rodadas + ' turns' : 'waiting for measured turns', 'roteador'],
+      ['rtk', r ? nf(r.poupados) + ' tokens saved (' + r.pct + '%) · ' + r.comandos + ' commands' : 'no rtk reading yet', 'rtk']];
+    if (p === 'dvx') {
+      const cartoes = modelos.length ? modelos.map(([m, t]) => '<div class="d-bev"><div class="d-bevt">' + esc(m.toUpperCase()) + ' · ' + t.rodadas + ' rounds</div><div>output ' + nf(t.saida) + ' tokens</div><div>cache read ' + nf(t.cacheLido) + ' tokens</div></div>').join('') : '<div>Waiting for measured turns.</div>';
+      return '<div class="d-desk d-cheio">' + dw('7', 'Tune Performance · savings', '<div class="d-modelos">' + cartoes + '</div>' +
+        '<div class="d-custo">Session cost <b>' + (s && s.custo != null ? 'US$ ' + Number(s.custo).toFixed(2) : '--') + '</b> <small>(Claude estimate · official prices of 2026-11-03)</small></div>' +
+        linhas.map(([k, v, h]) => '<div class="d-ln">' + esc(k) + ': ' + esc(v) + ' ' + q(h, k) + '</div>').join(''), '', true) + '</div>';
+    }
+    const pocos = modelos.length ? modelos.map(([m, t]) => poco('<div class="d-lima">' + esc(m.toUpperCase()) + ' · ' + t.rodadas + ' rounds</div>' + diag('output', nf(t.saida)) + diag('cache read', nf(t.cacheLido)) +
+      '<div class="d-par"><u style="flex:' + Math.max(1, t.saida) + ';background:#CB0000"></u><u style="flex:' + Math.max(1, t.cacheLido / 100) + ';background:#00AA00"></u></div>')).join('') : poco('Waiting for measured turns.');
+    return '<div class="d-desk d-cheio">' + cp('Savings', '<div class="d-econ"><div class="d-modelos">' + pocos + '</div><div class="d-lado"><div class="d-cpt">Session cost</div>' +
+      seg7(s && s.custo != null ? Number(s.custo).toFixed(2) : '--', 40) + '<div class="d-cpt">Saved</div>' + seg7(total.toFixed(2), 28) + '</div></div>' +
+      poco(linhas.map(([k, v, h]) => diag(k, esc(v) + ' ' + q(h, k))).join(''), 'd-baixo')) + '</div>';
+  }
+
+  // Help. DV/X: the topics in a DOS window and the help window beside it; Cockpit: one well with the lines aligned on the colon
+  function dosAjuda(p) {
+    const c = (d && d.config) || {};
+    const val = (campo, padrao) => String(c[campo] != null ? c[campo] : padrao);
+    const topicos = AJUDA_CONFIG.map(([sec, itens]) => [sec, itens.map(([k, campo, padrao, t]) => [k, val(campo, padrao), t])])
+      .concat([['COMMANDS (type in Claude)', AJUDA_CMDS.map(([k, v]) => [k, v]).concat([['/m80-cleanup', 'was /m80-faxina', 'Measures the files loaded in every conversation and proposes what to trim; you approve item by item.']])],
+        ['FILES (.sessions)', [['.sessions', 'm80-canal.jsonl · m80-papel-*.json · m80-ponte.log · continuidade.md']]]]);
+    const titulo = s => (s.charAt(0) + s.slice(1).toLowerCase()).replace(/claude/g, 'Claude');
+    if (p === 'dvx') {
+      const i = Math.min(ui.topico || 0, topicos.length - 1), [sec, itens] = topicos[i];
+      const lista = topicos.map(([s], k) => '<div class="d-ln d-top' + (k === i ? ' d-hl' : '') + '" data-topico="' + k + '">' + esc(titulo(s)) + '</div>').join('');
+      const corpo = itens.map(([k, v, t]) => kv(k, v) + (t ? '<div class="aj-d">' + esc(t) + '</div>' : '')).join('');
+      return '<div class="d-desk d-ajuda d-cheio">' + dw('9', 'Help · topics', lista + '<div class="d-dica">click a topic</div>', 'd-dos', true) + dw('9', 'Help · ' + esc(titulo(sec)), corpo, '') + '</div>';
+    }
+    const corpo = topicos.map(([sec, itens]) => '<div class="d-lima">' + esc(sec) + '</div>' + itens.map(([k, v, t]) => diag(k, esc(v) + (t ? ' — ' + esc(t) : ''))).join('')).join('');
+    return '<div class="d-desk d-cheio">' + cp('Help · settings and commands', poco(corpo)) + '</div>';
+  }
+
+  // About. DV/X: the dotted desktop with the About window (and the components beside it); Cockpit: the title strip, the floppy drawn
+  // by hand and the versions in a well. F1 README, F2 CHANGELOG, F3 motor/README and F10 Settings keep working; OK goes back to the Map.
+  const DISQUETE = '<svg class="d-disq" viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="8" width="84" height="84" fill="#000079" stroke="#000" stroke-width="3"/><rect x="26" y="8" width="48" height="28" fill="#AAB296" stroke="#000" stroke-width="2"/><rect x="58" y="13" width="10" height="18" fill="#000079"/><rect x="20" y="52" width="60" height="40" fill="#FFFFFF" stroke="#000" stroke-width="2"/><path d="M26 62h48M26 72h48M26 82h30" stroke="#FFAA55" stroke-width="3"/></svg>';
+  function dosSobre(p) {
+    const s = (d && d.sobre) || {}, V = vers(), hooks = s.hooks || [], ag = s.agentes, docs = s.docs || {};
+    const hOk = hooks.filter(h => h.ok).length;
+    const tecla = (k, f, rot) => '<button data-doc="' + k + '"' + (docs[k] ? '' : ' class="apag" title="file not found"') + '><b>' + f + '</b> ' + rot + '</button>';
+    const teclas = '<div class="d-teclas">' + tecla('readme', 'F1', 'README') + tecla('changelog', 'F2', 'CHANGELOG') + tecla('motor', 'F3', 'motor/README') + '<button data-f10><b>F10</b> Settings</button><button data-ok>OK</button></div>';
+    const nEf = window.M80Mapa ? window.M80Mapa.efeitos().length : 0, nLay = window.M80Mapa ? window.M80Mapa.layouts().length : 0;
+    const comp = [['M80 Template', V.tpl, s.tplOk === true], ['M80 Mainframe (extension)', V.ext, s.extOk === true], ['m80-motor (plugin)', V.motor, s.motorOk === true],
+      ['Looks', s.visuais ? String(s.visuais) : '—', s.visuaisOk === true], ['Arcade 2600', nEf ? nEf + ' games' : '—', !!nEf], ['Map views', nLay ? String(nLay) : '—', !!nLay],
+      ['Agents', ag && ag.length ? ag.join(' · ') : '—', !!(ag && ag.length)]].concat(hooks.map(h => ['hook ' + h.nome, h.evento || '—', !!h.ok]));
+    const terceiros = (s.terceiros || []).length ? s.terceiros.map(t => t.nome + (t.ok ? '' : ' (off)')).join(' · ') : '—';
+    if (p === 'dvx') {
+      const sobre = '<div class="d-logo">M80 MAINFRAME</div><div>X Workstation look for VS Code</div><div>Extension ' + esc(V.ext) + ' · m80-motor ' + esc(V.motor) + '</div>' +
+        '<div>Hooks ' + hOk + '/' + hooks.length + ' OK · Template ' + esc(V.tpl) + '</div><div>' + (ag ? ag.length : '—') + ' agents · third-party: ' + esc(terceiros) + '</div>' + teclas;
+      return '<div class="d-desk d-sobre">' + dw('A', 'About · M80 DV/X Workstation', sobre, 'd-centro', true) +
+        dw('B', 'Components ' + q('componentes', 'Components') + q('hooks', 'Global hooks') + q('terceiros', 'Third-party'), comp.map(([k, v, ok]) => kv(k, v, ok ? true : null)).join('') + kv('Console', 'Ctrl+Alt+O'), '') + '</div>';
+    }
+    const sobre = '<div class="d-faixa">M80 Disk Cockpit 486</div><div class="d-disqv">' + DISQUETE + poco('<div>M80 Mainframe for VS Code</div><div>Extension ' + esc(V.ext) + '</div><div>m80-motor ' + esc(V.motor) + '</div><div>Hooks ' + hOk + '/' + hooks.length + ' OK · Template ' + esc(V.tpl) + '</div>') + '</div>' + teclas;
+    return '<div class="d-desk d-sobre">' + cp('', sobre, 'd-sobrep') + cp('Components ' + q('componentes', 'Components') + q('hooks', 'Global hooks') + q('terceiros', 'Third-party'),
+      poco(comp.map(([k, v, ok]) => diag(k, esc(v) + (ok ? ' <span class="d-ok">[OK]</span>' : ''))).join('') + diag('Third-party', esc(terceiros)) + diag('Console', 'Ctrl+Alt+O'))) + '</div>';
+  }
+  const TELAS_DOS = { jobs: dosJobs, gravador: dosGravador, maquina: dosMaquina, contexto: dosContexto, economia: dosEconomia, ajuda: dosAjuda, sobre: dosSobre };
+
+  // Settings in the DOS PC looks: the same panel (mounted once, real selects and buttons) inside the "Setup" window (DV/X) or the
+  // khaki "Settings" panel (Cockpit), with OK and Cancel. The settings apply at once, as in every look; OK goes back to the Map and
+  // Cancel first puts back the values the dialog had when it was opened.
+  let cfgAntes = null;
+  const CFG_CHAVES = [['barra', 'barra'], ['forma', 'monitor.forma'], ['layout', 'monitor.layout'], ['efeito', 'efeitos.mapa'], ['animar', 'efeitos.animar'], ['arcade', 'monitor.arcade'],
+    ['janela', 'monitor.janela'], ['vista', 'monitor.vista'], ['temaClaude', 'temaClaude'], ['rotacao', 'rotacao'], ['maxConversas', 'maxConversas'], ['paineis', 'claudePanels']];
+  // Look and Map view of the grid: the look is a command (same as the buttons of the list in the other looks);
+  // Map view is "theme's own" (monitor.vista = tema) or one of the classic layouts (monitor.vista = classica + monitor.layout)
+  elC.addEventListener('change', e => {
+    if (e.target.id === 'cfg-look') { vs.postMessage({ tipo: 'comando', id: 'm80.visual.' + e.target.value }); return; }
+    if (e.target.id === 'cfg-mapv') {
+      const v = e.target.value;
+      if (v === 'tema') vs.postMessage({ tipo: 'config', chave: 'monitor.vista', valor: 'tema' });
+      else { vs.postMessage({ tipo: 'config', chave: 'monitor.layout', valor: v }); vs.postMessage({ tipo: 'config', chave: 'monitor.vista', valor: 'classica' }); }
+    }
+  });
+  // The mockups' grid (DV/X: nine selects 3×3; Cockpit: six select buttons, three ON/OFF switches and the Max conversations counter).
+  // The real selects of the panel (Claude bar, Console shape and, in DV/X, Rotation and Max conversations) are MOVED into the grid,
+  // not copied; the rest of the panel (Arcade, Animations, Claude theme, soft toggle, Inside Claude...) stays in the "More…" window.
+  const NOME_VISTA = { dvx: 'Desktop', cockpit: 'Track map' }, NOME_JANELA = { dvx: 'xeyes · xclock', cockpit: '7-segment + meters' };
+  const mapaVista = c => (c.vista || 'tema') === 'classica' ? (c.layout || 'sinotico') : 'tema';
+  function vestirConfig(p) {
+    const cfg = elC.querySelector('.cfg'); if (!cfg) return;
+    const c = (d && d.config) || {};
+    const sel = (id, extra, lista) => '<select id="' + id + '"' + extra + '>' + opcoes(lista) + '</select>';
+    const look = sel('cfg-look', '', VISUAIS.map(([k, , n]) => [k, 'M80 ' + n]));
+    const mapv = sel('cfg-mapv', '', [['tema', NOME_VISTA[p] + ' (theme)']].concat(window.M80Mapa.layouts()));
+    const jan = sel('cfg-jan-s', ' data-cfg="monitor.janela"', [['tema', NOME_JANELA[p]], ['arcade', 'Arcade']]);
+    const pain = sel('cfg-pain', ' data-cfg="claudePanels"', [['twoPanels', 'twoPanels'], ['traditional', 'traditional']]);
+    const celSel = (rot, html, mover) => '<label class="d-cel"' + (mover ? ' data-mover="' + mover + '"' : '') + '><span class="d-rot">' + rot + '</span>' + html + '</label>';
+    let grade;
+    if (p === 'dvx') {
+      const anim = sel('cfg-anim-s', ' data-cfg="efeitos.animar"', [['sistema', 'follow system'], ['sempre', 'always'], ['nunca', 'never']]);
+      grade = celSel('Look', look) + celSel('Map view', mapv) + celSel('Window beside the Map', jan) +
+        celSel('Console shape', '', 'cfg-forma') + celSel('Claude bar', '', 'cfg-barra') + celSel('Claude panels', pain) +
+        celSel('Effects', anim) + celSel('Rotation', '', 'cfg-rot') + celSel('Max conversations', '', 'cfg-max');
+    } else {
+      const chave = (rot, k) => '<button class="d-cel d-chave" data-chave="' + k + '"><span class="d-rot">' + rot + '</span><span class="d-sw"><b></b>' + lampada(false) + '</span></button>';
+      grade = celSel('Look', look) + celSel('Map view', mapv) + celSel('Window beside the Map', jan) +
+        celSel('Console shape', '', 'cfg-forma') + celSel('Claude bar', '', 'cfg-barra') + celSel('Claude panels', pain) +
+        chave('Effects', 'animar') + chave('Rotation', 'rotacao') + chave('Arcade window', 'arcade') +
+        '<div class="d-cel d-maxc"><span class="d-rot">Max conversations</span><span class="d-kd"><button data-maxd="-1" title="fewer">−</button>' + contador('03').replace('class="d-cnt"', 'class="d-cnt" id="cfg-max-n"') + '<button data-maxd="1" title="more">+</button></span></div>';
+    }
+    const okc = '<div class="d-okc"><button data-setup="mais" id="cfg-mais-b">More…</button><button data-setup="ok">OK</button><button data-setup="cancel">Cancel</button></div>';
+    const caixa = document.createElement('div');
+    caixa.className = 'd-desk d-setup';
+    caixa.innerHTML = p === 'dvx'
+      ? dw('8', 'Setup', '<div class="d-grade">' + grade + '</div>' + okc, 'd-cfgp', true) + dw('8', 'Setup · more', '<div class="d-cfg"></div>', '', false, 'd-mais')
+      : cp('Settings', '<div class="d-grade">' + grade + '</div>' + okc, 'd-cfgp') + cp('More settings', '<div class="d-cfg"></div>', 'd-mais');
+    elC.insertBefore(caixa, cfg);
+    // the real selects go into the grid (same elements: their listeners and values are kept)
+    caixa.querySelectorAll('[data-mover]').forEach(cel => {
+      const s = cfg.querySelector('#' + cel.dataset.mover); if (!s) return;
+      const linha = s.closest('.cfg-linha'), cartao = s.closest('.cartao');
+      cel.appendChild(s);
+      // a line or a card left without any control goes away (its note talked about the moved select)
+      if (linha && !linha.querySelector('select, button:not(.q)')) { const nota = linha.nextElementSibling; if (nota && nota.classList.contains('cfg-nota') && !nota.id) nota.remove(); linha.remove(); }
+      if (cartao && !cartao.querySelector('select, button:not(.q)')) cartao.remove();
+    });
+    // the long list of looks became the Look select; the soft toggle stays in "More…"
+    const vis = cfg.querySelector('.cfg-vis'); if (vis) vis.remove();
+    caixa.querySelector('.d-mais .d-cfg').appendChild(cfg);
+    caixa.querySelector('.d-mais').hidden = !ui.cfgMais;
+    const mb = caixa.querySelector('#cfg-mais-b'); if (mb) mb.classList.toggle('on', !!ui.cfgMais);
+    // the snapshot for Cancel is taken when the Settings tab is opened and kept while the Setup is mounted again (switching the Look
+    // between DV/X and Cockpit changes the frame and mounts it again); it is cleared on OK, on Cancel and when leaving the tab
+    if (!cfgAntes) cfgAntes = Object.assign({}, c);
+  }
+  // values of the grid controls that are not plain [data-cfg] selects of the panel
+  function atualizarSetup() {
+    const c = (d && d.config) || {};
+    const marcar = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el && v != null && el.value !== String(v)) el.value = String(v); };
+    marcar('cfg-look', visualAtivo(c).replace(/-suave$/, '')); marcar('cfg-mapv', mapaVista(c)); marcar('cfg-jan-s', c.janela || 'tema');
+    marcar('cfg-pain', c.paineis || 'twoPanels'); marcar('cfg-anim-s', c.animar || 'sistema');
+    const ligado = { animar: podeAnimar(), rotacao: (c.rotacao || 'automatica') === 'automatica', arcade: (c.arcade || 'shown') === 'shown' };
+    document.querySelectorAll('.d-chave').forEach(b => {
+      const on = !!ligado[b.dataset.chave]; b.classList.toggle('on', on);
+      b.querySelector('.d-sw b').textContent = on ? 'ON' : 'OFF'; b.querySelector('.d-lamp').classList.toggle('off', !on);
+    });
+    const n = document.getElementById('cfg-max-n'); if (n) n.textContent = String(c.maxConversas || 3).padStart(2, '0');
+  }
+  function fecharSetup(cancelar) {
+    const a = cfgAntes, c = (d && d.config) || {};
+    if (cancelar && a) {
+      for (const [k, chave] of CFG_CHAVES) if (a[k] != null && String(a[k]) !== String(c[k])) vs.postMessage({ tipo: 'config', chave, valor: a[k] });
+      const base = x => String(x || '').replace(/-suave$/, '');
+      const va = visualAtivo(a), vc = visualAtivo(c);
+      if (va && va !== vc) {
+        if (base(va) === base(vc)) vs.postMessage({ tipo: 'comando', id: 'm80.alternarSuave' });
+        else { vs.postMessage({ tipo: 'comando', id: 'm80.visual.' + base(va) }); if (/-suave$/.test(va)) ui.voltarSuave = base(va); }
+      }
+    }
+    cfgAntes = null; ui.aba = 'mapa'; guardar(); desenhar(true);
+  }
+  elC.addEventListener('click', e => {
+    const tp = e.target.closest('[data-topico]'); if (tp) { ui.topico = Number(tp.dataset.topico); desenhar(true); return; }
+    const st = e.target.closest('[data-setup]');
+    if (st && st.dataset.setup === 'mais') {
+      ui.cfgMais = !ui.cfgMais; guardar();
+      const m = elC.querySelector('.d-setup .d-mais'); if (m) { m.hidden = !ui.cfgMais; if (ui.cfgMais) m.scrollIntoView({ block: 'nearest' }); }
+      st.classList.toggle('on', ui.cfgMais); return;
+    }
+    if (st) { fecharSetup(st.dataset.setup === 'cancel'); return; }
+    // Cockpit switches: Effects (animations always / never), Rotation (automatic / button only), Arcade window (shown / hidden)
+    const ch = e.target.closest('[data-chave]');
+    if (ch) {
+      const on = ch.classList.contains('on');
+      const [chave, valor] = ({ animar: ['efeitos.animar', on ? 'nunca' : 'sempre'], rotacao: ['rotacao', on ? 'botao' : 'automatica'], arcade: ['monitor.arcade', on ? 'hidden' : 'shown'] })[ch.dataset.chave];
+      vs.postMessage({ tipo: 'config', chave, valor }); return;
+    }
+    const mx = e.target.closest('[data-maxd]');
+    if (mx) { const n = Math.max(2, Math.min(8, Number(((d && d.config) || {}).maxConversas || 3) + Number(mx.dataset.maxd))); vs.postMessage({ tipo: 'config', chave: 'maxConversas', valor: n }); return; }
+    if (e.target.closest('[data-ok]')) { ui.aba = 'mapa'; guardar(); desenhar(true); }
+  });
+
   // ---------- cycle ----------
-  let abaMontada = null, layoutMontado = null;
+  let abaMontada = null, layoutMontado = null, peleMontada = '';
   function desenhar(forcar) {
     desenharAbas();
+    if (ui.aba !== 'config') cfgAntes = null;
+    // the mounted tabs are mounted again when the look changes between a DOS PC look and the others (different frame)
+    const pele = peleDos() || '';
     if (ui.aba === 'scripts') {
-      if (abaMontada !== 'scripts' || forcar === 'remontar') montarScripts();
+      if (abaMontada !== 'scripts' || forcar === 'remontar' || peleMontada !== pele) montarScripts();
       else atualizarScripts();
-      abaMontada = 'scripts';
+      abaMontada = 'scripts'; peleMontada = pele;
       return;
     }
     if (ui.aba === 'config') {
-      if (abaMontada !== 'config' || !document.getElementById('cfg-forma')) montarConfig();
-      abaMontada = 'config';
+      // a look that is not DOS PC: the plain Settings, no OK nor Cancel, so no snapshot left for later
+      if (!pele) cfgAntes = null;
+      if (abaMontada !== 'config' || !document.getElementById('cfg-forma') || peleMontada !== pele) { montarConfig(); if (pele) vestirConfig(pele); }
+      abaMontada = 'config'; peleMontada = pele;
       atualizarConfig();
       return;
     }
@@ -890,7 +1265,7 @@
     const rolagem = elC.scrollTop;
     // these tabs are redrawn every second: a focused "?" regains focus after the redraw
     const focoAjuda = document.activeElement && elC.contains(document.activeElement) && document.activeElement.dataset.h;
-    elC.innerHTML = ui.aba === 'jobs' ? telaJobs() : ui.aba === 'gravador' ? telaGravador() : ui.aba === 'contexto' ? telaContexto() : ui.aba === 'economia' ? telaEconomia() : ui.aba === 'sobre' ? telaSobre() : ui.aba === 'ajuda' ? telaAjuda() : telaMaquina();
+    elC.innerHTML = pele && TELAS_DOS[ui.aba] ? TELAS_DOS[ui.aba](pele) : ui.aba === 'jobs' ? telaJobs() : ui.aba === 'gravador' ? telaGravador() : ui.aba === 'contexto' ? telaContexto() : ui.aba === 'economia' ? telaEconomia() : ui.aba === 'sobre' ? telaSobre() : ui.aba === 'ajuda' ? telaAjuda() : telaMaquina();
     if (focoAjuda) { const b = elC.querySelector('[data-h="' + focoAjuda + '"]'); if (b) b.focus(); }
     elC.scrollTop = rolagem;
   }
@@ -903,8 +1278,11 @@
     document.body.dataset.cga = /^M80 (Clipper|Turbo|Norton|LapLink|Quarterdeck)/.test((d.tema && d.tema.nome) || '') ? '1' : '';
     // current themes (Graphite, Midnight...): the console skin follows the theme colors (see monitor-tela.css)
     document.body.dataset.sdsf = /SDSF 3270/i.test((d.tema && d.tema.nome) || '') ? '1' : '';
-    const cyb = [[/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541']].find(([re]) => re.test((d.tema && d.tema.nome) || ''));
+    const cyb = [[/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541'], [/DV\/X Workstation/i, 'dvx'], [/Disk Cockpit 486/i, 'cockpit']].find(([re]) => re.test((d.tema && d.tema.nome) || ''));
     if (cyb) document.body.dataset.cyber = cyb[1]; else delete document.body.dataset.cyber;
+    if (document.body.dataset.cyber !== 'dvx' && !elMenuDvx.hidden) menuDvx(false);
+    // Cancel of the DOS PC Setup: the look came back as the original; when it was the soft one, toggle once it is applied
+    if (ui.voltarSuave && d.config && visualAtivo(d.config) === ui.voltarSuave) { ui.voltarSuave = null; vs.postMessage({ tipo: 'comando', id: 'm80.alternarSuave' }); }
     document.body.dataset.moderno = /^M80 (Graphite|Midnight|Daylight|Porcelain|Forest|Dusk|Ember|Ocean|Contrast|Mist)/i.test((d.tema && d.tema.nome) || '') ? '1' : '';
     // each step isolated: an error in one does not stop the others, and shows up in the Map console
     for (const [nome, f] of [['tasks', detectarTarefas], ['drawing', desenhar], ['effects', detectarFins]]) {
@@ -918,11 +1296,52 @@
     if (errosTela.length > 10) errosTela.shift();
   }
 
+  // ---------- DV/X Workstation menu (mockup .code/prototipos/2026-12-13-maquete-desqview-x.html): tapping Alt opens it ----------
+  // The windows of the console (1 Map ... A About), Help and Quit; the number or letter on the right picks the item.
+  const MENU_DVX = ABAS.map(([id, , nome], i) => [JANELA_N[i], nome, id]).concat([['-'], ['?', 'Help', 'ajuda'], ['Q', 'Quit', '']]);
+  document.body.insertAdjacentHTML('beforeend', '<div class="dvx-menu" id="dvx-menu" role="menu" aria-label="M80 DV/X Workstation menu" hidden><div class="t">M80 DV/X Workstation</div>' +
+    MENU_DVX.map(([k, nome, id]) => k === '-' ? '<hr>' : '<div role="menuitem" tabindex="-1" data-mk="' + k + '" data-mid="' + id + '"><span>' + (/^[1-9A]$/.test(k) ? k + ' ' : '') + esc(nome) + '</span><span>' + k + '</span></div>').join('') + '</div>');
+  const elMenuDvx = document.getElementById('dvx-menu');
+  let soAlt = false;
+  function menuDvx(abrir) {
+    elMenuDvx.hidden = !abrir;
+    if (abrir) { const it = elMenuDvx.querySelector('[data-mid="' + ui.aba + '"]') || elMenuDvx.querySelector('[data-mk]'); if (it) it.focus(); }
+  }
+  function escolherMenuDvx(it) {
+    menuDvx(false);
+    if (it && it.dataset.mid) { ui.aba = it.dataset.mid; guardar(); desenhar(true); }
+  }
+  elMenuDvx.addEventListener('click', e => { const it = e.target.closest('[data-mk]'); if (it) escolherMenuDvx(it); });
+  document.addEventListener('keyup', e => {
+    if (e.key === 'Alt' && soAlt && document.body.dataset.cyber === 'dvx' && veu.hidden) { e.preventDefault(); menuDvx(elMenuDvx.hidden); }
+    soAlt = false;
+  });
   document.addEventListener('keydown', e => {
+    soAlt = e.key === 'Alt';
+    // DV/X menu open: it takes the keys (Esc closes, arrows move, Enter or the item key picks)
+    if (!elMenuDvx.hidden) {
+      if (e.key === 'Alt') return;
+      e.preventDefault(); e.stopPropagation();
+      const its = [...elMenuDvx.querySelectorAll('[data-mk]')], i = its.indexOf(document.activeElement);
+      if (e.key === 'Escape') menuDvx(false);
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const n = its[(i + (e.key === 'ArrowDown' ? 1 : its.length - 1)) % its.length]; if (n) n.focus(); }
+      else if (e.key === 'Enter') escolherMenuDvx(its[i]);
+      else { const it = its.find(x => x.dataset.mk === e.key.toUpperCase()); if (it) escolherMenuDvx(it); }
+      return;
+    }
+    // DV/X: the number of a window switches to it (A, the About, already is the About key)
+    if (document.body.dataset.cyber === 'dvx' && /^[1-9]$/.test(e.key) && !e.ctrlKey && !e.altKey && veu.hidden && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) {
+      ui.aba = ABAS[Number(e.key) - 1][0]; guardar(); desenhar(true); return;
+    }
     // help open: Esc and Enter close it (as in the mockup); other keys do not touch the screen behind
     if (!veu.hidden) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); fecharAjuda(); } return; }
     if (e.target && e.target.id === 'si') return;
     const k = e.key.toUpperCase();
+    // DOS PC looks, Scripts tab: the underlined letter picks the script (the letters never repeat a tab key)
+    if (ui.aba === 'scripts' && peleDos() && !e.ctrlKey && !e.altKey && k.length === 1) {
+      const L = letrasScripts((d && d.scripts) || []), n = Object.keys(L).find(x => L[x] === k);
+      if (n) { ui.script = n; ui.exec = null; guardar(); atualizarScripts(); return; }
+    }
     const atalho = ABAS.find(a => a[1] === k);
     if (atalho && !e.ctrlKey && !e.altKey) { ui.aba = atalho[0]; guardar(); desenhar(true); return; }
     if (ui.aba === 'sobre' && !e.ctrlKey && !e.altKey && !e.shiftKey) {

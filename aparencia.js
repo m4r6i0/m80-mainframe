@@ -22,8 +22,8 @@ const CGA_PASTAS = { '.claude': '#AA0000', '.extensao': '#AA0000', '.analisys': 
 // other looks: the same meaning taken from the look's ANSI palette
 const ANSI_PASTAS = { '.claude': 'terminal.ansiRed', '.extensao': 'terminal.ansiRed', '.analisys': 'terminal.ansiBlue', '.report': 'terminal.ansiGreen', '.code': 'terminal.ansiMagenta', '.scripts': 'terminal.ansiYellow', '.sessions': 'terminal.ansiBrightBlack', '.files': 'terminal.ansiBrightYellow' };
 
-const ehRetro = v => !v.moderno && !v.cyber && !v.c64 && (v.original || v.id) !== 'sdsf';
-const comSombra = v => !v.moderno && !v.cyber && !v.c64; // hard black shadows: retro looks and SDSF 3270 only
+const ehRetro = v => !v.moderno && !v.cyber && !v.c64 && !v.dos && (v.original || v.id) !== 'sdsf';
+const comSombra = v => !v.moderno && !v.cyber && !v.c64 && !v.dos; // hard black shadows: retro looks and SDSF 3270 only
 // C64 looks (mockup 2026-12-05-tema-c64-5-propostas.dc.html, "pastas" list): folder colors, text and shadow of the mockup,
 // in the mockup's folder order; Mach Monitor shows memory addresses before the name, Sector Editor shows "DIR"
 const ORDEM_C64 = ['.analisys', '.claude', '.code', '.extensao', '.files', '.report', '.scripts', '.sessions'];
@@ -42,14 +42,72 @@ const contraste = (x, y) => (Math.max(luz(x), luz(y)) + 0.05) / (Math.min(luz(x)
 const tinta = (fundo, retro = true) => retro ? (luz(fundo) > 0.35 ? '#000000' : '#FFFFFF') : (contraste(fundo, '#000000') >= contraste(fundo, '#FFFFFF') ? '#000000' : '#FFFFFF');
 
 function corPasta(v, pasta) {
+  if (v.dosui) return v.dosui.face;
   if (v.c64ui && ORDEM_C64.includes(pasta)) return v.c64ui.pastas[ORDEM_C64.indexOf(pasta)];
   if (ehRetro(v)) return CGA_PASTAS[pasta];
   const ansi = v.ansi || CGA_ANSI;
   return (ansi && ansi[ANSI_PASTAS[pasta]]) || CGA_PASTAS[pasta];
 }
 
+// DOS PC looks (mockups .code/prototipos/2026-12-13-maquete-desqview-x.html and -maquete-vga-copy.html): every row is an embossed
+// button of the look, light on the top-left and shadow on the bottom-right. DV/X Workstation: gray face, the selection in the
+// active-frame cyan and the open folder in the orange #FF9C31, sunk. Disk Cockpit 486: khaki face with a black edge, a lamp on
+// each folder; the open folder sinks and its lamp lights up. Same keys as the other looks (selection, folders), plus the open state.
+function cssExplorerDos(v) {
+  const u = v.dosui, linha = '.explorer-folders-view .monaco-list-row', cockpit = u.estilo === 'cockpit';
+  const alto = 'inset 2px 2px 0 ' + u.luz + ', inset -2px -2px 0 ' + u.sombra, fundo = 'inset 2px 2px 0 ' + u.sombra + ', inset -2px -2px 0 ' + u.luz;
+  const css = {
+    // the right side is kept free for the '◄' of the selection (DV/X) and the lamp (Cockpit): the row is a block with overflow hidden and
+    // the label takes the whole width, so a mark that only follows the label is pushed out and disappears
+    [linha + ' .monaco-tl-contents']: { 'background-color': u.face, margin: '2px 12px 2px 0', height: 'calc(100% - 4px) !important', 'box-shadow': alto, 'padding-left': '4px', position: 'relative', 'padding-right': '30px', 'box-sizing': 'border-box', ...(cockpit ? { outline: '1px solid #000000', 'outline-offset': '-1px' } : {}) },
+    [linha + ' .monaco-tl-contents .label-name, ' + linha + ' .monaco-tl-contents .monaco-icon-name-container']: { color: u.tx + ' !important', ...(cockpit ? { 'text-shadow': '1px 1px 0 ' + u.luz } : {}) },
+    [linha + '.selected .monaco-tl-contents, ' + linha + '.focused .monaco-tl-contents']: cockpit
+      ? { 'background-color': '#000000 !important', 'box-shadow': fundo }
+      : { 'background-color': u.moldura + ' !important', 'box-shadow': alto },
+    [linha + '.selected .label-name, ' + linha + '.focused .label-name']: { color: (cockpit ? u.lampada : '#000000') + ' !important', 'text-shadow': 'none' },
+    [linha + '.selected .monaco-tl-contents::after']: { content: "'◄'", color: cockpit ? u.lampada : '#000000', position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', 'line-height': '1' }
+  };
+  // Cockpit: the Explorer is the khaki panel of the mockup (the buttons sit on khaki, not on black)
+  if (cockpit) {
+    css['.explorer-folders-view, .explorer-folders-view .monaco-list, .explorer-folders-view .monaco-list-rows'] = { 'background-color': u.face + ' !important' };
+    // the expand arrows: black on khaki (the theme's side bar text is the light khaki, which vanished on the khaki)
+    css['.explorer-folders-view .monaco-tl-twistie, .explorer-folders-view .monaco-tl-twistie::before'] = { color: u.tx + ' !important' };
+    // the "Explorer" title strip and the root line (workspace name) above the list are khaki too, as in the mockup;
+    // these keys are outside ".explorer-folders-view", so they are listed in SELETORES_EXPLORER_FORA (owned by M80 like the others)
+    Object.assign(css, cssCabecaCockpit(u));
+  }
+  for (const p of PASTAS) {
+    const sel = linha + "[aria-label^='" + p + "']";
+    css[sel + ' .monaco-tl-contents'] = { 'background-color': u.face };
+    css[sel + ' .monaco-icon-label, ' + sel + ' .monaco-icon-label *, ' + sel + ' .monaco-icon-label::after'] = { color: u.tx + ' !important' };
+  }
+  // the open folder (aria-expanded="true"), after the folder colors so it wins over them
+  if (cockpit) {
+    css[linha + "[aria-expanded='true'] .monaco-tl-contents"] = { 'box-shadow': fundo + ' !important' };
+    css[linha + '[aria-expanded] .monaco-tl-contents::after'] = { content: "''", position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', width: '14px', height: '9px', 'background-color': u.apagada, 'box-shadow': 'inset 1px 1px 0 ' + u.sombra };
+    css[linha + "[aria-expanded='true'] .monaco-tl-contents::after"] = { 'background-color': u.lampada };
+  } else {
+    css[linha + "[aria-expanded='true'] .monaco-tl-contents"] = { 'background-color': u.sel + ' !important', 'box-shadow': 'inset 2px 2px 0 rgba(0, 0, 0, .4) !important' };
+  }
+  return css;
+}
+
+// Cockpit: the Explorer title strip and the root line of the Explorer in the khaki face, black text and icons
+const PARTE_EXPLORER = '.monaco-workbench .part.sidebar:has(.explorer-folders-view)';
+function cssCabecaCockpit(u) {
+  const cab = '.monaco-workbench .part.sidebar .pane:has(.explorer-folders-view) > .pane-header';
+  return {
+    [PARTE_EXPLORER + ' > .title']: { 'background-color': u.face + ' !important', color: u.tx + ' !important', 'text-shadow': '1px 1px 0 ' + u.luz },
+    [PARTE_EXPLORER + ' > .title .title-label h2, ' + PARTE_EXPLORER + ' > .title .codicon']: { color: u.tx + ' !important' },
+    [cab]: { 'background-color': u.face + ' !important', color: u.tx + ' !important', 'text-shadow': '1px 1px 0 ' + u.luz, 'box-shadow': 'inset 0 -1px 0 ' + u.sombra },
+    [cab + ' .title, ' + cab + ' .codicon']: { color: u.tx + ' !important' }
+  };
+}
+const SELETORES_EXPLORER_FORA = Object.keys(cssCabecaCockpit({}));
+
 // Explorer: every row as a block in the theme's button color; the template folders in their own color
 function cssExplorer(v) {
+  if (v.dosui) return cssExplorerDos(v);
   const sombra = v.c64ui ? '4px 4px 0 ' + v.c64ui.sombra : comSombra(v) ? '5px 3px 0 #000000' : ehClaro(v) ? '0 1px 2px rgba(0, 0, 0, .18)' : 'none';
   const linha = '.explorer-folders-view .monaco-list-row';
   const css = {
@@ -103,7 +161,7 @@ function mesclar(atual, novo, ehNossa) {
   for (const [k, val] of Object.entries(atual || {})) if (!ehNossa(k)) fora[k] = val;
   return Object.assign(fora, novo);
 }
-const nossaExplorer = k => k.startsWith('.explorer-folders-view');
+const nossaExplorer = k => k.startsWith('.explorer-folders-view') || SELETORES_EXPLORER_FORA.includes(k);
 const nossaWebview = k => SELETORES_WEBVIEW.includes(k);
 
 // which look the interface CSS is built from: the Manifest one (default) or the active look ("tema")

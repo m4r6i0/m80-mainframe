@@ -46,7 +46,7 @@ let T = TEMAS.manifest, anima = true; // P (effect palette) is declared in the s
 
 // ---------- theme from VS Code ----------
 // M80 visual → shape; any other theme → automatic shape (configurable in m80.monitor.forma)
-const FORMA_FORCADA = [[/SDSF 3270/i, 'sdsf'], [/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541']];
+const FORMA_FORCADA = [[/SDSF 3270/i, 'sdsf'], [/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541'], [/DV\/X Workstation/i, 'dvx'], [/Disk Cockpit 486/i, 'cockpit']];
 const FORMA_DO_VISUAL = [[/SDSF 3270/i, 'sdsf'], [/^M80 (Graphite|Midnight|Daylight|Porcelain|Forest|Dusk|Ember|Ocean|Contrast|Mist)/i, 'moderna'], [/clipper|manifest/i, 'manifest'], [/turbo|norton/i, 'norton'], [/phosphor|fosforo|f[oó]sforo|amber|ambar|âmbar/i, 'fosforo'], [/laplink/i, 'lotus']];
 function corCss(nome) {
   let v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
@@ -100,7 +100,7 @@ function aplicarTema(nomeTema, formaPedida) {
   if (exp) exp.textContent = SIMBOLO[T.forma] + ' session';
   pintarRegioes();
 }
-const SIMBOLO = { manifest: '☻', fosforo: '@', lotus: '▶', norton: '►', moderna: '●', sdsf: '■', neon: '◆', soc: '◉', red: '■', zero: '◎', cipher: '◆', dicopy: '▓', machmon: '█', sector: '▒', raster: '≡', drive1541: 'Ø' };
+const SIMBOLO = { manifest: '☻', fosforo: '@', lotus: '▶', norton: '►', moderna: '●', sdsf: '■', neon: '◆', soc: '◉', red: '■', zero: '◎', cipher: '◆', dicopy: '▓', machmon: '█', sector: '▒', raster: '≡', drive1541: 'Ø', dvx: '▣', cockpit: '◘' };
 
 // ---- copied from the prototype ----
 // ================= effects engine (160 x 90 logical pixels) =================
@@ -3943,7 +3943,7 @@ function remover(q) { const e = exploradores[q]; if (!e) return; e.el.remove(); 
 const vistos = new Set(); let primeira = true;
 function atualizar(d) {
   if (!d) return;
-  raizProjeto = d.raiz || '';
+  raizProjeto = d.raiz || ''; cyDados = d;
   aplicarTema(d.tema && d.tema.nome, d.tema && d.tema.forma);
   definirRegioes(d.regioes || []);
   const v = d.vivo || {}; const evs = v.eventos || [];
@@ -4096,13 +4096,18 @@ const CY_PAL = {
   sector: { bg: '#141414', panel: '#1a1a1a', bar: '#1f1f1f', deep: '#0e0e0e', line: '#3a3a3a', fg: '#b2b2b2', fg2: '#ffffff', mu: '#8f8f8f', a1: '#75cec8', a2: '#edf171', a3: '#e08a8f', good: '#a9ff9f', warn: '#edf171', bad: '#e08a8f' },
   raster: { bg: '#000000', panel: '#0d0d0d', bar: '#1f0f24', deep: '#000000', line: '#8e3c97', fg: '#ffffff', fg2: '#edf171', mu: '#b2b2b2', a1: '#edf171', a2: '#75cec8', a3: '#d49ae8', good: '#a9ff9f', warn: '#edf171', bad: '#e08a8f' },
   drive1541: { bg: '#d9d2b8', panel: '#cfc7aa', bar: '#c9c1a3', deep: '#e6e0ca', line: '#553800', fg: '#2a2418', fg2: '#000000', mu: '#5e5644', a1: '#813338', a2: '#2e2c9b', a3: '#2f6b2a', good: '#2f6b2a', warn: '#6b5200', bad: '#813338' },
+  dvx: { bg: '#525252', panel: '#adadad', bar: '#006b8c', deep: '#525252', line: '#848484', fg: '#000000', fg2: '#ffffff', mu: '#848484', a1: '#00adad', a2: '#ff9c31', a3: '#52ffff', good: '#00ad00', warn: '#ffff52', bad: '#ff5252' },
+  cockpit: { bg: '#000000', panel: '#aab296', bar: '#aab296', deep: '#000000', line: '#555555', fg: '#000000', fg2: '#ffffff', mu: '#7a8070', a1: '#ffaa55', a2: '#aaff00', a3: '#aaffff', good: '#00aa00', warn: '#ffff00', bad: '#cb0000' },
   neon: { bg: '#0b0716', panel: '#120b24', bar: '#1a0f33', deep: '#07040f', line: '#3a2466', fg: '#ece6ff', fg2: '#ffffff', mu: '#9d8cc9', a1: '#ff2bd6', a2: '#00e5ff', a3: '#f5ff3b', good: '#3dffb0', warn: '#f5ff3b', bad: '#ff4d6d' },
 };
-const CY_NOMES = { neon: ['SKYLINE', 'ICE BREAKER'], soc: ['NETWORK TOPOLOGY', 'THREAT FEED'], red: ['KILL CHAIN', 'PACKET SNIFFER'], zero: ['TRUST ZONES', 'HANDSHAKE'], cipher: ['LEDGER CHAIN', 'HASH MINER'], dicopy: ['BAM: TRACK x SECTOR', 'NIBBLE BACKUP'], machmon: ['MEMORY DUMP $C000', 'REGISTERS'], sector: ['TRACK 18 SECTOR EDITOR', 'DIRECTORY'], raster: ['RASTER BARS', 'SCROLLER'], drive1541: ['DISK 5.25', 'DRIVE STATUS'] };
+const CY_NOMES = { neon: ['SKYLINE', 'ICE BREAKER'], soc: ['NETWORK TOPOLOGY', 'THREAT FEED'], red: ['KILL CHAIN', 'PACKET SNIFFER'], zero: ['TRUST ZONES', 'HANDSHAKE'], cipher: ['LEDGER CHAIN', 'HASH MINER'], dicopy: ['BAM: TRACK x SECTOR', 'NIBBLE BACKUP'], machmon: ['MEMORY DUMP $C000', 'REGISTERS'], sector: ['TRACK 18 SECTOR EDITOR', 'DIRECTORY'], raster: ['RASTER BARS', 'SCROLLER'], drive1541: ['DISK 5.25', 'DRIVE STATUS'], dvx: ['DESKTOP', 'XEYES · XCLOCK'], cockpit: ['TRACK MAP', '7-SEGMENT · METERS'] };
 let cyJanela = 'tema', cyFonteAtual = 'Consolas, monospace', ultimaCy = 0, cyN = 0;
+let cyDados = null; // last data received (the DOS PC windows read the session and the context from it)
 const cyCor = k => (CY_PAL[layoutAtual] || CY_PAL.neon)[k];
 const cyAlfa = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
 function cyTexto(c, s, x, y, cr, tam, al) { c.fillStyle = cr; c.font = (tam || 11) + 'px ' + cyFonteAtual; c.textAlign = al || 'left'; c.fillText(s, x, y); }
+// text cut with "…" to fit max pixels, measured with the current font of the context
+function cyCabe(c, s, max) { s = String(s); if (c.measureText(s).width <= max) return s; while (s.length > 1 && c.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; }
 function cyPrep(cv) {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
@@ -4122,7 +4127,7 @@ function cyEventos(t) {
   CS.ev = E.ferr.filter(f => f.fim != null).map(f => {
     vivos.add(f.id); let o = cyObj.get(f.id);
     if (!o) {
-      o = { n: ++cyN, ag: cyAgente(f.ag), tool: f.tool, pasta: cyPasta(f), alvo: f.alvo || '', ok: f.ok !== false, h: cyHash(f.id), t: t - (agD - f.fim) / 1000 };
+      o = { n: ++cyN, ag: cyAgente(f.ag), agId: f.ag, tool: f.tool, pasta: cyPasta(f), alvo: f.alvo || '', ok: f.ok !== false, h: cyHash(f.id), t: t - (agD - f.fim) / 1000 };
       cyObj.set(f.id, o);
       if (agD - f.fim < 3000) { CS.ultimo = o; const m = CY[layoutAtual]; if (m && m.jan.ev) m.jan.ev(o); if (m && m.mapa.ev) m.mapa.ev(o); }
     }
@@ -4543,6 +4548,185 @@ const CY = {
         let y = 84; L.forEach(([s, k]) => { if (s) cyTexto(c, s, 14, y, cyCor(k), 12); y += 19; });
       } },
   },
+  // ---------- DOS PC looks (approved on 2026-12-13) ----------
+  // Same engine as the Cyber and C64 themes: each finished tool (CS.ev) feeds the Map and the window beside it.
+  // DV/X Workstation (mockup .code/prototipos/2026-12-13-maquete-desqview-x.html): M1 "Desktop" and J1 "xeyes + xclock".
+  dvx: {
+    // desktop: each conversation is a numbered window ("Claude (local)", subagents "(remote)"); the window of the newest action is on
+    // top with the cyan frame; a finished subagent becomes an icon in the right column; a finished tool "zooms" the window outline
+    mapa: { zoom: null, alvo: null,
+      ev(e) { this.zoom = { ag: e.agId, t0: e.t }; },
+      draw(c, w, h, t) {
+        c.fillStyle = '#525252'; c.fillRect(0, 0, w, h);
+        const ag = E.agentes.slice(0, 6), ult = CS.ev[CS.ev.length - 1];
+        const abertos = ag.filter(a => a.id === 'principal' || a.fim == null), icones = ag.filter(a => a.id !== 'principal' && a.fim != null);
+        const ativo = ult && abertos.some(a => a.id === ult.agId) ? ult.agId : 'principal';
+        const W = w - (icones.length ? 104 : 8), top = 24, passoX = Math.min(120, W * .18), passoY = Math.min(64, (h - top) * .2);
+        const caixa = {};
+        abertos.forEach((a, i) => {
+          const x = 8 + i * passoX, y = top + i * passoY, ww = Math.max(150, Math.min(W - x - 4, W * .64)), hh = Math.max(64, (h - y - 8) * (i ? .78 : 1));
+          caixa[a.id] = { x, y, w: ww, h: hh, i, a };
+        });
+        const ordem = abertos.slice().sort((p, q) => (p.id === ativo) - (q.id === ativo));
+        const nome = a => a.id === 'principal' ? 'Claude (local)' : String(a.nome || 'agent').slice(0, 22) + ' (remote)';
+        const num = a => { const i = E.agentes.indexOf(a); return i < 9 ? String(i + 1) : String.fromCharCode(56 + i); };
+        const curto = e => /^(Bash|PowerShell)$/.test(e.tool) ? String(e.alvo).replace(/^\s*cd\s+[^;&]+[;&]+\s*/, '') : String(e.alvo).split('/').pop();
+        const CORPO = [['#000000', '#CFCFCF'], ['#0000AD', '#FFFFFF'], ['#AD0000', '#FFFF52']];
+        for (const a of ordem) {
+          const g = caixa[a.id], on = a.id === ativo, [fundo, tinta] = CORPO[g.i % 3];
+          c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(g.x + 3, g.y + 3, g.w, g.h);
+          c.fillStyle = on ? '#00ADAD' : '#848484'; c.fillRect(g.x, g.y, g.w, g.h);
+          c.fillStyle = on ? '#006B8C' : '#848484'; c.fillRect(g.x + 3, g.y + 3, g.w - 6, 19);
+          c.fillStyle = '#ADADAD'; c.fillRect(g.x + 6, g.y + 5, 18, 15);
+          c.fillStyle = '#E2E2E2'; c.fillRect(g.x + 6, g.y + 5, 18, 1); c.fillRect(g.x + 6, g.y + 5, 1, 15);
+          cyTexto(c, num(a), g.x + 15, g.y + 17, '#000000', 12, 'center');
+          c.font = 'bold 12px Arimo, Helvetica, Arial, sans-serif'; c.textAlign = 'left'; c.fillStyle = '#FFFFFF'; c.fillText(cyCabe(c, nome(a), g.w - 30 - 46), g.x + 30, g.y + 17);
+          c.strokeStyle = '#FFFFFF'; c.lineWidth = 2; c.strokeRect(g.x + g.w - 36, g.y + 7, 10, 10); c.save(); c.translate(g.x + g.w - 15, g.y + 12); c.rotate(Math.PI / 4); c.strokeRect(-4, -4, 8, 8); c.restore();
+          const bx = g.x + 3, by = g.y + 22, bw = g.w - 6, bh = g.h - 25;
+          c.fillStyle = fundo; c.fillRect(bx, by, bw, bh);
+          const lh = 17, cab = Math.max(1, Math.floor((bh - 4) / lh)), seus = CS.ev.filter(e => e.agId === a.id).slice(-cab), cw = Math.max(10, Math.floor((bw - 110) / 7));
+          c.save(); c.beginPath(); c.rect(bx, by, bw, bh); c.clip();
+          seus.forEach((e, k) => {
+            const y = by + 4 + k * lh;
+            if (e === ult) { c.fillStyle = '#00ADAD'; c.fillRect(bx, y, bw, lh); }
+            const cor = e === ult ? '#000000' : tinta;
+            if (!e.ok) cyTexto(c, 'x', bx + 4, y + 13, '#FF5252', 13);
+            cyTexto(c, e.tool.padEnd(11).slice(0, 11) + ' ' + curto(e).slice(0, cw), bx + 14, y + 13, cor, 13);
+          });
+          if (!seus.length) cyTexto(c, a.id === 'principal' ? 'Waiting for the first action' : 'Starting…', bx + 8, by + 17, tinta, 13);
+          c.restore();
+        }
+        // iconified subagents: column on the right, number and name on the dark strip, a small window drawing below
+        icones.forEach((a, i) => {
+          const x = w - 96, y = top + 4 + i * 70; if (y + 62 > h) return;
+          c.fillStyle = '#848484'; c.fillRect(x, y, 88, 62); c.fillStyle = '#ADADAD'; c.fillRect(x + 3, y + 3, 82, 56);
+          c.fillStyle = '#333333'; c.fillRect(x + 3, y + 3, 82, 15);
+          c.font = 'bold 11px Arimo, Helvetica, Arial, sans-serif'; c.textAlign = 'left'; c.fillStyle = '#FFFFFF'; c.fillText((num(a) + ' ' + String(a.nome || 'agent')).slice(0, 12), x + 6, y + 14);
+          c.fillStyle = i % 2 ? '#AD0000' : '#0000AD'; c.fillRect(x + 22, y + 24, 44, 26); c.strokeStyle = '#000000'; c.lineWidth = 1; c.strokeRect(x + 22.5, y + 24.5, 43, 25);
+          c.fillStyle = '#FFFFFF'; c.fillRect(x + 28, y + 32, 26, 2); c.fillRect(x + 28, y + 40, 16, 2);
+        });
+        // the window the eyes look at (J1): center of the window of the newest action, in this canvas
+        const ga = caixa[ativo]; this.alvo = ga ? { x: ga.x + ga.w / 2, y: ga.y + ga.h / 2 } : null;
+        // zoom: when a tool finishes, the outline of its window grows and fades in 7 steps (like the elastic outline of the window manager)
+        const z = this.zoom, gz = z && caixa[z.ag];
+        if (anima && gz && t - z.t0 >= 0 && t - z.t0 < .55) {
+          const k = Math.floor((t - z.t0) / .55 * 7) / 7, s = 1 + .08 * k;
+          c.save(); c.globalAlpha = 1 - k; c.strokeStyle = '#FFFFFF'; c.lineWidth = 2; c.setLineDash([6, 4]);
+          c.strokeRect(gz.x + gz.w / 2 - gz.w * s / 2, gz.y + gz.h / 2 - gz.h * s / 2, gz.w * s, gz.h * s); c.restore();
+        }
+      } },
+    // xeyes + xclock: the eyes follow the window of the newest action on the Map; the clock shows the time of the current turn
+    jan: {
+      draw(c, w, h, t) {
+        c.fillStyle = '#ADADAD'; c.fillRect(0, 0, w, h);
+        const metade = w / 2, rx = Math.min(metade / 4.6, h / 6), ry = Math.min(rx * 1.8, h * .36), cy = h / 2;
+        const m = CY.dvx.mapa, cvM = document.getElementById('cv-cy'), cvJ = document.getElementById('cy-jan');
+        let alvo = null;
+        if (m.alvo && cvM && cvJ) { const a = cvM.getBoundingClientRect(), b = cvJ.getBoundingClientRect(); alvo = { x: a.left + m.alvo.x - b.left, y: a.top + m.alvo.y - b.top }; }
+        [metade / 2 - rx * 1.1, metade / 2 + rx * 1.1].forEach(cx => {
+          c.fillStyle = '#FFFFFF'; c.strokeStyle = '#000000'; c.lineWidth = Math.max(3, rx / 6);
+          c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+          let dx = 0, dy = 0; if (alvo) { const vx = alvo.x - cx, vy = alvo.y - cy, d = Math.hypot(vx, vy) || 1; dx = vx / d * rx * .55; dy = vy / d * ry * .62; }
+          c.fillStyle = '#000000'; c.beginPath(); c.arc(cx + dx, cy + dy, Math.max(4, rx * .32), 0, Math.PI * 2); c.fill();
+        });
+        const p = E.agentes[0], s = p && p.ini ? Math.max(0, ((p.parou && p.fimRodada) || agora()) - p.ini) / 1000 : 0;
+        const r = Math.min(metade * .4, h * .3), ox = metade + metade / 2, oy = Math.max(r + 8, h * .42);
+        c.fillStyle = '#FFFFFF'; c.strokeStyle = '#000000'; c.lineWidth = 3; c.beginPath(); c.arc(ox, oy, r, 0, Math.PI * 2); c.fill(); c.stroke();
+        for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; c.lineWidth = i % 3 ? 1.5 : 3; c.beginPath(); c.moveTo(ox + r * .8 * Math.sin(a), oy - r * .8 * Math.cos(a)); c.lineTo(ox + r * .92 * Math.sin(a), oy - r * .92 * Math.cos(a)); c.stroke(); }
+        const am = s / 3600 * 2 * Math.PI, as = (s % 60) / 60 * 2 * Math.PI;
+        c.lineWidth = 4; c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox + r * .7 * Math.sin(am), oy - r * .7 * Math.cos(am)); c.stroke();
+        c.strokeStyle = '#AD0000'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox + r * .88 * Math.sin(as), oy - r * .88 * Math.cos(as)); c.stroke();
+        const tx = 'T+' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0'), by = oy + r + 8;
+        if (by + 22 < h) { c.fillStyle = '#000000'; c.fillRect(metade + 10, by, metade - 20, 20); cyTexto(c, tx, ox, by + 15, '#00AD00', 14, 'center'); }
+        if (by + 38 < h) cyTexto(c, 'turn time', ox, by + 34, '#000000', 12, 'center');
+      } },
+  },
+  // Disk Cockpit 486 (mockup .code/prototipos/2026-12-13-maquete-vga-copy.html): M1 track map and J1 7-segment counter with meters.
+  cockpit: {
+    // legend colors of the mockup; each action lights a block: Read/Grep/Glob = Read, Edit/Write = Write, Bash/PowerShell = Format,
+    // Agent/Handback = Verify, others = Analyse, a failure = Error
+    COR: { err: '#FFFF00', crc: '#FFAA55', weak: '#AAFF00', rd: '#00AA00', ana: '#AAAA00', emp: '#005500', ver: '#0000CB', fmt: '#AA00AA', wr: '#CB0000' },
+    LEGENDA: [['Error', 'err'], ['CRC32', 'crc'], ['Weak', 'weak'], ['Read', 'rd'], ['Analyse', 'ana'], ['Empty', 'emp'], ['Verify', 'ver'], ['Format', 'fmt'], ['Write', 'wr']],
+    tipo(e) { return !e.ok ? 'err' : /^(Read|Grep|Glob)$/.test(e.tool) ? 'rd' : /^(Edit|Write|NotebookEdit)$/.test(e.tool) ? 'wr' : /^(Bash|PowerShell)$/.test(e.tool) ? 'fmt' : /^(Agent|Task)$|Handback/.test(e.tool) ? 'ver' : 'ana'; },
+    curto(e) { return /^(Bash|PowerShell)$/.test(e.tool) ? String(e.alvo).replace(/^\s*cd\s+[^;&]+[;&]+\s*/, '').slice(0, 40) : String(e.alvo).split('/').pop(); },
+    // LED marquee: the newest action; an error shows in orange and blinks
+    letreiro(c, x, y, w, h, t) {
+      c.fillStyle = '#000000'; c.fillRect(x, y, w, h);
+      c.fillStyle = '#2A2A2A'; for (let i = x + 1; i < x + w; i += 3) for (let j = y + 1; j < y + h; j += 3) c.fillRect(i, j, 1, 1);
+      c.fillStyle = '#555555'; c.fillRect(x, y, w, 2); c.fillRect(x, y, 2, h); c.fillStyle = '#FFFFFF'; c.fillRect(x, y + h - 2, w, 2); c.fillRect(x + w - 2, y, 2, h);
+      const e = CS.ev[CS.ev.length - 1], tam = Math.max(12, Math.min(20, h - 10));
+      const txt = e ? (e.ok ? '' : '! ') + e.tool + ' ' + this.curto(e) + (e.ok ? ' ... OK' : ' ... error') : 'Scanning for next action ...';
+      if (e && !e.ok && anima && Math.floor(t * 2) % 2) return;
+      c.save(); c.beginPath(); c.rect(x + 4, y, w - 8, h); c.clip(); cyTexto(c, txt, x + 12, y + h / 2 + tam * .36, '#FFAA55', tam); c.restore();
+    },
+    mapa: {
+      draw(c, w, h, t) {
+        const K = CY.cockpit;
+        c.fillStyle = '#000000'; c.fillRect(0, 0, w, h);
+        K.letreiro(c, 6, 22, w - 12, Math.max(22, Math.min(32, h * .1)), t);
+        const ag = E.agentes.slice(0, 3), ult = CS.ev[CS.ev.length - 1], pisca = !anima || Math.floor(t * 2) % 2 === 0;
+        // legend: the nine colors of the mockup, in as many lines as the width needs (none is cut)
+        c.font = '12px ' + cyFonteAtual;
+        const LG = []; { let lx = 10, ly = 0; K.LEGENDA.forEach(([n, k]) => { const lw = 28 + c.measureText(n).width; if (lx > 10 && lx + lw - 14 > w - 6) { lx = 10; ly++; } LG.push([n, k, lx, ly]); lx += lw; }); }
+        const nl = LG.length ? LG[LG.length - 1][3] + 1 : 1;
+        const y0 = 22 + Math.max(22, Math.min(32, h * .1)) + 10, rod = 24 + nl * 16, lin = 18, folga = 8;
+        const bh = Math.max(8, Math.min(26, (h - y0 - rod - ag.length * (lin + folga)) / Math.max(1, ag.length)));
+        const x0 = 10, bw = (w - 20 - 39 * 2) / 40;
+        let y = y0;
+        ag.forEach((a, i) => {
+          const seus = CS.ev.filter(e => e.agId === a.id), volta = seus.length ? Math.floor((seus.length - 1) / 40) : 0, vis = seus.slice(volta * 40);
+          const aceso = a.id === 'principal' || a.fim == null;
+          const drv = i === 0 ? 'A:' : i + ':', nome = a.id === 'principal' ? 'Claude (local)' : String(a.pedido || a.nome || 'agent');
+          c.save(); c.beginPath(); c.rect(x0, y, w - 150, lin); c.clip(); cyTexto(c, drv + ' ' + nome, x0, y + 13, '#AAB296', 13); c.restore();
+          cyTexto(c, vis.length + ' of 40' + (volta ? ' · disk ' + (volta + 1) : ''), w - 44, y + 13, '#AAB296', 13, 'right');
+          c.fillStyle = aceso ? '#AAFF00' : '#2A3315'; c.fillRect(w - 36, y + 4, 22, 9); c.fillStyle = '#555555'; c.fillRect(w - 36, y + 4, 22, 1); c.fillRect(w - 36, y + 4, 1, 9);
+          y += lin;
+          for (let k = 0; k < 40; k++) {
+            const e = vis[k], x = x0 + k * (bw + 2);
+            c.fillStyle = e ? (e === ult && !pisca ? K.COR.emp : K.COR[K.tipo(e)]) : K.COR.emp;
+            c.fillRect(x, y, bw, bh);
+          }
+          y += bh + folga;
+        });
+        cyTexto(c, 'track 00', x0, h - rod + 14, '#AAB296', 12);
+        cyTexto(c, cyN + ' actions · ' + ag.length + ' drive' + (ag.length === 1 ? '' : 's'), w / 2, h - rod + 14, '#AAB296', 12, 'center');
+        cyTexto(c, 'track 39', w - 10, h - rod + 14, '#AAB296', 12, 'right');
+        LG.forEach(([n, k, lx, ly]) => { const b = h - (nl - ly) * 16; c.fillStyle = K.COR[k]; c.fillRect(lx, b + 1, 10, 10); c.strokeStyle = '#555555'; c.lineWidth = 1; c.strokeRect(lx + .5, b + 1.5, 9, 9); cyTexto(c, n, lx + 14, b + 10, '#AAB296', 12); });
+      } },
+    // 7-segment counter of the actions, the session data in a black well and the vertical meters CTX (blue), OUT (red), CACHE (green)
+    jan: {
+      SEG: { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' },
+      digito(c, ch, x, y, dw, dh, cor) {
+        const e = Math.max(2, dw * .16), m = dh / 2, S = this.SEG[ch] || '';
+        const R = { a: [x + e, y, dw - 2 * e, e], b: [x + dw - e, y + e, e, m - e * 1.5], c: [x + dw - e, y + m + e / 2, e, m - e * 1.5], d: [x + e, y + dh - e, dw - 2 * e, e],
+          e: [x, y + m + e / 2, e, m - e * 1.5], f: [x, y + e, e, m - e * 1.5], g: [x + e, y + m - e / 2, dw - 2 * e, e] };
+        for (const k in R) { c.fillStyle = S.includes(k) ? cor : '#003300'; c.fillRect(...R[k]); }
+      },
+      poco(c, x, y, w, h) { c.fillStyle = '#000000'; c.fillRect(x, y, w, h); c.fillStyle = '#555555'; c.fillRect(x, y, w, 2); c.fillRect(x, y, 2, h); c.fillStyle = '#FFFFFF'; c.fillRect(x, y + h - 2, w, 2); c.fillRect(x + w - 2, y, 2, h); },
+      draw(c, w, h, t) {
+        c.fillStyle = '#AAB296'; c.fillRect(0, 0, w, h);
+        const col = Math.max(110, w * .44), p = E.agentes[0] || {};
+        // counter: total of finished actions seen in this panel (3 digits)
+        const sh = Math.min(h * .38, col * .6); this.poco(c, 6, 6, col, sh);
+        const n = String(cyN % 1000).padStart(3, '0'), dw = (col - 30) / 3 * .72, dh = sh - 20;
+        [...n].forEach((d, i) => this.digito(c, d, 14 + i * ((col - 22) / 3), 16, dw, dh, '#AAFF00'));
+        const iy = 6 + sh + 6; this.poco(c, 6, iy, col, h - iy - 6);
+        const sessao = (cyDados && cyDados.vivo && cyDados.vivo.sessao) || {}, s = p.ini ? Math.max(0, ((p.parou && p.fimRodada) || agora()) - p.ini) / 1000 : 0;
+        const L = [String(p.modelo || '—'), 'ctx ' + Math.round(p.ctx || 0) + '%', 'US$ ' + (Number(p.custo) || 0).toFixed(2), 'round ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0'), String(sessao.effort || '')];
+        L.forEach((x, i) => { const y = iy + 18 + i * 16; if (x && y < h - 8) cyTexto(c, x, 14, y, '#AAFF00', 13); });
+        // meters: context used, output share of the new tokens (output / (input + output + cache write)), cache read of the session
+        const ct = (cyDados && cyDados.vivo && cyDados.vivo.continuidade) || {}, pm = Object.values(ct.porModelo || {});
+        const soma = k => pm.reduce((a, m) => a + (Number(m[k]) || 0), 0), novos = soma('entrada') + soma('saida') + soma('cacheEscrito');
+        const M = [['CTX', Math.round(p.ctx || 0), '#0000CB'], ['OUT', novos ? Math.round(soma('saida') / novos * 100) : 0, '#CB0000'], ['CACHE', Math.round(Number(ct.cacheSessao) || 0), '#00AA00']];
+        const mx = 6 + col + 8, mw = (w - mx - 6 - 12) / 3;
+        M.forEach(([nome, v, cor], i) => {
+          const x = mx + i * (mw + 6), y = 6, hh = h - 12; this.poco(c, x, y, mw, hh);
+          const alt = (hh - 4) * Math.max(0, Math.min(100, v)) / 100; c.fillStyle = cor; c.fillRect(x + 2, y + hh - 2 - alt, mw - 4, alt);
+          const rot = nome + ' ' + v + '%'; c.save(); c.font = '13px ' + cyFonteAtual; const tw = c.measureText(rot).width;
+          c.fillStyle = '#000000'; c.fillRect(x + mw / 2 - 9, y + 6, 18, tw + 8); c.translate(x + mw / 2 - 5, y + 10); c.rotate(Math.PI / 2); c.fillStyle = '#FFAA55'; c.textAlign = 'left'; c.fillText(rot, 0, 0); c.restore();
+        });
+      } },
+  },
 };
 function cyMarca(f) {
   const arc = cyJanela === 'arcade';
@@ -4555,7 +4739,7 @@ function cyQuadro(t) {
   cyEventos(t);
   const cv = document.getElementById('cv-cy'); if (cv) { const { c, w, h } = cyPrep(cv); m.mapa.draw(c, w, h, t); }
   const cj = document.getElementById('cy-jan'); if (cj) { const { c, w, h } = cyPrep(cj); m.jan.draw(c, w, h, t); }
-  const n = document.getElementById('cy-n'); if (n) n.textContent = CS.ev.length + ' actions';
+  const n = document.getElementById('cy-n'); if (n) n.textContent = cyN + ' actions'; // same total as the counters drawn (CS.ev keeps only the last 120)
 }
 
 function montar(el, layout) {
@@ -4579,7 +4763,7 @@ window.M80Mapa = {
   montar, atualizar, fim, previa, aplicar, escolherEfeito, resumo: resumoVista,
   janela: () => JANELA,
   layouts: () => LAYOUTS,
-  formas: () => [['auto', 'Automatic (from theme)'], ['manifest', 'Manifest (CGA)'], ['fosforo', 'Phosphor'], ['lotus', '1-2-3 Spreadsheet'], ['norton', 'Commander'], ['moderna', 'Modern'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon District'], ['soc', 'SOC Watch'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher Ledger'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541']],
+  formas: () => [['auto', 'Automatic (from theme)'], ['manifest', 'Manifest (CGA)'], ['fosforo', 'Phosphor'], ['lotus', '1-2-3 Spreadsheet'], ['norton', 'Commander'], ['moderna', 'Modern'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon District'], ['soc', 'SOC Watch'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher Ledger'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541'], ['dvx', 'DV/X Workstation'], ['cockpit', 'Disk Cockpit 486']],
   efeitos: () => ORDEM.map(k => [k, EF[k].nome, EF[k].insp]),
   existe: k => !!EF[k],
   animar: v => { anima = !!v; },

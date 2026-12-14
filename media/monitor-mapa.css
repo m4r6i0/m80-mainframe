@@ -240,3 +240,24 @@ body[data-forma=drive1541] .mock .jogo .ct { background: #813338; color: #fff; t
 body[data-forma=drive1541] .area.cy .cy-tt { color: #2a2418; background: rgba(201, 193, 163, .95); text-transform: uppercase; }
 body[data-forma=drive1541] .fxwin { border: 2px solid #553800; background: #e6e0ca; }
 body[data-forma=drive1541] .fxwin .ft { background: #813338; color: #fff; }
+
+/* ---- DOS PC looks (approved on 2026-12-13): Map and window frames ---- */
+/* DV/X Workstation (mockup .code/prototipos/2026-12-13-maquete-desqview-x.html): the window beside the Map is a numbered window
+   (gray frame, petrol title bar with the number box), the Map strip is the title bar of the desktop */
+body[data-forma=dvx] .mock .jogo { border: 3px solid #848484; border-radius: 0; background: #adadad; box-shadow: 3px 3px 0 rgba(0, 0, 0, .45); }
+body[data-forma=dvx] .mock .jogo .ct { background: #006b8c; color: #fff; font: bold 12px Arimo, Helvetica, Arial, sans-serif; text-transform: none; text-align: left; padding-left: 4px; }
+body[data-forma=dvx] .mock .jogo .ct::before { content: "6"; display: inline-block; min-width: 14px; margin-right: 6px; text-align: center; line-height: 14px; background: #adadad; color: #000; box-shadow: inset 1px 1px 0 #e2e2e2, inset -1px -1px 0 #848484; }
+body[data-forma=dvx] .area.cy { background: #525252; }
+body[data-forma=dvx] .area.cy .cy-tt { color: #fff; background: #006b8c; font: bold 11px Arimo, Helvetica, Arial, sans-serif; letter-spacing: .04em; }
+body[data-forma=dvx] .fxwin { border: 3px solid #848484; background: #000; }
+body[data-forma=dvx] .fxwin .ft { background: #006b8c; color: #fff; }
+/* Disk Cockpit 486 (mockup .code/prototipos/2026-12-13-maquete-vga-copy.html): khaki embossed panel with the engraved title around the
+   window; the Map is a sunk black well with an engraved khaki strip */
+body[data-forma=cockpit] .mock .jogo { border: 1px solid #000; border-radius: 0; background: #aab296; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #555; }
+body[data-forma=cockpit] .mock .jogo .ct { background: #aab296; color: #000; text-shadow: 1px 1px 0 #fff; text-transform: none; }
+body[data-forma=cockpit] .area.cy { background: #000; }
+body[data-forma=cockpit] .area.cy .cy-tt { color: #000; background: #aab296; text-shadow: 1px 1px 0 #fff; box-shadow: inset 0 -2px 0 #555; }
+body[data-forma=cockpit] .fxwin { border: 1px solid #000; background: #000; box-shadow: inset 2px 2px 0 #555, inset -2px -2px 0 #fff; }
+body[data-forma=cockpit] .fxwin .ft { background: #aab296; color: #000; text-shadow: 1px 1px 0 #fff; }
+/* DOS PC: the window beside the Map stays at the top, as in the mockups (with the panel maximized it no longer floats in the middle) */
+body:is([data-forma=dvx], [data-forma=cockpit]) .mock-cy .jogo { align-self: start; }

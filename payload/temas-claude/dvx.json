@@ -1,0 +1,20 @@
+{
+  "name": "DV/X Workstation",
+  "base": "dark",
+  "overrides": {
+    "claude": "#52FFFF",
+    "claudeShimmer": "#A8FFFF",
+    "text": "#FFFFFF",
+    "inactive": "#ADADAD",
+    "subtle": "#ADADAD",
+    "promptBorder": "#00ADAD",
+    "permission": "#FF9C31",
+    "suggestion": "#52FFFF",
+    "success": "#52FF52",
+    "error": "#FF5252",
+    "warning": "#FFFF52",
+    "diffAdded": "#00521F",
+    "diffRemoved": "#6B0000",
+    "userMessageBackground": "#006B8C"
+  }
+}

@@ -96,6 +96,8 @@
     "panelTitle.activeForeground": "#2A2418",
     "panelTitle.activeBorder": "#813338",
     "panelTitle.inactiveForeground": "#5E5644",
+    "modernTab.activeForeground": "#2A2418",
+    "modernEditorTab.activeForeground": "#2A2418",
     "terminal.background": "#D9D2B8",
     "terminal.foreground": "#2A2418",
     "terminalCursor.foreground": "#813338",

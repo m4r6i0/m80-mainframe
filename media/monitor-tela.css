@@ -630,3 +630,323 @@ body:is([data-cyber=machmon], [data-cyber=sector]) .kv .pt { color: var(--mo-tx)
 body[data-cyber=raster] .abas :is(.info, .marca) { box-shadow: 0 0 0 5px #000; }
 body[data-cyber=raster] .abas :is(.info, .marca) { opacity: 1; align-self: center; line-height: 1.6; height: 1.6em; }
 body:is([data-cyber=machmon], [data-cyber=sector], [data-cyber=raster], [data-cyber=drive1541])[data-cyber] .abas button.alerta .k { color: #FFFFFF; }
+
+/* ---- DOS PC looks (approved on 2026-12-13): console shapes. Same skin as the Cyber and C64 themes (data-cyber). Appearance only. ---- */
+/* DV/X Workstation (mockup .code/prototipos/2026-12-13-maquete-desqview-x.html): the console is an X desktop. Gray root window, the tabs
+   are numbered title bars (1 Map ... A About, petrol when active), the windows have an embossed gray face with a gray frame (cyan on the
+   main one) and a petrol title bar; the text windows are DOS blue. The number key switches tabs and Alt opens the menu (monitor-tela.js). */
+body[data-cyber=dvx] { background: #525252; color: #FFFFFF; --cy-a1: #006B8C; --cy-a1f: #FFFFFF; --cy-a2: #52FFFF;
+  --mo-bd: #848484; --mo-dest: #52FFFF; --mo-tit: #006B8C; --mo-titf: #FFFFFF; --mo-ac: #006B8C; --mo-acf: #FFFFFF; }
+body[data-cyber=dvx][data-cyber] .abas { background: #525252; gap: 3px; padding: 3px; }
+body[data-cyber=dvx][data-cyber] .abas button { background: #848484; color: #FFFFFF; border: 0; border-radius: 0; box-shadow: none; padding: 2px 8px 2px 3px;
+  font-family: Arimo, Helvetica, Arial, sans-serif; font-weight: bold; }
+body[data-cyber=dvx] .abas button::before { content: attr(data-n); display: inline-grid; place-items: center; min-width: 18px; height: 16px; margin-right: 6px; padding: 0 3px;
+  background: #ADADAD; color: #000000; box-shadow: inset 1px 1px 0 #E2E2E2, inset -1px -1px 0 #848484; font-weight: bold; }
+body[data-cyber=dvx][data-cyber] .abas button .k { color: inherit; }
+body[data-cyber=dvx][data-cyber] .abas button.on { background: #006B8C; color: #FFFFFF; border: 0; }
+body[data-cyber=dvx][data-cyber] .abas button.alerta { background: #AD0000; color: #FFFF52; }
+body[data-cyber=dvx] .abas :is(.info, .marca) { color: #FFFFFF; opacity: 1; }
+body[data-cyber=dvx] .marca b { color: #52FFFF; }
+/* windows with the gray face: the text inside them turns black (the variables are redefined on the window, so its children follow) */
+body[data-cyber=dvx] :is(.cartao, .no, .pop, .detalhe, .lista, .bios) { background: #ADADAD; color: #000000; --mo-tx: #000000; --mo-dest: #003A4C; --mo-card: #ADADAD;
+  --cga-amarelo: #003A4C; --cga-ciano: #003A4C; border: 3px solid #848484; border-radius: 0; box-shadow: 3px 3px 0 rgba(0, 0, 0, .45); }
+body[data-cyber=dvx] :is(.no.principal, .bios) { border-color: #00ADAD; }
+body[data-cyber=dvx] :is(.cartao h4, .pop-t) { background: #006B8C; color: #FFFFFF; border-radius: 0; font-family: Arimo, Helvetica, Arial, sans-serif; font-weight: bold; }
+body[data-cyber=dvx] .bios h3 { color: #006B8C; }
+body[data-cyber=dvx] .bios-cab { color: #52FFFF; }
+body[data-cyber=dvx] .bios > div { border-right: 2px solid #848484; }
+body[data-cyber=dvx] .bios > div:last-child { border-right: 0; }
+body[data-cyber=dvx] .kv .k { color: #000000; }
+body[data-cyber=dvx] .kv .pt { color: #848484; }
+body[data-cyber=dvx] .pc .ok { color: #005A00; }
+body[data-cyber=dvx] .pc .av { color: #7A3A00; }
+/* the text windows (console, script output, recorder tracks, meters): DOS window, blue with white text */
+body[data-cyber=dvx] :is(.cons, .saida, .faixa, .vu) { background: #0000AD; color: #FFFFFF; --mo-tx: #FFFFFF; border: 3px solid #848484; border-radius: 0; }
+/* buttons: embossed gray face; the chosen one is the petrol title bar */
+body[data-cyber=dvx] :is(.lista button, .cfg-vis .vis, .cfg-linha button, .acoes button, .transporte button, .ef-menu button, .cons-barra button, .b-limpar, .b-enviar, .teclas b) {
+  background: #ADADAD; color: #000000; border: 0; border-radius: 0; box-shadow: inset 2px 2px 0 #E2E2E2, inset -2px -2px 0 #848484; }
+body[data-cyber=dvx] :is(.cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on, .lista button.sel) { background: #006B8C; color: #FFFFFF; box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .5), inset -2px -2px 0 #52FFFF; }
+body[data-cyber=dvx] :is(.cfg-vis .vis .k, .lista button .r) { color: #003A4C; }
+body[data-cyber=dvx] :is(.cfg-vis .vis.on .k, .lista button.sel .r) { color: #FFFF52; }
+body[data-cyber=dvx] .bios-pe { background: #006B8C; color: #FFFFFF; border-top: 0; }
+body[data-cyber=dvx] .bios-pe b { color: #FFFF52; text-shadow: none; }
+body[data-cyber=dvx] .bios-pe .dir { color: #E2E2E2; }
+body[data-cyber=dvx] .jobs tr.sel td, body[data-cyber=dvx] .jobs tr.sel td * { background: #00ADAD; color: #000000; }
+/* the menu opened by Alt: DWM blue with the cyan frame and title, the item key on the right, the current one outlined in white */
+.dvx-menu { position: fixed; left: 40px; top: 34px; z-index: 20; min-width: 240px; background: #5252FF; color: #FFFFFF; border: 3px solid #52FFFF; box-shadow: 3px 3px 0 rgba(0, 0, 0, .55);
+  padding: 0 0 4px; font-family: var(--vscode-editor-font-family), monospace; }
+.dvx-menu[hidden] { display: none; }
+.dvx-menu .t { background: #52FFFF; color: #000000; text-align: center; margin-bottom: 4px; padding: 1px 10px; }
+.dvx-menu [data-mk] { display: flex; justify-content: space-between; gap: 22px; padding: 1px 10px; cursor: pointer; outline: none; }
+.dvx-menu [data-mk]:focus, .dvx-menu [data-mk]:hover { outline: 2px solid #FFFFFF; outline-offset: -2px; }
+.dvx-menu hr { border: 0; border-top: 2px solid #52FFFF; margin: 3px 0; }
+/* About: the title bar of the About window under the panels */
+body[data-cyber=dvx] .c64-pe { background: #006B8C; color: #FFFFFF; text-transform: none; text-align: left; font-family: Arimo, Helvetica, Arial, sans-serif; font-weight: bold; }
+
+/* Disk Cockpit 486 (mockup .code/prototipos/2026-12-13-maquete-vga-copy.html): khaki embossed panel over the navy lattice. The tabs are
+   khaki buttons with the underlined letter and the active one sinks (black with the green text); the boxes are embossed khaki panels with
+   an engraved title; the text areas are sunk black wells; the bottom bar is the orange LED marquee. */
+body[data-cyber=cockpit] { color: #AAB296; --cy-a1: #000000; --cy-a1f: #AAFF00; --cy-a2: #FFAA55;
+  background: repeating-linear-gradient(45deg, transparent 0 5px, #000079 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, #000079 5px 6px), #000000;
+  --mo-bd: #555555; --mo-dest: #FFAA55; --mo-tit: #AAB296; --mo-titf: #000000; --mo-ac: #000000; --mo-acf: #AAFF00; }
+body[data-cyber=cockpit][data-cyber] .abas { background: #AAB296; box-shadow: inset 0 -2px 0 #555555; padding: 4px; gap: 4px; }
+body[data-cyber=cockpit][data-cyber] .abas button { background: #AAB296; color: #000000; text-shadow: 1px 1px 0 #FFFFFF; border: 1px solid #000000; border-radius: 0;
+  box-shadow: inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #555555; padding: 0 9px; }
+body[data-cyber=cockpit][data-cyber] .abas button .k { color: inherit; border-bottom: 2px solid #555555; }
+body[data-cyber=cockpit][data-cyber] .abas button.on { background: #000000; color: #AAFF00; text-shadow: none; border-color: #000000; box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; }
+body[data-cyber=cockpit][data-cyber] .abas button.on .k { color: #AAFF00; border-bottom-color: #AAFF00; }
+body[data-cyber=cockpit][data-cyber] .abas button.alerta { background: #CB0000; color: #FFFF00; text-shadow: none; }
+body[data-cyber=cockpit] .abas :is(.info, .marca) { color: #000000; text-shadow: 1px 1px 0 #FFFFFF; opacity: 1; }
+body[data-cyber=cockpit] .marca b { color: #000079; }
+/* khaki panels: the text inside turns black (the variables are redefined on the panel, so its children follow) */
+body[data-cyber=cockpit] :is(.cartao, .no, .pop, .detalhe, .lista, .bios) { background: #AAB296; color: #000000; --mo-tx: #000000; --mo-dest: #000079; --mo-card: #AAB296;
+  --cga-amarelo: #000079; --cga-ciano: #000079; border: 1px solid #000000; border-radius: 0; box-shadow: inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #555555; }
+body[data-cyber=cockpit] :is(.cartao h4, .pop-t, .bios h3) { background: transparent; color: #000000; text-shadow: 1px 1px 0 #FFFFFF; border-radius: 0; }
+body[data-cyber=cockpit] .bios-cab { color: #AAB296; }
+body[data-cyber=cockpit] .bios > div { border-right: 2px solid #555555; }
+body[data-cyber=cockpit] .bios > div:last-child { border-right: 0; }
+body[data-cyber=cockpit] .kv .k { color: #000000; }
+body[data-cyber=cockpit] .kv .pt { color: #555555; }
+body[data-cyber=cockpit] .pc .ok { color: #004400; }
+body[data-cyber=cockpit] .pc .av { color: #7A2A00; }
+/* sunk black wells: console, script output, recorder tracks, meters */
+body[data-cyber=cockpit] :is(.cons, .saida, .faixa, .vu) { background: #000000; color: #AAB296; --mo-tx: #AAB296; border: 0; border-radius: 0; box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; }
+/* buttons: khaki, embossed; the chosen one sinks (black with the green text) */
+body[data-cyber=cockpit] :is(.lista button, .cfg-vis .vis, .cfg-linha button, .acoes button, .transporte button, .ef-menu button, .cons-barra button, .b-limpar, .b-enviar, .teclas b) {
+  background: #AAB296; color: #000000; text-shadow: 1px 1px 0 #FFFFFF; border: 1px solid #000000; border-radius: 0; box-shadow: inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #555555; }
+body[data-cyber=cockpit] :is(.cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on, .lista button.sel) { background: #000000; color: #AAFF00; text-shadow: none; box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; }
+body[data-cyber=cockpit] :is(.cfg-vis .vis .k, .lista button .r) { color: #000079; }
+body[data-cyber=cockpit] :is(.cfg-vis .vis.on .k, .lista button.sel .r) { color: #FFAA55; }
+body[data-cyber=cockpit] .bios-pe { background: #000000; color: #FFAA55; border-top: 0; box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; }
+body[data-cyber=cockpit] .bios-pe b { color: #AAFF00; text-shadow: none; }
+body[data-cyber=cockpit] .bios-pe .dir { color: #FFAA55; }
+body[data-cyber=cockpit] .jobs tr.sel td, body[data-cyber=cockpit] .jobs tr.sel td * { background: #000000; color: #AAFF00; }
+/* About: the orange LED marquee under the panels */
+body[data-cyber=cockpit] .c64-pe { background: #000000 radial-gradient(#2A2A2A 1px, transparent 1.2px) 0 0 / 3px 3px; color: #FFAA55; letter-spacing: 2px; text-transform: none;
+  box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; padding: 2px 16px; }
+/* the ASCII lettering on top of the About keeps its shape in both */
+body:is([data-cyber=dvx], [data-cyber=cockpit]) .bios-cab.m80-logo { letter-spacing: 0; text-decoration: none; text-transform: none; border-bottom: 0; }
+
+/* ---- DOS PC looks, the other tabs (2026-12-13): drawn as in the array G of the two mockups (monitor-tela.js, TELAS_DOS). Shared frame:
+   the desk fills the panel, the windows have the full height and scroll inside. ---- */
+.d-desk { display: grid; gap: 8px; align-items: start; align-content: start; min-width: 0; }
+.d-desk.d-cheio > *, .d-desk.d-duas > *, .d-desk.d-ajuda > * { height: max(200px, calc(100vh - 62px)); }
+.d-desk.d-duas { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+.d-desk.d-ajuda { grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); }
+.d-desk.d-ctx { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+.d-desk.d-ctx > :not(.d-larga) { height: max(200px, calc(100vh - 62px)); }
+.d-desk .d-larga { grid-column: 1 / -1; }
+.d-desk :is(.d-ln, .d-ell) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.d-desk .d-pre { white-space: pre-wrap; word-break: break-word; }
+.d-desk .d-row { display: grid; grid-template-columns: 2ch minmax(0, 1fr) 12ch minmax(0, 16ch) 9ch; gap: 8px; cursor: pointer; white-space: nowrap; }
+.d-desk .d-row > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.d-desk .d-top { cursor: pointer; }
+.d-desk .acoes { margin-top: 8px; }
+.d-desk .transporte { margin-top: 8px; }
+.d-scr { grid-template-columns: minmax(200px, 330px) minmax(0, 1fr); }
+.d-scr > * { height: max(200px, calc(100vh - 62px)); }
+.scr.d-scr .lista { align-self: auto; }
+.lista button .d-n { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.lista button .d-lt { flex: none; }
+
+/* DV/X: numbered windows (gray face, gray frame, cyan on the active one, petrol title bar with the number box and the two buttons) */
+.d-w { background: #ADADAD; color: #000000; border: 3px solid #848484; box-shadow: 3px 3px 0 rgba(0, 0, 0, .45); display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.d-w.on { border-color: #00ADAD; }
+.d-tb { flex: none; display: flex; align-items: center; gap: 6px; background: #848484; color: #FFFFFF; font: bold 13px/18px Arimo, Helvetica, Arial, sans-serif; padding: 2px 4px; white-space: nowrap; overflow: hidden; }
+.d-w.on > .d-tb { background: #006B8C; }
+.d-tb > b { flex: none; display: inline-grid; place-items: center; min-width: 18px; height: 16px; padding: 0 3px; background: #ADADAD; color: #000000; box-shadow: inset 1px 1px 0 #E2E2E2, inset -1px -1px 0 #848484; }
+.d-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.d-t .q { margin-left: 4px; }
+.d-bt { flex: none; display: flex; gap: 4px; margin-left: auto; }
+.d-bt i { display: block; width: 13px; height: 13px; border: 2px solid #FFFFFF; box-sizing: border-box; }
+.d-bt i + i { transform: rotate(45deg) scale(.8); }
+.d-bd { flex: 1; min-height: 0; overflow: auto; padding: 4px 6px; }
+.d-bd.d-dos { background: #0000AD; color: #FFFFFF; }
+.d-bd.d-blk { background: #000000; color: #CFCFCF; }
+.d-bd.d-wht { background: #FFFFFF; color: #000000; }
+.d-bd.d-red { background: #AD0000; color: #FFFF52; }
+.d-w .d-hl, .d-w .d-hl * { background: #00ADAD; color: #000000; }
+.d-w .d-dica { color: #FFFF52; margin-top: 10px; }
+.d-w .d-x, .d-w .d-falha { color: #FF5252; }
+.d-bd.d-wht .d-falha { color: #AD0000; }
+.d-w .d-bd.d-dos :is(.s-ok, .s-run, .s-off) { color: inherit; }
+.d-w .d-bd.d-dos .s-err { color: #FFFF52; }
+.d-w .d-bd.d-wht .transporte button { color: #000000; }
+.d-w .d-sep { display: flex; justify-content: flex-end; margin: 6px 0 2px; border-top: 2px solid #848484; }
+.d-br { display: grid; grid-template-columns: 9ch minmax(0, 1fr) 15ch; gap: 8px; align-items: center; min-height: 22px; font: bold 13px Arimo, Helvetica, Arial, sans-serif; }
+.d-br.d-brl { grid-template-columns: 19ch minmax(0, 1fr) 17ch; }
+.d-br > span:last-child { text-align: right; }
+.d-brt { display: flex; height: 16px; background: #FFFFFF; box-shadow: inset 2px 2px 0 #848484, inset -2px -2px 0 #E2E2E2; overflow: hidden; }
+.d-brt u, .d-brf u { display: block; height: 100%; text-decoration: none; }
+.d-brf { display: block; height: 12px; }
+.d-bars2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 30px; }
+.d-w .d-info { margin-top: 6px; }
+.d-w .d-big { font-size: 46px; line-height: 1.1; color: #006B8C; }
+.d-w .d-alerta { color: #AD0000; }
+.d-w .d-cadeia { margin-bottom: 4px; }
+.d-w .d-elo { padding: 0 4px; }
+.d-modelos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.d-bev { background: #ADADAD; color: #000000; box-shadow: inset 2px 2px 0 #E2E2E2, inset -2px -2px 0 #848484; padding: 8px 10px; }
+.d-bevt { font: bold 15px Arimo, Helvetica, Arial, sans-serif; }
+.d-custo { margin: 10px 0 6px; font: 15px Arimo, Helvetica, Arial, sans-serif; }
+.d-custo b { font-size: 26px; color: #006B8C; }
+.d-w .kv .k { color: #000000; }
+.d-w .kv .pt { color: #848484; }
+.d-w .aj-d { color: #003A4C; }
+.d-w .e.ok { color: #005A00; } .d-w .e.av { color: #7A3A00; }
+/* About: the dotted desktop and the About window in the middle */
+.d-sobre { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); padding: 10px 12px; height: max(200px, calc(100vh - 62px)); box-sizing: border-box; align-items: center; }
+body[data-cyber=dvx] .d-sobre { background: radial-gradient(#3C8C9A 1px, transparent 1.4px) 0 0 / 5px 5px, #5FA9B6; }
+.d-sobre > .d-w { max-height: 100%; }
+.d-bd.d-centro { text-align: center; line-height: 1.5; }
+.d-logo { font-size: 30px; color: #006B8C; line-height: 1.2; }
+.d-teclas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+.d-teclas button { font: inherit; cursor: pointer; }
+.d-teclas .apag { opacity: .55; }
+/* Setup: the real Settings panel inside the window, flat sections, white sunk selects, OK and Cancel at the bottom right */
+/* Setup grid of the mockups: DV/X nine selects 3×3; Cockpit six select buttons, three switches and the counter; "More…" shows the rest */
+.d-setup { grid-template-columns: minmax(0, 1fr); }
+.d-setup > .d-mais { max-height: max(220px, calc(100vh - 90px)); }
+.d-setup > .d-mais[hidden] { display: none; }
+.d-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 24px; padding: 4px 2px; }
+@media (max-width: 760px) { .d-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .d-grade { grid-template-columns: minmax(0, 1fr); } }
+.d-cel { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.d-cel .d-rot { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-cel select { width: 100%; min-width: 0; cursor: pointer; }
+.d-okc button.on { font-weight: bold; }
+body[data-cyber=dvx] .d-cfgp .d-rot { font: bold 14px Arimo, Helvetica, Arial, sans-serif; color: #000000; }
+body[data-cyber=dvx] .d-cfgp select { background: #FFFFFF; color: #000000; border: 0; border-radius: 0; box-shadow: inset 2px 2px 0 #848484, inset -2px -2px 0 #E2E2E2; padding: 3px 6px; font: inherit; }
+body[data-cyber=dvx] .d-okc button.on { box-shadow: inset 2px 2px 0 #848484, inset -2px -2px 0 #E2E2E2; }
+body[data-cyber=cockpit] .d-grade { gap: 8px 14px; }
+body[data-cyber=cockpit] .d-cfgp .d-cel { background: #AAB296; color: #000000; text-shadow: 1px 1px 0 #FFFFFF; border: 1px solid #000000; box-shadow: inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #555555;
+  padding: 4px 7px; min-height: 44px; box-sizing: border-box; justify-content: center; font: inherit; text-align: left; }
+body[data-cyber=cockpit] .d-cfgp select { background: transparent; color: #333333; text-shadow: none; border: 0; border-radius: 0; padding: 0; font: inherit; box-shadow: none; }
+body[data-cyber=cockpit] .d-cfgp select option { background: #AAB296; color: #000000; }
+body[data-cyber=cockpit] .d-cfgp :is(.d-chave, .d-maxc) { flex-direction: row; align-items: center; justify-content: space-between; cursor: pointer; }
+.d-sw { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.d-sw b { font-size: .8em; font-weight: normal; }
+.d-sw b::after { content: ""; display: inline-block; width: 5px; height: 11px; margin-left: 6px; background: #FF0055; vertical-align: middle; }
+body[data-cyber=cockpit] .d-maxc .d-kd { display: flex; gap: 6px; align-items: center; }
+body[data-cyber=cockpit] .d-maxc button { background: #AAB296; color: #000000; border: 1px solid #000000; border-radius: 0; box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #555555; min-width: 24px; padding: 0 6px; cursor: pointer; font: inherit; }
+.d-cfg .cfg { margin: 0; }
+.d-okc { display: flex; gap: 10px; justify-content: flex-end; margin: 10px 4px 4px; }
+.d-okc button { min-width: 90px; cursor: pointer; }
+body[data-cyber=dvx] .d-cfg .cartao { border: 0; box-shadow: none; background: transparent; padding: 2px 4px 8px; }
+body[data-cyber=dvx] .d-cfg .cartao h4 { background: transparent; color: #000000; padding: 0; font: bold 13px Arimo, Helvetica, Arial, sans-serif; }
+body[data-cyber=dvx] .d-cfg select { background: #FFFFFF; color: #000000; border: 0; border-radius: 0; box-shadow: inset 2px 2px 0 #848484, inset -2px -2px 0 #E2E2E2; padding: 2px 6px; font: inherit; }
+body[data-cyber=dvx] :is(.d-okc button, .d-teclas button, .d-desk .acoes button, .d-desk .transporte button) { background: #ADADAD; color: #000000; border: 0; border-radius: 0; padding: 4px 14px;
+  box-shadow: inset 2px 2px 0 #E2E2E2, inset -2px -2px 0 #848484; font: bold 13px Arimo, Helvetica, Arial, sans-serif; }
+body[data-cyber=dvx] .d-teclas button b { color: #003A4C; }
+/* Scripts: the "Open Window" menu (DWM blue, cyan frame and title, the key on the right) and the output in the red window */
+.d-ow { background: #5252FF; color: #FFFFFF; border: 3px solid #52FFFF; box-shadow: 3px 3px 0 rgba(0, 0, 0, .55); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.d-owt { background: #52FFFF; color: #000000; text-align: center; padding: 1px 10px; flex: none; }
+body[data-cyber=dvx] .d-ow .lista { background: transparent; border: 0; padding: 4px 0; overflow: auto; flex: 1; }
+body[data-cyber=dvx] .d-ow .lista button { background: transparent; color: #FFFFFF; box-shadow: none; margin: 0; width: 100%; padding: 1px 10px; }
+body[data-cyber=dvx] .d-ow .lista button.sel { background: transparent; color: #FFFFFF; outline: 2px solid #FFFFFF; outline-offset: -2px; }
+body[data-cyber=dvx] .d-ow .lista button u { text-decoration: none; }
+body[data-cyber=dvx] .d-ow .lista button .r { color: #FFFF52; }
+body[data-cyber=dvx] .d-ow .lista .hist { color: #FFFFFF; border-top: 2px solid #52FFFF; margin: 4px 0 2px; padding: 2px 10px 0; }
+body[data-cyber=dvx] .d-bd.d-red .saida { background: transparent; color: #FFFF52; border: 0; height: auto; max-height: calc(100vh - 170px); padding: 0; }
+body[data-cyber=dvx] .d-bd.d-red .saida :is(.bom, .etapa) { color: #FFFFFF; } body[data-cyber=dvx] .d-bd.d-red .saida .ruim { color: #FFFF52; text-decoration: underline; }
+body[data-cyber=dvx] .d-bd.d-red .estado-scr:not(:empty) { display: inline-block; background: #FFFF52; color: #AD0000; padding: 0 6px; margin-top: 6px; opacity: 1; }
+body[data-cyber=dvx] .d-bd.d-red .acoes input { background: #FFFFFF; color: #000000; border: 0; box-shadow: inset 2px 2px 0 #848484, inset -2px -2px 0 #E2E2E2; }
+
+/* Cockpit: khaki panels with the engraved title, black wells, khaki buttons with the underlined letter (the chosen one sinks),
+   lamps, green counters, 7-segment digits and the orange LED marquee */
+body[data-cyber=cockpit] #conteudo { background: #AAB296; min-height: calc(100vh - 44px); box-sizing: border-box; }
+.d-cp { background: #AAB296; color: #000000; border: 1px solid #000000; box-shadow: inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #555555; padding: 5px; display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 0; overflow: hidden; }
+.d-cpt { flex: none; color: #000000; text-shadow: 1px 1px 0 #FFFFFF; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-cpt.d-nota { margin-top: auto; white-space: normal; }
+.d-poco { background: #000000; color: #AAB296; box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; padding: 6px 8px; overflow: auto; flex: 1; min-height: 0; }
+.d-poco.d-baixo { flex: none; }
+.d-lista { display: grid; gap: 5px; overflow: auto; min-height: 0; }
+.d-kb { background: #AAB296; color: #000000; text-shadow: 1px 1px 0 #FFFFFF; border: 1px solid #000000; box-shadow: inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #555555; padding: 3px 7px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; min-height: 32px; cursor: pointer; }
+.d-kb.dn { box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; }
+.d-kb .d-kd { flex: none; display: flex; gap: 8px; align-items: center; }
+.d-cp u, .d-kb u, .lista button u { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: #555555; }
+.d-lamp { display: inline-block; width: 22px; height: 9px; background: #AAFF00; box-shadow: inset 1px 1px 0 #555555; flex: none; }
+.d-lamp.off { background: #2A3315; }
+.d-cnt { background: #000000; color: #AAFF00; padding: 0 5px; box-shadow: inset 1px 1px 0 #555555; text-shadow: none; flex: none; }
+.d-led { background: #000000 radial-gradient(#2A2A2A 1px, transparent 1.2px) 0 0 / 3px 3px; color: #FFAA55; letter-spacing: 2px; padding: 2px 12px;
+  box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-led:empty { display: none; }
+.d-seg { display: inline-block; align-self: start; position: relative; background: #000000; color: #AAFF00; line-height: 1; padding: 4px 8px; box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; text-align: center; }
+.d-seg s { position: absolute; inset: 4px 8px; color: #003300; text-decoration: none; }
+.d-seg span { position: relative; }
+.d-dg { display: grid; grid-template-columns: minmax(10ch, 22ch) 2ch minmax(0, 1fr); }
+.d-dg > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-rec { display: grid; grid-template-columns: 16px 13ch 2ch minmax(0, 1fr) 20ch; white-space: nowrap; align-items: center; }
+.d-rec > span:last-child { text-align: right; }
+.d-poco .d-falha, .d-poco .d-alerta { color: #FFAA55; }
+.d-poco .d-ok { color: #AAFF00; }
+.d-poco .d-lima, .d-lima { color: #AAFF00; }
+.d-sq { display: inline-block; width: 10px; height: 10px; margin-right: 6px; flex: none; }
+.d-t-err { background: #FFFF00; } .d-t-rd { background: #00AA00; } .d-t-wr { background: #CB0000; } .d-t-fmt { background: #AA00AA; } .d-t-ver { background: #0000CB; } .d-t-ana { background: #AAAA00; }
+.d-cab { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 6px; }
+.d-medidor { display: flex; height: 20px; background: #111111; box-shadow: inset 1px 1px 0 #555555; overflow: hidden; }
+.d-medidor u, .d-par u { display: block; text-decoration: none; }
+.d-cat { display: grid; grid-template-columns: minmax(0, 24ch) 2ch minmax(0, 1fr) 10ch; align-items: center; }
+.d-cat i { display: block; height: 10px; background: #0000CB; }
+.d-cat > span:last-child { text-align: right; }
+.d-par { display: flex; gap: 4px; height: 14px; margin-top: 8px; }
+.d-econ { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 10px; flex: 1; min-height: 0; }
+.d-econ .d-modelos > .d-poco { flex: none; }
+.d-lado { display: grid; gap: 6px; align-content: start; }
+.d-sobre .d-sobrep { align-self: center; }
+.d-faixa { text-align: center; font-size: 20px; padding: 4px; box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; text-shadow: 1px 1px 0 #FFFFFF; }
+.d-disqv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 8px; }
+.d-disq { width: 110px; height: 110px; }
+body[data-cyber=cockpit] .d-sobre { padding: 6px; }
+body[data-cyber=cockpit] :is(.d-okc button, .d-teclas button, .d-desk .acoes button, .d-desk .transporte button, .d-scr .lista button) { background: #AAB296; color: #000000; text-shadow: 1px 1px 0 #FFFFFF; border: 1px solid #000000;
+  border-radius: 0; box-shadow: inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #555555; padding: 3px 10px; }
+body[data-cyber=cockpit] .d-scr .lista button.sel { box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; background: #AAB296; color: #000000; }
+body[data-cyber=cockpit] .d-teclas button b { color: #000079; text-shadow: none; }
+body[data-cyber=cockpit] .d-scr .lista { background: transparent; border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; align-content: start; overflow: auto; flex: 1; }
+body[data-cyber=cockpit] .d-scr .lista button { width: auto; margin: 0; min-height: 34px; white-space: nowrap; overflow: hidden; }
+body[data-cyber=cockpit] .d-scr .lista .hist { grid-column: 1 / -1; color: #000000; text-shadow: 1px 1px 0 #FFFFFF; }
+body[data-cyber=cockpit] .d-scr .lista .d-lt { display: none; }
+body[data-cyber=cockpit] .d-scr .saida { height: auto; border: 0; }
+body[data-cyber=cockpit] .d-scr .estado-scr { margin-top: 0; opacity: 1; }
+body[data-cyber=cockpit] .d-scr .acoes input { background: #000000; color: #AAFF00; border: 0; box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; }
+/* Settings: the khaki panels of the Settings tab become switches: the value buttons light a lamp when on */
+body[data-cyber=cockpit] .d-cfg { overflow: auto; flex: 1; min-height: 0; }
+body[data-cyber=cockpit] .d-cfg .cfg-linha button[data-cfgv]::after { content: ""; display: inline-block; width: 14px; height: 8px; margin-left: 6px; background: #2A3315; box-shadow: inset 1px 1px 0 #555555; vertical-align: middle; }
+body[data-cyber=cockpit] .d-cfg .cfg-linha button[data-cfgv].on { background: #AAB296; color: #000000; text-shadow: 1px 1px 0 #FFFFFF; }
+body[data-cyber=cockpit] .d-cfg .cfg-linha button[data-cfgv].on::after { background: #AAFF00; }
+body[data-cyber=cockpit] .d-cfg select { background: #000000; color: #AAFF00; border: 0; border-radius: 0; box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #FFFFFF; padding: 2px 6px; font: inherit; }
+
+/* Map log (both): tool names readable on the DOS blue (DV/X) and on the black (Cockpit); the blue of the cyber rule disappeared there */
+body[data-cyber=dvx] .formulario .tk-Read { color: #FFFF52; }
+body[data-cyber=dvx] .formulario :is(.tk-Edit, .tk-Write, .tk-NotebookEdit) { color: #52FF52; }
+body[data-cyber=dvx] .formulario :is(.tk-Bash, .tk-PowerShell) { color: #52FFFF; }
+body[data-cyber=dvx] .formulario :is(.tk-Grep, .tk-Glob) { color: #FFA8FF; }
+body[data-cyber=dvx] .formulario :is(.tk-Agent, .tk-Task) { color: #FFC8C8; }
+body[data-cyber=dvx] .formulario :is(.tk-WebFetch, .tk-WebSearch) { color: #FF9C31; }
+body[data-cyber=dvx] .formulario :is(.cln.c-aviso, .tk-erro) { color: #FFFF52; text-decoration: underline; }
+body[data-cyber=cockpit] .formulario .tk-Read, body[data-cyber=cockpit] .formulario :is(.tk-Grep, .tk-Glob) { color: #55FF55; }
+body[data-cyber=cockpit] .formulario :is(.tk-Edit, .tk-Write, .tk-NotebookEdit) { color: #FF5555; }
+body[data-cyber=cockpit] .formulario :is(.tk-Bash, .tk-PowerShell) { color: #FF66FF; }
+body[data-cyber=cockpit] .formulario :is(.tk-Agent, .tk-Task) { color: #8C8CFF; }
+body[data-cyber=cockpit] .formulario :is(.tk-WebFetch, .tk-WebSearch) { color: #FFAA55; }
+body[data-cyber=cockpit] .formulario :is(.cln.c-aviso, .tk-erro) { color: #FFFF00; }
+
+/* the Map "?" inside the Map title strip (monitor-tela.js moves it there in the DOS PC looks) */
+.cy-tt .q-mapa { position: static; margin-left: auto; align-self: center; line-height: 1; padding: 0 4px; }
+
+/* DV/X tab bar: smaller tabs, so the project name on the right fits (or shrinks with "…") */
+body[data-cyber=dvx][data-cyber] .abas { flex-wrap: nowrap; }
+body[data-cyber=dvx][data-cyber] .abas button { flex: none; padding: 2px 6px 2px 2px; font-size: 12px; }
+body[data-cyber=dvx] .abas button::before { margin-right: 4px; }
+body[data-cyber=dvx] .abas .info { min-width: 8ch; font-size: .85em; align-self: center; }
+.d-bars2 .d-br { grid-template-columns: 7ch minmax(0, 1fr) 5ch; }
+.d-br { grid-template-columns: 9ch minmax(0, 1fr) 22ch; }
+.d-w .d-sep { margin: 2px 0 0; }
+.d-w .d-sep .q { transform: scale(.85); }
+.d-w .kv .v { color: #003A4C; }
+body[data-cyber=cockpit] #conteudo { min-height: calc(100vh - 38px); }
+.d-kb .d-kd :is(.s-ok, .s-run, .s-off) { color: #000000; }
+.d-kb .d-kd .s-err { color: #7A0000; }
+.d-poco :is(.s-ok, .s-run) { color: #AAFF00; } .d-poco .s-err { color: #FFAA55; }
+body[data-cyber=cockpit] { background: #AAB296; } /* the console stage of the mockup is khaki (the lattice stays in the VS Code theme and the Manifest) */

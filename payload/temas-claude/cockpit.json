@@ -1,0 +1,20 @@
+{
+  "name": "Disk Cockpit 486",
+  "base": "dark",
+  "overrides": {
+    "claude": "#FFAA55",
+    "claudeShimmer": "#FFD4A8",
+    "text": "#AAB296",
+    "inactive": "#7A8070",
+    "subtle": "#7A8070",
+    "promptBorder": "#AAB296",
+    "permission": "#AAFF00",
+    "suggestion": "#AAFF00",
+    "success": "#AAFF00",
+    "error": "#FF5555",
+    "warning": "#FFFF00",
+    "diffAdded": "#003D00",
+    "diffRemoved": "#5A0000",
+    "userMessageBackground": "#14160F"
+  }
+}

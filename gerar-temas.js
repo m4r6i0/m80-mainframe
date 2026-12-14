@@ -17,6 +17,9 @@ for (const v of VISUAIS) {
 if (falhas.length) { console.error('CONTRAST BELOW 4.5: ' + falhas.join(' ; ')); process.exit(1); }
 console.log('contrast ok in', VISUAIS.length, 'themes (editor, sidebar, Claude panel and terminal)');
 
+// a readable text color on bg: the first of the candidates with contrast of at least 4.5:1, or the best of them
+function legivel(bg, ...cands) { const b = bg.slice(0, 7); const ok = cands.find(x => contraste(x.slice(0, 7), b) >= 4.5); return ok || cands.reduce((m, x) => contraste(x.slice(0, 7), b) > contraste(m.slice(0, 7), b) ? x : m); }
+
 function cores(v) {
   const c = v.c;
   const claro = v.tipo === 'light' || luz(c.side[0]) > 0.25;
@@ -112,7 +115,13 @@ function cores(v) {
     'panel.border': c.border,
     'panelTitle.activeForeground': c.fg,
     'panelTitle.activeBorder': c.focus,
-    'panelTitle.inactiveForeground': c.lineNo,
+    // DOS PC looks: the inactive panel tabs sit on the tab bar color (c.tabs); the line number color had 2.4:1 there
+    'panelTitle.inactiveForeground': v.dos ? legivel(c.tabs, c.lineNo, c.tabIn[1], '#000000', '#FFFFFF') : c.lineNo,
+    // VS Code "modern UI" (1.150) paints the active editor and panel tab text with modernTab/modernEditorTab.activeForeground, which falls
+    // back to list.inactiveSelectionForeground. Written for every theme with that same value (no change), except the DOS PC looks, where
+    // it is black on the DOS blue: there the text of the active tab (editor) and of the panel title (panel) is used.
+    'modernTab.activeForeground': v.dos ? legivel(c.bg, c.listIn[1], c.fg) : c.listIn[1],
+    'modernEditorTab.activeForeground': v.dos ? legivel(c.tabAct[0], c.listIn[1], c.tabAct[1]) : c.listIn[1],
     'terminal.background': c.term[0],
     'terminal.foreground': c.term[1],
     'terminalCursor.foreground': c.cur,

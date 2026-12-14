@@ -21,6 +21,8 @@ const SPINNER = {
   sector: { brilho: '#C8F0EC', verbos: ['Seeking', 'Reading sectors', 'Editing bytes', 'Validating', 'Scanning tracks', 'Chaining', 'Writing', 'Checking BAM'] },
   raster: { brilho: '#F5F7A8', verbos: ['Rastering', 'Scrolling', 'Syncing', 'Cracking the beat', 'Demoing', 'Flashing', 'Timing', 'Playing SID'] },
   drive1541: { brilho: '#3A2A10', verbos: ['Spinning up', 'Stepping head', 'Reading', 'Writing', 'Formatting', 'Validating', 'Scratching', 'Loading'] },
+  dvx: { brilho: '#A8FFFF', verbos: ['Rearranging', 'Iconifying', 'Zooming', 'Switching windows', 'Transferring', 'Learning', 'Opening window', 'Closing window'] },
+  cockpit: { brilho: '#FFD4A8', verbos: ['Scanning for next disk', 'Reading track', 'Verifying', 'Formatting', 'Writing', 'Retrying', 'Analysing', 'Copying'] },
   graphite: { brilho: '#BCD7FF', verbos: ['Sketching', 'Drafting', 'Shading', 'Outlining', 'Refining', 'Inking'] },
   midnight: { brilho: '#A9EBE4', verbos: ['Stargazing', 'Drifting', 'Charting', 'Navigating', 'Glowing', 'Dreaming'] },
   daylight: { brilho: '#0D2B60', verbos: ['Brightening', 'Clarifying', 'Polishing', 'Sorting', 'Tidying', 'Shining'] },

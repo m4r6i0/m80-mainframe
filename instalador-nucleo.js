@@ -53,6 +53,10 @@ const nomeFonte = arq => path.basename(arq, '.ttf').replace(/_/g, ' ') + ' (True
 function manifestoEmbarcado(payload) { const m = lerJson(path.join(payload, 'manifesto.json')); if (!m) throw new Error('payload without manifesto.json: ' + payload); return m; }
 const lerInstalado = o => lerJson(caminhos(o).instalado);
 
+// a version number as a comparable list (1.24.16 -> [1,24,16])
+const versaoNum = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
+function maisNova(a, b) { const x = versaoNum(a), y = versaoNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+
 // what would change in an installation (for the "What changes" dialog)
 function planejar(o) {
   const c = caminhos(o), m = manifestoEmbarcado(o.payload), inst = lerInstalado(o);
@@ -64,7 +68,9 @@ function planejar(o) {
   const s = lerJson(c.settings);
   const settingsOk = !!s && !!s.enabledPlugins && s.enabledPlugins[PLUGIN] === true && JSON.stringify(s.hooks || {}).includes('hooks/m80/')
     && ((s.extraKnownMarketplaces || {}).m80 || {}).source && s.extraKnownMarketplaces.m80.source.path === c.marketplace;
-  return { necessario: !inst || inst.assinatura !== m.assinatura || Object.values(itens).some(l => l.length) || !settingsOk, instalado: inst, manifesto: m, itens, settingsOk, caminhos: c };
+  // an older extension (another window still running it) never writes over what a newer one installed
+  const antiga = !!inst && maisNova(inst.extensao, m.extensao);
+  return { antiga, necessario: !antiga && (!inst || inst.assinatura !== m.assinatura || Object.values(itens).some(l => l.length) || !settingsOk), instalado: inst, manifesto: m, itens, settingsOk, caminhos: c };
 }
 
 // merges only what belongs to M80 into the settings; returns the new object (pure: does not write)
@@ -134,8 +140,11 @@ async function aplicar(o) {
     const add = await executar('claude plugin marketplace add "' + c.marketplace + '"', o);
     const upd = await executar('claude plugin marketplace update m80', o);
     const inst = await executar('claude plugin install ' + PLUGIN, o);
-    const atualiza = inst.code ? await executar('claude plugin update ' + PLUGIN, o) : null;
-    plugin = (inst.code === 0 || (atualiza && atualiza.code === 0)) ? 'installed or updated through the Claude CLI' : 'the Claude CLI did not answer (add=' + add.code + ', update=' + upd.code + ', install=' + inst.code + '); run: claude plugin install ' + PLUGIN;
+    // always update too: "install" answers 0 when an older version is already installed and leaves it there
+    // (2026-12-13: motor 1.9.12 stayed in use after installing 1.9.13 until "claude plugin update" was run by hand)
+    const atualiza = await executar('claude plugin update ' + PLUGIN, o);
+    plugin = (atualiza.code === 0 || inst.code === 0)
+      ? 'installed or updated through the Claude CLI' : 'the Claude CLI did not answer (add=' + add.code + ', update=' + upd.code + ', install=' + inst.code + ', plugin update=' + atualiza.code + '); run: claude plugin update ' + PLUGIN;
     if (!/installed/.test(plugin)) avisos.push(plugin);
   }
   rel.push('m80-motor plugin: ' + plugin);
@@ -169,4 +178,4 @@ async function desfazer(o) {
   return { relatorio: rel, avisos: [] };
 }
 
-module.exports = { planejar, aplicar, desfazer, mesclarSettings, manifestoEmbarcado, lerInstalado, caminhos, nomeFonte, PLUGIN };
+module.exports = { maisNova, planejar, aplicar, desfazer, mesclarSettings, manifestoEmbarcado, lerInstalado, caminhos, nomeFonte, PLUGIN };

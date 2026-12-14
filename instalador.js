@@ -22,6 +22,7 @@ async function instalar(context, { origem } = {}) {
   const base = opcoesBase(context);
   let plano;
   try { plano = nucleo.planejar(base); } catch (e) { vscode.window.showErrorMessage('M80: install package not found in this extension (' + e.message + ').'); return; }
+  if (plano.antiga) { if (origem !== 'ativacao') vscode.window.showWarningMessage('M80: a newer version (' + plano.instalado.extensao + ') already installed the components; this window runs ' + plano.manifesto.extensao + '. Reload the window.'); return; }
   if (origem === 'ativacao' && !plano.necessario) return;
   if (origem === 'ativacao' && context.globalState.get('m80.adiado') === plano.manifesto.assinatura) return;
   const AUTO = 'Install + auto mode';
