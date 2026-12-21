@@ -5,10 +5,10 @@ const vscode = require('vscode');
 const { VISUAIS: ORIGINAIS, TODOS: VISUAIS } = require('./visuais');
 const { SPINNER, ARQUIVO_CLAUDE } = require('./spinner');
 const { registrarMenu } = require('./menu');
-const { registrarMonitor } = require('./monitor');
+const { registrarMonitor, conversaNovaDoLayout } = require('./monitor');
 const { registrarInstalador } = require('./instalador');
 const { aplicarAparencia } = require('./aparencia');
-const { registrarPaineis } = require('./paineis');
+const { registrarLayout } = require('./layout');
 
 const ESCOPO_PADRAO = vscode.ConfigurationTarget.Global;
 
@@ -142,7 +142,7 @@ function activate(context) {
   registrarMenu(context);
   registrarMonitor(context);
   registrarInstalador(context);
-  registrarPaineis(context);
+  registrarLayout(context, motivo => conversaNovaDoLayout(context, motivo));
   estadoGlobal = context.globalState;
   barraEm = Number(estadoGlobal.get('m80.barraEm', 0)) || 0;
   barra = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1000);

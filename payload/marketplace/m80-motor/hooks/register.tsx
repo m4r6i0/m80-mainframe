@@ -9,18 +9,21 @@
 // 3. Status: mode, model, effort, context and estimated cost.
 // 4. Compaction: asks the summary to preserve tasks, decisions and verifications.
 // 5. Commands: /m80-mode, /m80-status, /m80-handoff, /m80-continue and /m80-bar.
+// 6. ▶ ⏸ ⏹ in the bar (controle.ts) and the Claude layout of one conversation, form 1 or 3 (layout.ts).
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 import type { Estilo, Painel } from '../types'
-import { agrupar, estiloDoTema, montagemAtiva, pecasDaBarra, pecasDaMontagem } from './barra'
-import type { Montagem } from './barra'
+import { agrupar, estiloDoTema, pecasDaBarra } from './barra'
+import { anotarAcao, aoIniciarRodada, aoTerminarRodada, CONTROLE_INICIAL, depoisDaAcao, fecharRelatorio, parar, pausar, portao, recusaSeParado, tocar } from './controle'
 import { pecasDoIndicador, temIndicador } from './indicador'
-import { iniciarPaineis, MARCA_SAIDA, papelAtual, registrarDesenho, registrarPaineis, soltarPapel } from './paineis'
+import { anotarPedaco, aoVivo, ARQ_LAYOUT, ARQ_TROCA, lerLayoutTexto, lerTrocaTexto, log as logMotor, MARCA_INVERTIDA, MARCA_SALTO, SALTO_MS, trocaParaMim, ultimasLinhas, zerarAoVivo } from './layout'
+import type { Layout, Troca } from './layout'
+import { escolhaDoUsuario, familia } from './modelo'
 
 type Modo = 'auto' | 'economico' | 'normal' | 'maximo' | 'fixo'
 type Classe = 'continuacao' | 'simples' | 'normal' | 'complexo'
 type Esforco = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
-type Decisao = { model: string; effort: Esforco; classe: Classe | Modo; motivo: string }
+type Decisao = { model: string; effort: Esforco | ''; classe: Classe | Modo | 'escolhido'; motivo: string }
 
 const MODOS: readonly Modo[] = ['auto', 'economico', 'normal', 'maximo', 'fixo']
 
@@ -68,23 +71,32 @@ function verificarComando(cmd: string): string | undefined {
 }
 
 function curto(model: string): string {
-  const m = model.toLowerCase()
-  if (m.includes('opus')) return 'opus'
-  if (m.includes('sonnet')) return 'sonnet'
-  if (m.includes('haiku')) return 'haiku'
-  if (m.includes('fable')) return 'fable'
-  return model
+  return familia(model) || model
 }
 
 // process state (restarts on a reload; the mode persists in $.store)
 let modo: Modo = 'auto'
 const textoDaRodada = new Map<string, string>()
+// the session model when this conversation started: a different one later = the user picked it (kept across plugin reloads)
+const baseA = atom({ plugin: 'm80-motor', key: 'base' } as const, '')
+// ▶ ⏸ ⏹ state, written by controle.ts (same plugin and key there)
+const controleA = atom({ plugin: 'm80-motor', key: 'controle' } as const, CONTROLE_INICIAL)
+// Claude layout written by the M80 extension (.sessions/m80-layout.json)
+const layoutA = atom({ plugin: 'm80-motor', key: 'layout' } as const, 'motorPanel' as Layout)
+// layout 1: true for SALTO_MS after a round starts (see MARCA_SALTO)
+const saltoA = atom({ plugin: 'm80-motor', key: 'salto' } as const, false)
+// ▶ ⏸ ⏹: no `label` on these Buttons. VS Code draws `label ?? children`, so a written label ("Play") replaced the symbol;
+// without one the engine names each by its symbol. Their exact colors on VS Code come from the M80 CSS
+// (aparencia.js cssBotoesControle, by data-press-key); the theme tokens below color them on the terminal.
+
 const decisoes = new Map<string, Decisao>()
 let ultima: Decisao | undefined
+// selector model when the last decision was made: a model named in the chat lasts through continuations until it changes
+let sessaoDaUltima = ''
 let ultimoCusto = ''
 
 // ---------- barra de status ao vivo ----------
-const ESTILOS: readonly Estilo[] = ['dbase', 'scoreboard', 'lotus', 'turbo', 'medidor', 'moderna', 'fosforo', 'ambar', 'papel', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher', 'dicopy', 'machmon', 'sector', 'raster', 'drive1541', 'dvx', 'cockpit', 'auto']
+const ESTILOS: readonly Estilo[] = ['dbase', 'scoreboard', 'lotus', 'turbo', 'medidor', 'moderna', 'fosforo', 'ambar', 'papel', 'sdsf', 'neon', 'soc', 'red', 'zero', 'cipher', 'dicopy', 'machmon', 'sector', 'raster', 'drive1541', 'dvx', 'cockpit', 'touch', 'auto']
 const PAINEL_INICIAL: Painel = {
   estado: 'pronto', modo: 'auto', modelo: '', effort: '', ctx: null, custo: null,
   ferramenta: '', detalhe: '', inicio: 0, agora: 0, quadro: 0, ferramentas: 0,
@@ -101,57 +113,79 @@ let lerTemaEm = 0
 let relogio: { cancel: () => void } | undefined
 let barraDesenhada = false
 
+// a permission question is on screen (own flag: a second read of the panel inside the same hook answers the value it had at the start)
+let comPergunta = false
+async function semPergunta($: any) {
+  if (!comPergunta) return
+  comPergunta = false
+  await mudarPainel($, { pergunta: '' })
+}
 async function mudarPainel($: any, patch: Partial<Painel>) {
   await update($, painelA, (p: Painel) => ({ ...p, ...patch }))
   void gravarAoVivo($)
 }
 
-// two-panel setup progress, written by the M80 extension to .sessions/m80-montagem.json at each real step; read about every 300 ms
-let montagem: Montagem | null = null
-let lerMontagemEm = 0
-// own path lookup (not caminhoDoArquivo: its cache also turns on the live file writer)
-let caminhoMontagem: string | null | undefined
-async function arquivoMontagem($: any): Promise<string | null> {
-  if (caminhoMontagem !== undefined) return caminhoMontagem
-  try { caminhoMontagem = String(await $.session.root()).split(String.fromCharCode(92)).join('/') + '/.sessions/m80-montagem.json' } catch { caminhoMontagem = null }
-  return caminhoMontagem
-}
-async function lerMontagem($: any) {
-  if (Date.now() - lerMontagemEm < 300) return
-  lerMontagemEm = Date.now()
+// ---------- Claude layout and the switch request (layout.ts), read every second by a light timer ----------
+// one id per conversation process: the switch request names the conversation that took it
+const EU = 'c' + Math.random().toString(36).slice(2, 10)
+let trocaEmAndamento = false
+let vigiaLayout = false
+let rodadaPrincipal: string | null = null
+let layoutLidoEm = 0
+async function cuidarDoLayout($: any) {
+  const dir = await raizSessoes($)
+  if (!dir) return
   try {
-    const f = await arquivoMontagem($)
-    if (!f) return
-    montagem = (await $.fs.exists(f)) ? JSON.parse(String(await $.fs.read(f))) : null
-  } catch { montagem = null }
+    const f = dir + '/' + ARQ_LAYOUT
+    const l = lerLayoutTexto((await $.fs.exists(f)) ? String(await $.fs.read(f)) : null)
+    if (l !== (await read($, layoutA))) await update($, layoutA, () => l)
+  } catch { /* keeps the last layout */ }
+  if (trocaEmAndamento) return
+  let t: Troca | null = null
+  try { const f = dir + '/' + ARQ_TROCA; t = (await $.fs.exists(f)) ? lerTrocaTexto(String(await $.fs.read(f))) : null } catch { t = null }
+  if (!trocaParaMim(t, EU, Date.now())) return
+  trocaEmAndamento = true
+  void atenderTroca($, dir, t!).finally(() => { trocaEmAndamento = false })
 }
-
-// a panel opened by the setup has no turn running (the bar clock is off): for 60 s after the start, read the
-// progress file and redraw the bar while it changes, so MOUNTING moves and the normal bar comes back at the end
-// runs while the setup is active and stops after the redraw that brings the normal bar back (or after 5 min)
-let acompanhando = false
-function acompanharMontagem($: any) {
-  if (acompanhando) return
-  acompanhando = true
-  const ate = Date.now() + 5 * 60000
-  let antes = ''
-  let parar: any
-  const fim = () => { acompanhando = false; if (typeof parar === 'function') parar(); else if (parar && typeof parar.cancel === 'function') parar.cancel() }
-  const passo = async () => {
-    try {
-      if (Date.now() > ate) return fim()
-      lerMontagemEm = 0
-      await lerMontagem($)
-      const ativa = montagemAtiva(montagem, Date.now())
-      const agora = JSON.stringify(montagem) + (ativa ? Math.floor(Date.now() / 300) : '')
-      if (agora !== antes) {
-        antes = agora
-        await update($, painelA, (p: Painel) => ({ ...p, agora: Date.now() }))
+async function gravarTroca($: any, dir: string, t: Troca, patch: Partial<Troca>) {
+  const novo = { ...t, ...patch, dono: EU, em: Date.now() }
+  await $.fs.write(dir + '/' + ARQ_TROCA, JSON.stringify(novo))
+  return novo as Troca
+}
+// takes the request, waits for the running round to end (nothing is cut), writes the note, says 'pronta'
+async function atenderTroca($: any, dir: string, t0: Troca) {
+  let t = t0
+  try {
+    // claim it: another conversation of the same project may read the same request (the later write wins; checked again)
+    t = await gravarTroca($, dir, t, { estado: 'recebido' })
+    await $.clock.sleep(300)
+    const ainda = lerTrocaTexto(String(await $.fs.read(dir + '/' + ARQ_TROCA)))
+    if (!ainda || ainda.id !== t.id || ainda.dono !== EU) return
+    void logMotor($, dir, 'layout switch ' + t.id + ' to ' + t.layout + ': taken')
+    if (rodadaPrincipal) {
+      t = await gravarTroca($, dir, t, { estado: 'esperando' })
+      while (rodadaPrincipal) {
+        await $.clock.sleep(500)
+        const cancel = lerTrocaTexto(String(await $.fs.read(dir + '/' + ARQ_TROCA)))
+        if (!cancel || cancel.id !== t.id || cancel.estado === 'falhou') return // the extension cancelled, gave up or replaced the request
+        t = await gravarTroca($, dir, t, { estado: 'esperando' })
       }
-      if (!ativa) fim()
-    } catch { /* the panel closed: nothing to redraw */ }
+    }
+    const antes = lerTrocaTexto(String(await $.fs.read(dir + '/' + ARQ_TROCA)))
+    if (!antes || antes.id !== t.id || antes.estado === 'falhou') return
+    t = await gravarTroca($, dir, t, { estado: 'gerando' })
+    const ok = await escreverFicha($, 'layout switch to ' + t.layout + ' (Settings)', false)
+    if (ok) await $.fs.write(dir + '/continuidade.json', JSON.stringify({ pendente: true, criada: Date.now(), motivo: 'layout switch to ' + t.layout, ctx: (await read($, painelA)).ctx }))
+    t = await gravarTroca($, dir, t, ok ? { estado: 'pronta' } : { estado: 'falhou', motivo: 'the continuity note could not be written' })
+    void logMotor($, dir, 'layout switch ' + t.id + ': ' + t.estado)
+  } catch (x) {
+    try { await gravarTroca($, dir, t, { estado: 'falhou', motivo: String((x as any)?.message || x).slice(0, 120) }) } catch { /* the extension times out */ }
   }
-  try { parar = $.clock.every(300, () => { passo().catch(() => {}) }) } catch { acompanhando = false }
+}
+function vigiarLayout($: any) {
+  if (vigiaLayout) return
+  vigiaLayout = true
+  try { $.clock.every(1000, () => { void cuidarDoLayout($).catch(() => {}) }) } catch { vigiaLayout = false }
 }
 
 // active VS Code theme, written by the M80 extension to .sessions/m80-tema.json; read about every 5 s
@@ -185,7 +219,6 @@ function ligarRelogio($: any) {
   if (relogio) return
   relogio = $.clock.every(250, () => {
     void lerTema($)
-    void lerMontagem($)
     void update($, painelA, (p: Painel) => ({ ...p, quadro: p.quadro + 1, agora: Date.now() }))
   })
 }
@@ -201,6 +234,11 @@ function detalheDe(e: any): string {
   // file path: the end matters (the file name); cut from the start
   if (e.file_path && s.length > 120) return s.slice(0, 24) + '…' + s.slice(-95)
   return s.slice(0, 120)
+}
+
+// the short description Claude gives to a command or an agent ("Run the full regression"); '' when the tool has none
+function descricaoDe(e: any): string {
+  return /^(Bash|PowerShell|Agent|Task)$/.test(e.tool) && typeof e.description === 'string' ? e.description.replace(/\s+/g, ' ').trim().slice(0, 90) : ''
 }
 
 // ---------- continuity: handoff note, context metrics and cache ----------
@@ -257,7 +295,6 @@ async function escreverFicha($: any, motivo: string, final: boolean) {
     await $.fs.write(dir + '/fichas/ficha-' + slotFicha + '.md', texto)
     ultimaFicha = agora
     if (final) {
-      await soltarPapel($, 'handover note', true)
       rotacaoPedida = agora
       await $.fs.write(dir + '/continuidade.json', JSON.stringify({ pendente: true, criada: agora, motivo, ctx: p.ctx }))
     }
@@ -320,19 +357,23 @@ async function cuidarDosMarcos($: any) {
 // ---------- live bridge to the M80 Console tab ----------
 // Writes .sessions/m80-ao-vivo.json (only in projects that have a .sessions folder).
 // Keeps the latest tool events, which are the Recorder's "tape".
-type Evento = { id: string; agente: string; tool: string; detalhe: string; ini: number; fim: number | null; ok: boolean | null }
+type Evento = { id: string; agente: string; tool: string; detalhe: string; desc?: string; ini: number; fim: number | null; ok: boolean | null }
 const eventos: Evento[] = []
 let seqEvento = 0
 let ultimaGravacao = 0
 let gravacaoAgendada = false
 let caminhoAoVivo: string | null | undefined
 
+// kept per project root: a project without .sessions is checked again once a minute (the folder may be created later)
+let raizAoVivo = ''
+let aoVivoEm = 0
 async function caminhoDoArquivo($: any): Promise<string | null> {
-  if (caminhoAoVivo !== undefined) return caminhoAoVivo
-  try {
-    const raiz = String(await $.session.root()).split(String.fromCharCode(92)).join('/')
-    caminhoAoVivo = (await $.fs.exists(raiz + '/.sessions')) ? raiz + '/.sessions/m80-ao-vivo.json' : null
-  } catch { caminhoAoVivo = null }
+  let raiz = ''
+  try { raiz = String(await $.session.root()).split(String.fromCharCode(92)).join('/') } catch { return caminhoAoVivo ?? null }
+  if (caminhoAoVivo !== undefined && raiz === raizAoVivo && (caminhoAoVivo !== null || Date.now() - aoVivoEm < 60000)) return caminhoAoVivo
+  try { caminhoAoVivo = (await $.fs.exists(raiz + '/.sessions')) ? raiz + '/.sessions/m80-ao-vivo.json' : null } catch { caminhoAoVivo = null }
+  raizAoVivo = raiz
+  aoVivoEm = Date.now()
   return caminhoAoVivo
 }
 
@@ -354,9 +395,12 @@ async function gravarAoVivo($: any) {
   } catch { /* sem agentes */ }
   let limites: any[] = []
   try { const u = await $.session.usage(); limites = (u.rateLimits || []).map((r: any) => ({ nome: r.kind, pct: r.percentUsed, renova: r.resetsAt ?? null })) } catch { /* no read */ }
+  // permission mode of the main conversation (default, acceptEdits, plan, auto...), published by the engine
+  let permissao = ''
+  try { permissao = String((await $.state.get({ plugin: 'engine', key: 'mode' })).value ?? '') } catch { /* not served here */ }
   const painel = await read($, painelA)
   const continuidade = { ...metricas, compactacoes, ultimaFicha, rotacaoPedida, marcos: [...marcosFeitos] }
-  const dados = { versao: 2, atualizado: agora, sessao: { ...painel, limites }, agentes, continuidade, eventos: eventos.slice(-300) }
+  const dados = { versao: 2, atualizado: agora, sessao: { ...painel, limites, permissao }, agentes, continuidade, eventos: eventos.slice(-300) }
   try { await $.fs.write(arquivo, JSON.stringify(dados)) } catch { /* no write: the tab shows the last saved version */ }
 }
 
@@ -416,20 +460,11 @@ async function classificar($: any, texto: string): Promise<{ classe: Classe; mot
 }
 
 export const register: Register = on => {
-  registrarPaineis(on)
 
   on('session.start', async ($, e, next) => {
     const r = await next(e)
-    // first, so nothing below can keep the two panels from coming back
-    await iniciarPaineis($)
-    // MOUNTING bar: only when the M80 extension is building the two panels right now (progress file active)
-    void arquivoMontagem($).then(async f => {
-      if (!f || !(await $.fs.exists(f))) return
-      lerMontagemEm = 0
-      await lerMontagem($)
-      if (montagemAtiva(montagem, Date.now())) acompanharMontagem($)
-    }).catch(() => {})
-    // only when the M80 extension is building the two panels right now (progress file active)
+    try { if (!(await read($, baseA))) { const b = String(await $.session.model()); await update($, baseA, () => b) } } catch { /* no read: rule 3 still applies */ }
+    vigiarLayout($)
     try {
       const salvo = await $.store.get('modo')
       if (typeof salvo === 'string' && (MODOS as readonly string[]).includes(salvo)) modo = salvo as Modo
@@ -446,8 +481,8 @@ export const register: Register = on => {
     await $.command.register({ name: 'm80-continue', description: 'Writes the final note and hands the work over to a new conversation' })
     await $.command.register({
       name: 'm80-bar',
-      description: 'M80 bar: auto (follows the look) or a fixed style (dbase, turbo, medidor, fosforo, ambar, papel, sdsf, neon, soc, red, zero, cipher, dicopy, machmon, sector, raster, drive1541, dvx, cockpit, moderna...)',
-      argumentHint: '[auto|dbase|scoreboard|lotus|turbo|medidor|moderna|fosforo|ambar|papel|sdsf|neon|soc|red|zero|cipher|dicopy|machmon|sector|raster|drive1541|dvx|cockpit]',
+      description: 'M80 bar: auto (follows the look) or a fixed style (dbase, turbo, medidor, fosforo, ambar, papel, sdsf, neon, soc, red, zero, cipher, dicopy, machmon, sector, raster, drive1541, dvx, cockpit, touch, moderna...)',
+      argumentHint: '[auto|dbase|scoreboard|lotus|turbo|medidor|moderna|fosforo|ambar|papel|sdsf|neon|soc|red|zero|cipher|dicopy|machmon|sector|raster|drive1541|dvx|cockpit|touch]',
     })
     try {
       const e2 = await $.store.get('estilo')
@@ -486,40 +521,55 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    // read first, on every path: the drawing subscribes to the panel state, so the MOUNTING timer's updates redraw it
-    // (2026-12-13: the MOUNTING branch returned before this read and the INPUT panel froze at 25%)
+    // read first, on every path: the drawing subscribes to these atoms, so every change redraws it
     const p = await read($, painelA)
+    const c = await read($, controleA)
+    const layout = await read($, layoutA)
+    const salto = await read($, saltoA)
+    // the layout file is also read while drawing (at most once a second), not only by the timer
+    if (Date.now() - layoutLidoEm > 1000) { layoutLidoEm = Date.now(); void cuidarDoLayout($).catch(() => {}) }
     const largura = Number((e.props as any).bodyColumns) || 0
     const colunas = Math.max(40, largura || 100)
-    // this conversation is on screen: tell the M80 extension (two-panel setup finds the conversation its tab opened)
-    void registrarDesenho($, largura)
-    // while the two panels are being built, both panels show the setup progress (option A, approved on 2026-12-12)
-    if (montagemAtiva(montagem, Date.now())) {
-      if (!acompanhando) acompanharMontagem($)
-      const { Box, Text } = $.ui.resolve(e) as any
-      // the real width, not the 40-column floor of the normal bar (2026-12-13: in the 26-column side panel the
-      // floor made the MOUNTING line think it had 40 columns and it wrapped into 3 rows)
-      const pecas = agrupar(pecasDaMontagem(montagem!, Date.now(), largura, await estiloEmUso($)))
-      return (
-        <Box flexDirection="row" flexWrap="nowrap">
-          {pecas.map(x => (
-            <Text mono color={x.cor} backgroundColor={x.fundo} bold={x.negrito}>{x.t}</Text>
-          ))}
-          {papelAtual() === 'saida' ? <Text color={MARCA_SAIDA}>{'\u200b'}</Text> : null}
-        </Box>
-      )
-    }
-    if (papelAtual() === 'entrada') return next(e)
     const estilo = await estiloEmUso($)
-    const { Box, Text } = $.ui.resolve(e) as any
+    const { Box, Text, Button } = $.ui.resolve(e) as any
     if (!barraDesenhada) { barraDesenhada = true; $.ui.status(undefined) }
-    const pecas = agrupar(pecasDaBarra(estilo, p, colunas))
+    const pecas = agrupar(pecasDaBarra(estilo, p, colunas, temaId))
+    const rodando = c.rodando || p.estado === 'pensando' || p.estado === 'ferramenta'
+    const pausado = c.estado === 'pausado'
+    // form 3: the current answer right above the typing box, while a round runs (or is paused)
+    const painelResposta = layout === 'motorPanel' && (rodando || pausado)
+    const linhas = painelResposta ? ultimasLinhas(aoVivo.texto, 6, Math.max(20, colunas - 4)) : []
+    const segundos = p.inicio ? Math.max(0, Math.round(((p.agora || Date.now()) - p.inicio) / 1000)) : 0
+    const fazendo = pausado ? 'PAUSED' : p.estado === 'ferramenta' ? 'tool ' + p.ferramenta + (p.detalhe ? ': ' + p.detalhe.slice(0, Math.max(10, colunas - 30)) : '') : aoVivo.pensando ? 'thinking' : 'writing'
     return (
-      <Box flexDirection="row" flexWrap="nowrap">
-        {pecas.map(x => (
-          <Text mono color={x.cor} backgroundColor={x.fundo} bold={x.negrito}>{x.t}</Text>
-        ))}
-        {papelAtual() === 'saida' ? <Text color={MARCA_SAIDA}>{'\u200b'}</Text> : null}
+      <Box flexDirection="column">
+        {painelResposta ? (
+          <Box key="m80-resposta" flexDirection="column" borderStyle="round" paddingX={1}>
+            <Text key="m80-resposta-cab" bold>{'M80 · current answer · ' + (p.modelo ? familia(p.modelo).toUpperCase() || p.modelo : '') + (p.effort ? ' ' + p.effort : '') + ' · ' + segundos + 's · ' + p.ferramentas + ' tools'}</Text>
+            <Text key="m80-resposta-faz" color={pausado ? 'warning' : undefined} dimColor={!pausado}>{'► ' + fazendo}</Text>
+            {linhas.length ? linhas.map((l, i) => <Text key={'m80-r' + i}>{l}</Text>) : <Text key="m80-r-vazio" dimColor>(no text yet)</Text>}
+          </Box>
+        ) : null}
+        {c.relatorio ? (
+          <Box key="m80-relatorio" flexDirection="column" borderStyle="round" borderColor={c.relatorio.grave ? 'error' : 'warning'} paddingX={1}>
+            {c.relatorio.linhas.slice(0, 16).map((l, i) => <Text key={'m80-rel' + i} color={l.startsWith('!!') ? 'error' : undefined}>{l || ' '}</Text>)}
+            {c.relatorio.linhas.length > 16 ? <Text key="m80-rel-mais" dimColor>{'… ' + (c.relatorio.linhas.length - 16) + ' more lines in .sessions/m80-stop.md'}</Text> : null}
+            {c.relatorio.tipo === 'stop' ? <Button key="m80-rel-fechar" label="✕ close report" onPress={() => { void fecharRelatorio($) }} /> : null}
+          </Box>
+        ) : null}
+        <Box key="m80-linha" flexDirection="row" flexWrap="nowrap" gap="sm">
+          {/* symbols only, each in its own color (play green, pause yellow, stop red); the label stays as the button's accessible name */}
+          <Button key="m80-play" dimColor={!pausado} variant={pausado ? 'primary' : 'secondary'} onPress={() => { void tocar($) }}><Text color="success" dimColor={!pausado}>{'▶'}</Text></Button>
+          <Button key="m80-pause" dimColor={!rodando || pausado} variant="secondary" onPress={() => { void pausar($, p.estado === 'ferramenta' ? 'running ' + p.ferramenta : p.estado === 'pensando' ? 'thinking or writing' : p.estado === 'compactando' ? 'compacting' : '') }}><Text color="warning" dimColor={!rodando || pausado}>{'⏸'}</Text></Button>
+          <Button key="m80-stop" dimColor={!rodando && !pausado && !c.fundo} variant="secondary" onPress={() => { void parar($) }}><Text color="error" dimColor={!rodando && !pausado && !c.fundo}>{'⏹'}</Text></Button>
+          <Box key="m80-barra" flexDirection="row" flexWrap="nowrap">
+            {pecas.map(x => (
+              <Text mono color={x.cor} backgroundColor={x.fundo} bold={x.negrito}>{x.t}</Text>
+            ))}
+            {layout === 'inverted' ? <Text key="m80-marca" color={MARCA_INVERTIDA}>{'\u200b'}</Text> : null}
+            {layout === 'inverted' && salto ? <Text key="m80-salto" color={MARCA_SALTO}>{'\u200b'}</Text> : null}
+          </Box>
+        </Box>
       </Box>
     )
   })
@@ -554,7 +604,7 @@ export const register: Register = on => {
     await $.store.set('modo', modo)
     await pintarStatus($)
     const explica: Record<Modo, string> = {
-      auto: 'each request is classified; sonnet for simple and normal, opus/high for complex',
+      auto: 'each request is classified; sonnet for simple and normal, opus/high for complex; a model you choose (selector, /model or named in the request) always wins',
       economico: 'always sonnet/low',
       normal: 'always sonnet/medium',
       maximo: 'always opus/high',
@@ -581,18 +631,30 @@ export const register: Register = on => {
 
   on('turn.start', async ($, e, next) => {
     if (!e.agentId) {
+      rodadaPrincipal = e.turnId
+      aoIniciarRodada($, e.turnId)
       textoDaRodada.set(e.turnId, e.text)
+      zerarAoVivo()
       const agora = await $.clock.now()
-      await mudarPainel($, { estado: 'pensando', inicio: agora, agora, ferramentas: 0, ferramenta: '', detalhe: '' })
+      await mudarPainel($, { pergunta: '', estado: 'pensando', inicio: agora, agora, ferramentas: 0, ferramenta: '', detalhe: '' })
       ligarRelogio($)
+      // layout 1: brings the new request into view (the CSS snaps to it while MARCA_SALTO is drawn)
+      if ((await read($, layoutA)) === 'inverted') {
+        await update($, saltoA, () => true)
+        $.clock.after(SALTO_MS, () => { void update($, saltoA, () => false) })
+      }
     }
     return next(e)
   })
 
   // cada ferramenta acende a barra (EXEC + nome + argumento curto); falha ou bloqueio vira ERRO
   on('tool.call', async ($, e, next) => {
+    // ⏸ holds the call here until ▶ or ⏹; ⏹ refuses it
+    const recusa = await portao($)
+    if (recusa) return recusa
+    const acao = anotarAcao(e, detalheDe(e))
     const doPrincipal = !(e as any).agentId
-    const ev: Evento = { id: String(++seqEvento), agente: (e as any).agentId ?? 'principal', tool: e.tool, detalhe: detalheDe(e), ini: Date.now(), fim: null, ok: null }
+    const ev: Evento = { id: String(++seqEvento), agente: (e as any).agentId ?? 'principal', tool: e.tool, detalhe: detalheDe(e), desc: descricaoDe(e), ini: Date.now(), fim: null, ok: null }
     eventos.push(ev)
     if (eventos.length > 400) eventos.splice(0, eventos.length - 400)
     if (doPrincipal) {
@@ -603,34 +665,69 @@ export const register: Register = on => {
       // (it would never show "running", the yellow LED); measured on 11/21 in m80-mapa.log
       void gravarAoVivo($)
     }
-    const r: any = await next(e)
+    let r: any
+    try { r = await next(e) } finally { acao.fim = Date.now() }
+    await depoisDaAcao($, e, acao, r)
     ev.fim = Date.now()
+    await semPergunta($)
     ev.ok = !(r && (typeof r.deny === 'string' || r.isError === true))
     void gravarAoVivo($)
     if (doPrincipal) {
       const falhou = r && (typeof r.deny === 'string' || r.isError === true)
-      await mudarPainel($, falhou ? { estado: 'erro', detalhe: typeof r.deny === 'string' ? `bloqueado: ${e.tool}` : `${e.tool} falhou` } : { estado: 'pensando' })
+      // outside a round (a ! command, a slash command) there is no turn.complete to end THINK: back to READY
+      await mudarPainel($, falhou ? { estado: 'erro', detalhe: typeof r.deny === 'string' ? `bloqueado: ${e.tool}` : `${e.tool} falhou` } : { estado: rodadaPrincipal ? 'pensando' : 'pronto' })
     }
     return r
+  }).catch(($, e, next) => recusaSeParado(next) ?? next(e))
+
+  // a permission question on screen: the look says it is waiting for the person (Touch 150: WAIT and TOUCH TO SELECT). Observed only,
+  // the answer is never touched; the tool starting (tool.run), finishing or the round ending clears it
+  on('classic.PermissionRequest', async ($, e, next) => {
+    const r = await next(e)
+    if (!(r as any)?.decision) { comPergunta = true; await mudarPainel($, { pergunta: String((e as any).tool_name || 'tool') }) }
+    return r
+  }).catch(($, e, next) => next(e))
+  on('tool.run', async ($, e, next) => {
+    await semPergunta($)
+    return next(e)
   }).catch(($, e, next) => next(e))
 
   on('turn.step', async function* ($, e, next) {
     // subagents and fixed mode: do not touch
-    if (e.agentId || modo === 'fixo') {
+    if (e.agentId) {
       const r0 = yield* next(e)
       contarCache((r0 as any)?.usage)
       return r0
     }
+    if (modo === 'fixo') {
+      const f0 = next(e)
+      let p0 = await f0.next()
+      while (!p0.done) { anotarPedaco(p0.value); yield p0.value; p0 = await f0.next() }
+      contarCache((p0.value as any)?.usage)
+      return p0.value
+    }
 
     let d = decisoes.get(e.turnId)
     if (!d) {
-      if (modo !== 'auto') {
+      // the user's choice wins over the router, in every mode (decision of 2026-12-18, option A)
+      let sessao = ''
+      try { sessao = String(await $.session.model()) } catch { sessao = String(e.model || '') }
+      const base = await read($, baseA)
+      const escolha = escolhaDoUsuario({ texto: textoDaRodada.get(e.turnId) ?? '', sessao, base })
+      const pedidoAntes = ultima?.classe === 'escolhido' && ultima.motivo.startsWith('model named in the request') && sessao === sessaoDaUltima
+      if (escolha && escolha.motivo === 'model chosen in the selector' && pedidoAntes && (await classificar($, textoDaRodada.get(e.turnId) ?? '')).classe === 'continuacao') {
+        // 'use o fable' then 'pode seguir': the model named in the chat goes on while the selector stays the same
+        d = { ...ultima!, motivo: ultima!.motivo.replace(/; continuation$/, '') + '; continuation' }
+      } else if (escolha) {
+        d = { model: escolha.model, effort: (e.effort as Esforco) ?? '', classe: 'escolhido', motivo: escolha.motivo }
+      } else if (modo !== 'auto') {
         const alvo = POR_MODO[modo]
         d = { ...alvo, classe: modo, motivo: 'mode fixed by the user' }
       } else {
         const { classe, motivo } = await classificar($, textoDaRodada.get(e.turnId) ?? '')
         if (classe === 'continuacao' && ultima) {
-          d = { ...ultima, classe, motivo }
+          // a continuation keeps the previous round; one that followed the user's choice stays the user's choice
+          d = ultima.classe === 'escolhido' ? { ...ultima, motivo: ultima.motivo + '; continuation' } : { ...ultima, classe, motivo }
         } else {
           const alvo = POR_CLASSE[classe === 'continuacao' ? 'normal' : classe]
           d = { ...alvo, classe, motivo }
@@ -643,10 +740,22 @@ export const register: Register = on => {
       }
       decisoes.set(e.turnId, d)
       ultima = d
+      sessaoDaUltima = sessao
+      // every decision is logged (.sessions/m80-ponte.log), so what ran can be checked after the fact
+      void raizSessoes($).then(dir => dir ? logMotor($, dir, 'router:session ' + (sessao || '?') + ', start ' + (base || '?') + ' -> ' + d!.model + (d!.effort ? '/' + d!.effort : '') + ' (' + d!.classe + ': ' + d!.motivo + ')') : undefined).catch(() => {})
       if (decisoes.size > 200) decisoes.delete(decisoes.keys().next().value as string)
       void pintarStatus($)
     }
-    const r = yield* next({ ...e, model: d.model, effort: d.effort })
+    // a user's choice keeps the session's effort: only the model is named
+    // the stream passes through piece by piece: the text is kept for the form 3 "current answer" panel
+    const fluxo = next(d.classe === 'escolhido' ? { ...e, model: d.model } : { ...e, model: d.model, effort: d.effort as Esforco })
+    let passo = await fluxo.next()
+    while (!passo.done) {
+      anotarPedaco(passo.value)
+      yield passo.value
+      passo = await fluxo.next()
+    }
+    const r = passo.value
     // The per-model usage only exists here (TurnStepResult.usage); it is empty in turn.complete.
     contarCache((r as any)?.usage)
     return r
@@ -655,9 +764,11 @@ export const register: Register = on => {
   on('turn.complete', async ($, e, next) => {
     const r = await next(e)
     if (!e.agentId) {
+      if (rodadaPrincipal === e.turnId) rodadaPrincipal = null
+      aoTerminarRodada($, e.turnId)
       textoDaRodada.delete(e.turnId)
       desligarRelogio()
-      await mudarPainel($, { estado: e.isAborted ? 'erro' : 'pronto', detalhe: e.isAborted ? 'interrompido' : '', agora: await $.clock.now() })
+      await mudarPainel($, { pergunta: '', estado: e.isAborted ? 'erro' : 'pronto', detalhe: e.isAborted ? 'interrompido' : '', agora: await $.clock.now() })
       await medirContexto($)
       await pintarStatus($)
       if (!e.isAborted) await cuidarDosMarcos($)
@@ -687,8 +798,9 @@ export const register: Register = on => {
       'Preserve in the summary, in detail: (1) the open tasks and the state of each one; ' +
       '(2) the decisions made with the user and the reason; (3) the files created or changed; ' +
       '(4) what was VERIFIED (with the command) and what is NOT VERIFIED; (5) the next step.'
-    await mudarPainel($, { estado: 'compactando' })
-    ligarRelogio($)
+    // a subagent's own compaction does not touch the main bar
+    const daBarra = !e.agentId
+    if (daBarra) { await mudarPainel($, { estado: 'compactando' }); ligarRelogio($) }
     // the most recent note becomes the base of the summary (safety net for the rotation)
     let ficha = ''
     if (e.trigger !== 'precompute') {
@@ -696,8 +808,15 @@ export const register: Register = on => {
       try { const dir = await raizSessoes($); if (dir && (await $.fs.exists(dir + '/continuidade.md'))) ficha = String(await $.fs.read(dir + '/continuidade.md')) } catch { /* no note */ }
     }
     const base = ficha ? `${extra}\n\nUse this continuity note as the base of the summary and preserve everything in it:\n\n${ficha.slice(0, 12000)}` : extra
-    const r = await next({ ...e, instructions: e.instructions ? `${e.instructions}\n\n${base}` : base })
-    await mudarPainel($, { estado: 'pensando' })
-    return r
+    try {
+      return await next({ ...e, instructions: e.instructions ? `${e.instructions}\n\n${base}` : base })
+    } finally {
+      // 2026-12-20 bug: it always went back to THINK, so a compaction with no round open (background precompute,
+      // /compact) left THINK and the clock counting forever. Inside a round: THINK; with none open: READY, clock off.
+      if (daBarra) {
+        if (rodadaPrincipal) await mudarPainel($, { estado: 'pensando' })
+        else { desligarRelogio(); await mudarPainel($, { estado: 'pronto', detalhe: '', agora: await $.clock.now() }) }
+      }
+    }
   }).catch(($, e, next) => next(e))
 }

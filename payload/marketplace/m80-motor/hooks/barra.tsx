@@ -325,18 +325,42 @@ function estiloCockpit(p: Painel, colunas: number): Peca[] {
   ]
 }
 
+// ---- Touch 150 (approved on 2026-12-21, mockup .code/prototipos/2026-12-21-maquete-hp150.html) ----
+// Two brightness levels of the phosphor: state chip in full brightness while it works (half brightness when ready), model chip in half
+// brightness, effort and context rulers, cost, and what it is doing in half brightness. The palette is the one of the active look.
+type Fosforo = { bg: string; fg: string; dim: string; soft: string }
+const FOSFORO: Record<string, Fosforo> = {
+  'touch-a': { bg: '#000000', fg: '#34FF33', dim: '#21A420', soft: '#0A2A0A' },
+  'touch-b': { bg: '#050A06', fg: '#33FF66', dim: '#21A442', soft: '#0C2413' },
+  'touch-c': { bg: '#10181C', fg: '#5CF2A8', dim: '#3FA878', soft: '#1A2C2C' },
+}
+export const fosforoDe = (tema: string): Fosforo => FOSFORO[tema] ?? FOSFORO['touch-b']!
+function estiloTouch(p: Painel, colunas: number, tema: string): Peca[] {
+  const k = fosforoDe(tema), aceso = ocupado(p) || !!p.pergunta
+  const palavraT = p.estado === 'erro' ? 'ERROR' : p.pergunta ? 'WAIT' : est3(p, 'READY', 'THINK', 'EXEC', 'ERROR')
+  const nivel = ({ low: 1, medium: 2, high: 3, xhigh: 4, max: 5 } as Record<string, number>)[p.effort] ?? 0
+  const regra = (n: number, w: number): Peca[] => [{ t: '█'.repeat(n), cor: k.fg }, { t: '█'.repeat(w - n), cor: k.soft }].filter(x => x.t)
+  const base: Peca[] = [
+    { t: ` ${palavraT} `, cor: k.bg, fundo: aceso ? k.fg : k.dim }, { t: ' ' }, { t: ` ${modelo(p)} `, cor: k.bg, fundo: k.dim },
+    { t: ' EFF ', cor: k.fg }, ...regra(nivel, 5), { t: ` CTX ${pct(p)}% `, cor: k.fg }, ...regra(Math.min(10, cheiosCtx(p)), 10), { t: ` US$ ${custo(p)} `, cor: k.fg },
+  ]
+  const usado = base.reduce((n, x) => n + x.t.length, 0), sobra = Math.floor(colunas * 0.8) - usado - 8
+  if (ocupado(p) && sobra >= 8) base.push({ t: ' ' + acao(p, sobra - 1), cor: k.dim })
+  return base
+}
+
 // "auto": the bar that goes with each M80 look (approved on 2026-11-29); the 10 current looks and any other theme use "moderna"/"dbase"
 const BARRA_DO_TEMA: Record<string, Estilo> = {
   clipper: 'dbase', turbo: 'turbo', norton: 'medidor', fosforo: 'fosforo', ambar: 'ambar', laplink: 'papel', manifest: 'dbase', sdsf: 'sdsf',
   neon: 'neon', soc: 'soc', red: 'red', zero: 'zero', cipher: 'cipher',
   dicopy: 'dicopy', machmon: 'machmon', sector: 'sector', raster: 'raster', drive1541: 'drive1541',
-  dvx: 'dvx', cockpit: 'cockpit',
+  dvx: 'dvx', cockpit: 'cockpit', 'touch-a': 'touch', 'touch-b': 'touch', 'touch-c': 'touch',
 }
 export function estiloDoTema(id: string, moderno: boolean): Estilo {
   return BARRA_DO_TEMA[id] ?? (moderno ? 'moderna' : 'dbase')
 }
 
-export function pecasDaBarra(estilo: Estilo, p: Painel, colunas: number): Peca[] {
+export function pecasDaBarra(estilo: Estilo, p: Painel, colunas: number, tema = ''): Peca[] {
   switch (estilo) {
     case 'fosforo': return estiloMono(p, colunas, '#33FF33', '#1A8C1A')
     case 'ambar': return estiloMono(p, colunas, '#FFB000', '#7A5400')
@@ -350,6 +374,7 @@ export function pecasDaBarra(estilo: Estilo, p: Painel, colunas: number): Peca[]
     case 'dicopy': case 'machmon': case 'sector': case 'raster': case 'drive1541': return estiloC64(estilo, p, colunas)
     case 'dvx': return estiloDvx(p, colunas)
     case 'cockpit': return estiloCockpit(p, colunas)
+    case 'touch': return estiloTouch(p, colunas, tema)
     case 'scoreboard': return estiloScoreboard(p, colunas)
     case 'lotus': return estiloLotus(p, colunas)
     case 'turbo': return estiloTurbo(p, colunas)
@@ -368,84 +393,4 @@ export function agrupar(pecas: Peca[]): Peca[] {
     else out.push({ ...x })
   }
   return out
-}
-
-// ---- two-panel setup progress (option A, approved on 2026-12-12, mockup .code/prototipos/2026-12-12-barra-montagem.html):
-// while the M80 extension builds the INPUT/OUTPUT panels, the bar becomes "MOUNTING  SETUP ▮▮▮▯▯  55%  step…  T+2.3s";
-// the extension writes .sessions/m80-montagem.json { inicio, pct, passo, erro?, fim?, em } at each real step ----
-export type Montagem = { inicio: number; pct: number; passo: string; erro?: string; fim?: number; em: number }
-
-// the progress shows while the setup runs (file touched in the last 45 s, no end) and a failure stays 60 s
-export function montagemAtiva(m: Montagem | null, agora: number): boolean {
-  if (!m || !Number.isFinite(m.inicio) || m.fim) return false
-  return m.erro ? agora - m.em < 60000 : agora - m.em < 45000
-}
-
-// colunas = width of the panel (bodyColumns). The approved line is ~75 columns; in a narrower panel (the INPUT panel is
-// 30% of the editor, ~50 columns) the same pieces are kept, in the same colours and order, and shortened in this order
-// until the line fits in one row: step text cut with "…", bar 20 -> 10 cells, "SETUP" label dropped, step text dropped.
-// (2026-12-13: the full line in a 50-column panel wrapped piece by piece into an unreadable block.)
-// colors of the MOUNTING line: the approved one (default) and the DOS PC looks (2026-12-13): DV/X as a petrol title bar with the
-// orange selection bar; Disk Cockpit 486 as the LED marquee, where MOUNTING shows "Formfill NN%" (the copier's word for the fill)
-type CoresMontagem = { chipT: string; chip: string; rotulo: string; rot: string; cheio: string; vazio: string; pct: string; passo: string; tempo: string }
-const MONTAGEM: Record<string, CoresMontagem> = {
-  padrao: { chipT: '#07111F', chip: '#FFB020', rotulo: '  SETUP ', rot: '#7F93B3', cheio: '#19D3C5', vazio: '#1E3556', pct: '#FFFFFF', passo: '#D6E2F5', tempo: '#7F93B3' },
-  dvx: { chipT: '#FFFFFF', chip: '#006B8C', rotulo: '  SETUP ', rot: '#ADADAD', cheio: '#FF9C31', vazio: '#848484', pct: '#FFFFFF', passo: '#E2E2E2', tempo: '#ADADAD' },
-  cockpit: { chipT: '#000000', chip: '#FFAA55', rotulo: ' Formfill', rot: '#FFAA55', cheio: '#FFAA55', vazio: '#3A2A1A', pct: '#FFAA55', passo: '#AAB296', tempo: '#7A8070' },
-}
-export function pecasDaMontagem(m: Montagem, agora: number, colunas = 0, estilo = ''): Peca[] {
-  const k = MONTAGEM[estilo] ?? MONTAGEM.padrao, formfill = estilo === 'cockpit'
-  const pct = Math.max(0, Math.min(100, Math.round(m.pct)))
-  const seg = Math.max(0, (agora - m.inicio) / 1000)
-  const montar = (celulas: number, rotulo: boolean, passo: string | null): Peca[] => montarPecas(celulas, rotulo, passo).filter(p => p.t !== '')
-  const montarPecas = (celulas: number, rotulo: boolean, passo: string | null): Peca[] => {
-    const cheios = Math.round((pct / 100) * celulas)
-    if (m.erro) {
-      return [
-        { t: ' FAILED ', cor: '#07111F', fundo: '#FF4D5E', negrito: true }, ...(rotulo ? [{ t: '  SETUP ', cor: '#7F93B3' }] : [{ t: ' ', cor: '#7F93B3' }]),
-        { t: '▮'.repeat(cheios), cor: '#FF4D5E' }, { t: '▯'.repeat(celulas - cheios), cor: '#1E3556' },
-        { t: ` ${pct}%  `, cor: '#D6E2F5' }, ...(passo === null ? [] : [{ t: '✕ ' + passo, cor: '#FF4D5E' }]),
-      ]
-    }
-    // Disk Cockpit 486: "MOUNTING Formfill 55% ▮▮▮▯▯ step…  T+2.3s" (the percentage next to the word, before the bar)
-    if (formfill) {
-      return [
-        { t: ' MOUNTING ', cor: k.chipT, fundo: k.chip, negrito: true }, ...(rotulo ? [{ t: k.rotulo, cor: k.rot }] : []),
-        { t: ` ${String(pct).padStart(3)}% `, cor: k.pct, negrito: true },
-        { t: '▮'.repeat(cheios), cor: k.cheio }, { t: '▯'.repeat(celulas - cheios), cor: k.vazio }, { t: '  ', cor: k.rot },
-        ...(passo === null ? [] : [{ t: passo + '…  ', cor: k.passo }]),
-        { t: 'T+' + seg.toFixed(1) + 's', cor: k.tempo },
-      ]
-    }
-    return [
-      { t: ' MOUNTING ', cor: k.chipT, fundo: k.chip, negrito: true }, ...(rotulo ? [{ t: k.rotulo, cor: k.rot }] : [{ t: ' ', cor: k.rot }]),
-      { t: '▮'.repeat(cheios), cor: k.cheio }, { t: '▯'.repeat(celulas - cheios), cor: k.vazio },
-      { t: ` ${String(pct).padStart(3)}%  `, cor: k.pct, negrito: true }, ...(passo === null ? [] : [{ t: passo + '…  ', cor: k.passo }]),
-      { t: 'T+' + seg.toFixed(1) + 's', cor: k.tempo },
-    ]
-  }
-  const texto = m.erro || m.passo
-  const largura = (p: Peca[]) => p.reduce((n, x) => n + [...x.t].length, 0)
-  const cheia = montar(20, true, texto)
-  // no width known (tests, older engine) or room enough: the approved line as it is
-  if (!(colunas > 0) || largura(cheia) <= colunas - 1) return cheia
-  const max = colunas - 1
-  const cortado = (celulas: number, rotulo: boolean): Peca[] | null => {
-    const sem = largura(montar(celulas, rotulo, ''))
-    const cabe = max - sem
-    if (cabe < 6) return null
-    const t = [...texto]
-    // the step piece already ends in "…"; a cut error text gets its own
-    if (t.length <= cabe) return montar(celulas, rotulo, texto)
-    return montar(celulas, rotulo, m.erro ? t.slice(0, cabe - 1).join('') + '…' : t.slice(0, cabe).join('').trimEnd())
-  }
-  const curta = cortado(20, true) ?? cortado(10, true) ?? cortado(10, false)
-  if (curta) return curta
-  // very narrow (the Claude side bar, ~26 columns): no step text, then a smaller bar, then no bar;
-  // the label, the percentage and the time always stay
-  for (const celulas of [10, 5]) {
-    const p = montar(celulas, false, null)
-    if (largura(p) <= max) return p
-  }
-  return montar(0, false, null)
 }

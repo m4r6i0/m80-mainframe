@@ -261,3 +261,37 @@ body[data-forma=cockpit] .fxwin { border: 1px solid #000; background: #000; box-
 body[data-forma=cockpit] .fxwin .ft { background: #aab296; color: #000; text-shadow: 1px 1px 0 #fff; }
 /* DOS PC: the window beside the Map stays at the top, as in the mockups (with the panel maximized it no longer floats in the middle) */
 body:is([data-forma=dvx], [data-forma=cockpit]) .mock-cy .jogo { align-self: start; }
+
+/* ---- Touch 150 (approved on 2026-12-21, mockup .code/prototipos/2026-12-21-maquete-hp150.html): the four Maps and the three windows.
+   Classes copied from the mockup with the tq- prefix. The colors come from the active theme: three palettes, normal or soft. ---- */
+.tq { --bg: var(--vscode-editor-background); --fg: var(--vscode-editor-foreground); --dim: var(--vscode-editorLineNumber-foreground); --soft: var(--vscode-list-hoverBackground);
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; text-align: left;
+  background: var(--bg); color: var(--fg); font: 16px/20px "PxPlus IBM VGA 8x16", var(--vscode-editor-font-family), monospace; letter-spacing: 0; }
+.tq * { white-space: nowrap; min-width: 0; box-sizing: border-box; }
+.tq > * { flex-shrink: 0; }
+.tq-a { position: absolute; overflow: hidden; }
+.tq-i { background: var(--fg); color: var(--bg); } .tq-h { background: var(--dim); color: var(--bg); } .tq-d { color: var(--dim); }
+.tq-bx { border: 1px solid var(--fg); }
+.tq-row { display: flex; gap: 10px; align-items: center; } .tq-sp { justify-content: space-between; }
+.tq-t { overflow: hidden; text-overflow: ellipsis; }
+.tq-hat { background-image: repeating-conic-gradient(var(--fg) 0 25%, var(--bg) 0 50%); background-size: 4px 4px; }
+.tq-app { height: 40px; padding: 0 3px; overflow: hidden; } .tq-app div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; height: 20px; }
+.tq-sk { display: grid; grid-template-columns: repeat(4, 1fr) 74px repeat(4, 1fr); gap: 7px; } .tq-sk > div { height: 40px; padding: 0 4px; overflow: hidden; }
+.tq-dbl { border: 4px double var(--fg); background: var(--bg); }
+.tq-beam { position: absolute; background: var(--fg); pointer-events: none; }
+.tq-pap { background: #E9E4D2; color: #2B2A44; }
+.tq-cur { animation: tq-bl 1s steps(1) infinite; } @keyframes tq-bl { 50% { opacity: 0; } }
+.tq-parado .tq-cur { animation: none; }
+@media (prefers-reduced-motion: reduce) { body:not([data-anima="1"]) .tq-cur { animation: none; } }
+.mock-touch { background: transparent; gap: 12px; }
+.mock-touch:not(.mock-touch-arc) { grid-template-columns: minmax(0, 748fr) minmax(0, 548fr); }
+/* the Map "?" sits at the end of the last line (mode and clock), which is empty there in the four Maps */
+.area.touch .q-mapa { top: auto; right: 0; bottom: 2px; left: auto; transform: scale(var(--tqk, 1)); transform-origin: 100% 100%; }
+.tq-host { position: absolute; inset: 0; overflow: hidden; }
+.area.touch { background: var(--vscode-editor-background); }
+.mock.mock-touch .tq-jogo { width: auto; height: 100%; align-self: stretch; position: relative; display: block; overflow: hidden; border: 1px solid var(--vscode-editorLineNumber-foreground); background: var(--vscode-editor-background); }
+body[data-arcade=hidden] .mock-touch { grid-template-columns: minmax(0, 1fr); }
+body[data-forma=touch] .mock .jogo:not(.tq-jogo) { border: 1px solid var(--m-barra); border-radius: 0; background: var(--m-fundo); }
+body[data-forma=touch] .mock .jogo:not(.tq-jogo) .ct { background: var(--m-tinta); color: var(--m-fundo); }
+body[data-forma=touch] .fxwin { border: 1px solid var(--m-barra); background: #000; }
+body[data-forma=touch] .fxwin .ft { background: var(--m-barra); color: var(--m-fundo); }

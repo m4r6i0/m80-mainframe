@@ -8,13 +8,34 @@ Retro 1980s, Commodore 64, mainframe, cyber and clean modern themes for VS Code,
 
 M80 Mainframe has three parts. You can use the first two without Claude Code.
 
-1. **60 color themes** (30 looks, each in an original and a soft version) and a menu to switch between them.
+1. **66 color themes** (33 looks, each in an original and a soft version) and a menu to switch between them.
 2. **The M80 Console**: a panel next to your terminal that shows what Claude Code is doing, what it costs and how full its context is, with a map, an arcade and several tools.
 3. **The M80 components for Claude Code** (optional, installed only if you say yes): hooks, the `m80-motor` plugin, Claude themes, a project template and IBM fonts.
 
 ![VS Code in the Clipper Summer 87 look, with the M80 Console in the bottom panel](images/hero-clipper.png)
 
-## ★ New: two DOS PC looks
+## ★ New: M80 Touch 150
+
+A look inspired, in a generic way, by the green phosphor touchscreen computers of 1983. The whole VS Code becomes one phosphor in two brightness levels, and the M80 Console becomes the touch screen: application boxes, soft keys with the counters, and two infrared beams that cross wherever you press.
+
+**Three palettes**, each a look of its own (with a soft version): **A · Emulator** (pure green on black), **B · P31 Phosphor** (the green of the real tube, a little softer) and **C · Real Photo** (blue-green on the gray of the glass).
+
+| Map (`m80.touch.map`) | What it draws |
+|---|---|
+| **Applications** (`applications`) | One box per agent and per tool with its count; an arrow marks the one that is running |
+| **Two panels** (`panels`) | The actions with their time; context window, free tokens and actions per agent |
+| **Touch grid** (`grid`) | A 41 x 27 grid: each action is a touch, one lane per agent, the beams cross on the current one |
+| **1986 windows** (`windows`) | Units A, B and C are the agents, the list is the latest actions, the dialog shows the current one |
+
+| Window beside the Map (`m80.touch.window`) | What it draws |
+|---|---|
+| **Charts** (`charts`) | Pie of what fills the context and bars of actions per tool |
+| **Thermal printer** (`printer`) | Every action printed on paper, with the total and the cost |
+| **Paint** (`paint`) | The pencil draws how long each action took |
+
+Pick the palette, the Map and the window in the M80 Console **Settings** tab, **TOUCH 150** card, or the palette in **M80: Switch look** (group **DOS PC**). The Claude bar shows READY, THINK, EXEC, WAIT (Claude is asking for permission) and ERROR.
+
+## Two DOS PC looks
 
 Two looks inspired, in a generic way, by early-1990s PC software: a windowed X workstation desktop and a floppy disk copy utility. Like the Commodore 64 looks, each one changes **everything at once**: the VS Code theme, the M80 Manifest panel, the Claude status bar, the M80 Console shape, the Map, the window beside the Map and the About screen.
 
@@ -39,42 +60,34 @@ The M80 Manifest panel becomes an application manager window (DV/X) or a khaki c
 
 Pick them in **M80: Switch look** (group **C64**) or in the M80 Console **Settings** tab. All five have a soft version too.
 
-## ★ New: two Claude panels (type on one side, read on the other)
+## ★ New: Claude layouts and ▶ PLAY ⏸ PAUSE ⏹ STOP
 
-Open two Claude Code panels side by side: a narrow one where you type and a wide one where Claude answers. The wide panel hides its own typing box and keeps the M80 bar, so the whole width goes to the answers.
+One Claude conversation, two ways to lay it out. Pick one in the M80 Console, **Settings** tab, **CLAUDE LAYOUT** card (or in VS Code Settings, `m80.claudeLayout`):
 
-**Set it up (once per panel, after opening it):**
-
-1. In the **wide** panel, type `/m80-output`. Its typing box disappears; the M80 bar stays.
-2. In the **narrow** panel, type `/m80-input`. From now on, what you type there is answered in the wide panel.
-
-**Using it:**
-
-| You type in the narrow panel | What happens |
+| Layout | What you see |
 |---|---|
-| Any text | Sent to the wide panel and answered there. The narrow panel shows `Prompt dropped by a hook: sent to the OUTPUT panel` (Claude Code's own wording: the text left this panel on purpose). |
-| Text with pasted images or files | The images go along: they are saved in `.sessions/m80-ponte-anexos/` and Claude in the wide panel opens them. |
-| `/command` | Runs in the narrow panel itself. |
-| `>> /command` | Runs the command in the wide panel, which has no typing box. Example: `>> /reload-plugins`. |
+| **1 · Single window, inverted** | The typing box on top, always visible. Your newest request and its answer right under it; the history below. The box's menus (`/`, `@`, model, `+`, permission mode) open downward. |
+| **3 · Window + motor panel** | Claude's usual order. Right above the typing box, the M80 **current answer** panel: model, effort, time, tools and the last lines being written. |
 
-**Commands:**
+Every feature of Claude's typing box stays as it is in both layouts: text, `/` commands, `@` files, attachments, model and effort, permission mode, Esc, history. Switching opens a **new conversation**: if Claude is working, the switch waits for the answer to finish (nothing is cut), saves everything in the continuity note and the new conversation starts from it. You confirm before it happens and can cancel while it waits.
 
-| Command | What it does |
+In layout 1 the view follows the answer as it is written; while you read the middle of an answer or the history, it stays where you are. Sending a request brings it into view, even from far down the history.
+
+**▶ PLAY ⏸ PAUSE ⏹ STOP** (on the M80 bar, above the typing box):
+
+| Button | What it does |
 |---|---|
-| `/m80-output` | Marks this panel as the OUTPUT panel (answers, M80 bar, no typing box). |
-| `/m80-input` | Marks this panel as the INPUT panel (what you type goes to the OUTPUT panel). |
-| `/m80-panel-reset` | This panel works alone again. In the OUTPUT panel, send it from the INPUT panel: `>> /m80-panel-reset`. |
-| `/m80-diagnostics` | Tests the bridge on this machine (system, `base64`, panel role, motor version) and writes `.sessions/m80-diagnostico.txt`. Every message and attachment is also logged in `.sessions/m80-ponte.log`. |
-
-The panel roles last until the panel is closed or its plugins are reloaded; then type `/m80-output` and `/m80-input` again. Hiding the typing box needs the *Interface look* (Custom UI Style) to be active.
+| ⏸ PAUSE | Cuts the running answer at once (thinking, writing or a tool call) and holds every next action, subagents included, until ▶. Shows what was cut. A background process keeps running: only ⏹ stops it. |
+| ▶ PLAY | Resumes: Claude gets the list of what was cut and continues exactly where it stopped. |
+| ⏹ STOP | Stops everything now: the answer, the subagents and the background tasks. Then reports what was cut in the middle, what already ran (dangerous actions first, marked `!!`) and anything that could not be stopped. The report is also saved in `.sessions/m80-stop.md`. |
 
 ## Themes
 
-Seven retro looks, a z/OS mainframe look, five cyber looks, five Commodore 64 looks, two DOS PC looks and ten modern ones. Every look has an **original** and a **soft** version (same colors, lower contrast for long sessions).
+Seven retro looks, a z/OS mainframe look, five cyber looks, five Commodore 64 looks, two DOS PC looks, the Touch 150 look in three palettes and ten modern ones. Every look has an **original** and a **soft** version (same colors, lower contrast for long sessions).
 
 | Retro | Mainframe and Cyber | Commodore 64 | DOS PC | Modern |
 |---|---|---|---|---|
-| Clipper Summer 87, Turbo Pascal 7, Norton Commander 5, Green Phosphor 5151, dBase III Amber, LapLink White Paper, Quarterdeck Manifest | z/OS SDSF 3270, Neon District, SOC Watch, Red Cell, Zero Trust, Cipher Ledger | C64 Di-Copy, C64 Mach Monitor, C64 Sector Editor, C64 Raster Demo, C64 Drive 1541 | M80 DV/X Workstation, M80 Disk Cockpit 486 | Graphite, Midnight, Daylight, Porcelain, Forest, Dusk, Ember, Ocean, Contrast, Mist |
+| Clipper Summer 87, Turbo Pascal 7, Norton Commander 5, Green Phosphor 5151, dBase III Amber, LapLink White Paper, Quarterdeck Manifest | z/OS SDSF 3270, Neon District, SOC Watch, Red Cell, Zero Trust, Cipher Ledger | C64 Di-Copy, C64 Mach Monitor, C64 Sector Editor, C64 Raster Demo, C64 Drive 1541 | M80 DV/X Workstation, M80 Disk Cockpit 486, M80 Touch 150 (A Emulator, B P31 Phosphor, C Real Photo) | Graphite, Midnight, Daylight, Porcelain, Forest, Dusk, Ember, Ocean, Contrast, Mist |
 
 The switch changes the whole editor, the terminal colors and the M80 Console together.
 
@@ -95,6 +108,7 @@ The mainframe, cyber, Commodore 64 and DOS PC looks go further: each one also br
 | C64 Drive 1541 (light) | The disk and the read head | Drive status | Drive case, floppy labels |
 | M80 DV/X Workstation | Desktop of numbered windows | Eyes and clock | Numbered title bars, Alt menu |
 | M80 Disk Cockpit 486 | Track map and LED marquee | 7-segment counter and meters | Khaki buttons |
+| M80 Touch 150 | Applications, Two panels, Touch grid or 1986 windows | Charts, Thermal printer or Paint | Soft keys in half brightness, the active one inverse |
 
 In **Settings** you can keep the classic Map views instead (**Theme view**), put the Arcade back beside the Map (**Window beside the Map**) and choose whether the Claude Code theme follows the look (**Claude theme**).
 
@@ -168,7 +182,7 @@ On the first run the extension **asks** whether to install these. Nothing is wri
 | **`m80-motor` plugin** | Picks the model and effort per request (simple work on a smaller model, hard work on a larger one), blocks destructive commands (recursive delete at the drive root, `git push --force`, `git reset --hard`, cloud write commands), shows a status bar (state, model, effort, context, cost, time) and guides the compaction summary. Commands: `/m80-mode`, `/m80-status`. |
 | **6 hooks** | Rules enforcement (blocks answers that claim a result without having run anything, blocks commits and deletions you did not ask for), task-completion gate, continuity summary on session start, project setup. |
 | **Project template** | New projects get a folder layout, a `CLAUDE.md` with working rules, three agents (`Explore`, `validador-visual`, `verificador`), the `/m80-cleanup` memory cleanup skill and a Windows pitfalls guide. |
-| **30 Claude themes** | The same looks, for Claude Code's own interface. |
+| **33 Claude themes** | The same looks, for Claude Code's own interface. |
 | **8 IBM VGA fonts** | Px437 and PxPlus IBM VGA/EGA/MDA, for the retro looks. |
 
 Where it writes (all under your user profile): `~/.claude/hooks/m80/`, `~/.claude/themes/`, `~/.claude/m80/` and your user fonts folder (Windows: `%LOCALAPPDATA%MicrosoftWindowsFonts`, registered for your user only; Linux: `~/.local/share/fonts`, followed by `fc-cache`; macOS: `~/Library/Fonts`). It **merges** hooks, the plugin and a local marketplace into `~/.claude/settings.json`, keeps everything that was already there and saves a backup next to it. It runs `claude plugin install m80-motor@m80` through the Claude CLI.
@@ -179,6 +193,22 @@ To remove everything: **M80: Uninstall components**. Your own settings stay. Pro
 
 The installer works on **Windows, Linux and macOS** (tested on Windows and Linux; macOS uses the same code but has not been tested on a real Mac yet). Any **empty** folder where you start a Claude conversation gets the project template, wherever it is (a folder with only `.git`, `.vscode` or system files still counts as empty). A folder that already has files is never touched; to adopt the template there, run `node ~/.claude/hooks/m80/iniciar-projeto.js --adotar <folder>`. The installer needs `node` and the `claude` command on the PATH that VS Code sees. Themes and the console do not need it.
 
+## Router, agents, RTK and Serena
+
+**Model router** (part of `m80-motor`). The model **you** choose always wins: one picked in the model selector or with `/model`, or named in the request ("use opus", "with haiku"). The router only picks when you left the model on the default. Then each request is classified and runs on Sonnet (simple and normal work) or on Opus with high effort (complex work). `/m80-mode` changes this: `auto`, `economico` (always Sonnet low), `normal` (always Sonnet medium), `maximo` (always Opus high) or `fixo` (the router does nothing). `/m80-status` shows the last decision.
+
+**Agents** (copied into new projects by the project template):
+
+| Agent | Model | What it does |
+|---|---|---|
+| `Explore` | Haiku | Searches and reads the code without changing anything. |
+| `validador-visual` | Sonnet | Takes a screenshot of the real screen and rejects visible defects. |
+| `verificador` | Sonnet | Runs the commands that prove, or disprove, that a task is done. |
+
+**RTK** is a separate tool, **not included**. It condenses the output of shell commands, so they use fewer tokens. The installer adds a hook that calls it only when `rtk` is on your PATH; without it nothing changes. Project: [rtk-ai/rtk](https://github.com/rtk-ai/rtk). With RTK installed, the **Savings** tab also shows what it saved.
+
+**Serena** is a third-party Claude Code plugin for code navigation and symbol-level editing. The extension **does not install it**. To add it: `claude plugin install serena@anthropic-plugin-directory` (it needs `uv`).
+
 ## Settings
 
 | Setting | Values |
@@ -186,6 +216,8 @@ The installer works on **Windows, Linux and macOS** (tested on Windows and Linux
 | `m80.monitor.layout` | `sinotico`, `teletexto`, `circuito`, `radar` |
 | `m80.monitor.forma` | `auto`, `manifest`, `fosforo`, `lotus`, `norton`, `moderna`, `sdsf`, `neon`, `soc`, `red`, `zero`, `cipher`, `dicopy`, `machmon`, `sector`, `raster`, `drive1541`, `dvx`, `cockpit` |
 | `m80.monitor.vista` | `tema` (the look's own Map view), `classica` (the layout above) |
+| `m80.touch.map` | `applications`, `panels`, `grid`, `windows` (Touch 150 looks) |
+| `m80.touch.window` | `charts`, `printer`, `paint` (Touch 150 looks) |
 | `m80.monitor.janela` | `tema` (the look's own window), `arcade` |
 | `m80.barra` | `auto` (follows the look) or a fixed Claude bar style; `/m80-bar` in the chat does the same and the most recent choice wins |
 | `m80.barraLateral` | `manifest` (default: the side bar opens on the M80 Manifest panel), `livre` |

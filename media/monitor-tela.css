@@ -950,3 +950,66 @@ body[data-cyber=cockpit] #conteudo { min-height: calc(100vh - 38px); }
 .d-kb .d-kd .s-err { color: #7A0000; }
 .d-poco :is(.s-ok, .s-run) { color: #AAFF00; } .d-poco .s-err { color: #FFAA55; }
 body[data-cyber=cockpit] { background: #AAB296; } /* the console stage of the mockup is khaki (the lattice stays in the VS Code theme and the Manifest) */
+
+/* ---- Touch 150 (approved on 2026-12-21, mockup .code/prototipos/2026-12-21-maquete-hp150.html): the console is the 1983 touch screen.
+   One phosphor in two levels: half brightness for keys, full brightness (inverse) for the active one, 1px boxes, no shadow. ---- */
+body[data-cyber=touch] { --tq-bg: var(--vscode-editor-background); --tq-fg: var(--vscode-editor-foreground); --tq-dim: var(--vscode-editorLineNumber-foreground);
+  background: var(--tq-bg); color: var(--tq-fg); --cy-a1: var(--tq-fg); --cy-a1f: var(--tq-bg); --cy-a2: var(--tq-fg);
+  --mo-card: var(--tq-bg); --mo-bd: var(--tq-dim); --mo-dest: var(--tq-fg); --mo-tit: var(--tq-dim); --mo-titf: var(--tq-bg); --mo-tx: var(--tq-fg); --mo-ac: var(--tq-fg); --mo-acf: var(--tq-bg);
+  --h-fundo: var(--tq-bg); --h-tinta: var(--tq-fg); --h-bt: var(--tq-fg); --h-bt-t: var(--tq-bg); --h-alto: var(--tq-fg); --h-foco: var(--tq-fg); }
+body[data-cyber=touch] .abas { gap: 4px 9px; padding: 5px 10px 4px; background: var(--tq-bg); }
+body[data-cyber=touch] :is(.abas button, .lista button, .cfg-vis .vis, .cfg-linha button, .acoes button, .transporte button, .ef-menu button, .cons-barra button, .b-limpar, .b-enviar, .teclas b, .filapop div) {
+  background: var(--tq-dim); color: var(--tq-bg); border: 0; border-radius: 0; box-shadow: none; }
+body[data-cyber=touch] .abas button { padding: 2px 12px; text-transform: uppercase; }
+body[data-cyber=touch][data-cyber] .abas button .k { color: inherit; }
+body[data-cyber=touch] :is(.abas button.on, .abas button:hover, .lista button.sel, .cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on, .transporte .aovivo) { background: var(--tq-fg); color: var(--tq-bg); }
+body[data-cyber=touch] :is(.lista button .r, .cfg-vis .vis .k, .cfg-vis .vis.on .k) { color: inherit; }
+body[data-cyber=touch] .abas :is(.info, .marca) { align-self: center; }
+@media (min-width: 1601px) { body[data-cyber=touch] .abas .marca { font-size: inherit; } }
+body[data-cyber=touch] .abas :is(.info, .marca, .marca b) { color: var(--tq-fg); opacity: 1; }
+body[data-cyber=touch] button:focus-visible { outline: 2px solid var(--tq-fg); outline-offset: 1px; }
+body[data-cyber=touch] :is(.cartao, .no, .pop, .detalhe, .lista, .cons, .faixa, .saida, .vu, .bios, .ajuda-pop) { background: var(--tq-bg); color: var(--tq-fg); border: 1px solid var(--tq-dim); border-radius: 0; box-shadow: none; }
+body[data-cyber=touch] :is(.no.principal, .no.sel) { border-color: var(--tq-fg); }
+body[data-cyber=touch] :is(.cartao h4, .pop-t, .jobs th) { background: var(--tq-dim); color: var(--tq-bg); border-radius: 0; text-transform: uppercase; }
+body[data-cyber=touch] :is(.no .t, .no .a, .cartao .grande, .pop-a, .pista .lbl, .bios h3, .bios-cab, .elo, .giro, .cfg-cmd b, .kv .v, .kv .k, .pc .ok, .saida .etapa) { color: var(--tq-fg); }
+body[data-cyber=touch] :is(.kv .pt, .pc .av, .no .m) { color: var(--tq-dim); }
+body[data-cyber=touch] .jobs tr.sel td, body[data-cyber=touch] .jobs tr.sel td * { background: var(--tq-fg); color: var(--tq-bg); }
+body[data-cyber=touch] :is(.s-run, .s-ok, .s-wait, .s-err) { color: var(--tq-fg); }
+body[data-cyber=touch] .bios > div { border-right: 1px solid var(--tq-dim); } body[data-cyber=touch] .bios > div:last-child { border-right: 0; }
+body[data-cyber=touch] .bios-pe { background: var(--tq-dim); color: var(--tq-bg); border-top: 0; } body[data-cyber=touch] .bios-pe b { color: var(--tq-bg); text-shadow: none; }
+body[data-cyber=touch] .clip, body[data-cyber=touch] .ferr, body[data-cyber=touch] .mdl { background: var(--tq-dim); color: var(--tq-bg); box-shadow: none; border-radius: 0; text-overflow: clip; }
+body[data-cyber=touch] .ferr.ativa { background: var(--tq-fg); outline: 0; }
+body[data-cyber=touch] :is(.acoes input, .cfg select, .ef-menu select) { background: var(--tq-bg); color: var(--tq-fg); border: 1px solid var(--tq-dim); border-radius: 0; box-shadow: none; }
+/* no color outside the phosphor: meters, notes and marks use the two levels too */
+body[data-cyber=touch] { --cga-azul: var(--tq-dim); --cga-ciano: var(--tq-fg); --cga-verde: var(--tq-fg); --cga-amarelo: var(--tq-fg); --cga-laranja: var(--tq-fg); --cga-vermelho: var(--tq-fg); --cga-magenta: var(--tq-dim); --cga-cinza: var(--tq-dim); --tq-soft: var(--vscode-list-hoverBackground); }
+body[data-cyber=touch] .cartao [style*="color:"] { color: var(--tq-fg) !important; } body[data-cyber=touch] .barra span[style*="#444"] { color: var(--tq-dim) !important; }
+body[data-cyber=touch] .vu i { background: var(--tq-fg) !important; } body[data-cyber=touch] .vu i[style*="#222"] { background: var(--tq-soft) !important; }
+body[data-cyber=touch] .bios-pe .dir { color: var(--tq-bg); }
+body[data-cyber=touch] :is(button.q[data-h], .cfg select, .ajuda-pop, .ajuda-pop .bt) { border-radius: 0; }
+body[data-cyber=touch] .cfg-linha span button { margin: 0 6px 4px 0; }
+/* Map tab: Map, window and log in the mockup proportions (748, 548, 526) */
+body[data-cyber=touch] .mapa-cons:has(.mock-touch) { --mk-h: max(200px, calc(100vh - 52px)); grid-template-columns: minmax(0, 1308fr) minmax(0, 526fr); }
+body[data-cyber=touch] .mapa-cons:has(.mock-touch-arc) { --jogo-w: min(calc((var(--mk-h) - 26px) * 16 / 9 + 6px), 28vw); }
+body[data-cyber=touch] .mapa-cons:has(.mock-touch) .cons { max-height: none; height: var(--mk-h); }
+body[data-cyber=touch] .mapa-cons:has(.mock-touch) .formulario { height: auto; flex: 1; min-height: 0; }
+body[data-cyber=touch] .cons { padding: 9px; font: 16px/20px "PxPlus IBM VGA 8x16", var(--vscode-editor-font-family), monospace; }
+body[data-cyber=touch] .cons-barra { background: var(--tq-bg); display: flex; flex-wrap: wrap; gap: 7px; padding: 0 0 6px; border: 0; }
+body[data-cyber=touch] .cons-barra button { padding: 0 8px; }
+body[data-cyber=touch] .formulario { background: var(--tq-bg); color: var(--tq-fg); padding: 0 !important; font: inherit; }
+body[data-cyber=touch] .formulario .cln { color: var(--tq-fg); line-height: 23px; }
+body[data-cyber=touch] .formulario .cln.tq-l { display: grid; grid-template-columns: 48px 96px minmax(0, 1fr) 62px; }
+body[data-cyber=touch] .formulario .cln.tq-l > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tq-fg); }
+body[data-cyber=touch] .formulario .cln.tq-l > span:is(:nth-child(1), :nth-child(3)) { color: var(--tq-dim); }
+body[data-cyber=touch] .formulario .cln.tq-l > span:nth-child(4) { text-align: right; }
+body[data-cyber=touch] .formulario .cln.tq-l > .cursor { display: none; }
+/* infrared touch: two beams cross where the screen is pressed, with the cell of the 41 x 27 grid */
+.tq-toque { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.tq-toque i { position: absolute; background: var(--vscode-editor-foreground); } .tq-toque i.x { top: 0; bottom: 0; width: 2px; } .tq-toque i.y { left: 0; right: 0; height: 2px; }
+.tq-toque b { position: absolute; padding: 2px 8px; font: 16px/20px "PxPlus IBM VGA 8x16", var(--vscode-editor-font-family), monospace; white-space: nowrap; background: var(--vscode-editor-foreground); color: var(--vscode-editor-background); }
+/* narrow console: the Map, the window and the log one under the other, at a readable size (the tab scrolls) */
+@media (max-width: 1250px) {
+  body[data-cyber=touch] .mapa-cons:has(.mock-touch) { grid-template-columns: minmax(0, 1fr); }
+  body[data-cyber=touch] .mapa-cons:has(.mock-touch) .cons { height: 360px; }
+  .mock.mock-touch, .mock.mock-touch:not(.mock-touch-arc) { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: 370px; grid-auto-rows: 360px; }
+  .mock.mock-touch-arc { grid-auto-rows: auto; }
+}

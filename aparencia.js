@@ -129,6 +129,25 @@ function cssExplorer(v) {
   return css;
 }
 
+// Touch 150: the active tab of the panel and of the side bars in full inverse, as in the approved mockup. Always installed and
+// conditional on the theme class of the workbench, so switching looks needs no restart.
+const K_ABA_TOUCH = ".monaco-workbench[class*='m80-mainframe-themes-touch-'] .pane-composite-part .composite-bar .action-item" + '.checked'.repeat(14); // outweighs the !important rules of the connected tabs
+const K_GRUPO_TOUCH = ".monaco-workbench[class*='m80-mainframe-themes-touch-'] .part.editor .editor-group-container";
+const K_EDITOR_TOUCH = K_GRUPO_TOUCH + ' .tabs-container > .tab' + '.active'.repeat(8);
+// "showTabs": "single": no tabs, only the title of the open editor
+const K_TITULO_TOUCH = K_GRUPO_TOUCH + ' > .title:not(.tabs) .title-label' + '.single-tab'.repeat(4);
+function cssAbaTouch() {
+  return {
+    ".monaco-workbench[class*='m80-mainframe-themes-touch-']": { '--vscode-cornerRadius-large': '0px', '--vscode-cornerRadius-medium': '0px', '--vscode-editorArea-cornerRadius': '0px' },
+    [K_ABA_TOUCH + ':not(.icon) > .active-item-indicator']: { 'background-color': 'var(--vscode-editor-foreground) !important' },
+    [K_ABA_TOUCH + ':not(.icon) > .action-label']: { color: 'var(--vscode-editor-background) !important' },
+    [K_EDITOR_TOUCH + ' > .tab-fill']: { 'background-color': 'var(--vscode-editor-foreground) !important' },
+    [K_TITULO_TOUCH]: { 'background-color': 'var(--vscode-editor-foreground)', flex: '0 1 auto !important', padding: '0 18px !important' },
+    [K_TITULO_TOUCH + ' .label-name, ' + K_TITULO_TOUCH + ' .label-description']: { color: 'var(--vscode-editor-background) !important' },
+    [K_EDITOR_TOUCH + ' .tab-label, ' + K_EDITOR_TOUCH + ' .tab-label *, ' + K_EDITOR_TOUCH + ' .tab-actions .codicon']: { color: 'var(--vscode-editor-background) !important' }
+  };
+}
+
 // Claude panel (webview): square corners, double borders, hard shadow on the retro looks
 function cssWebview(v) {
   const s = comSombra(v);
@@ -140,12 +159,98 @@ function cssWebview(v) {
     "[class*='toolNameText_']": { 'background-color': 'var(--vscode-button-background)', color: 'var(--vscode-button-foreground) !important', padding: '0 7px', 'box-shadow': s ? '4px 3px 0 #000000' : 'none', 'margin-right': '10px !important' },
     "[class*='codeBlockWrapper_'] pre": { background: 'var(--vscode-editorWidget-background) !important', color: 'var(--vscode-editorWidget-foreground) !important', 'border-radius': '0 !important', 'box-shadow': s ? '7px 6px 0 #000000' : 'none', 'margin-right': '10px !important' },
     "[class*='messageInputContainer_']": { 'border-radius': '0 !important' },
-    // OUTPUT panel of the two-panel mode (/m80-output): the m80-motor draws an empty mark colored rgb(1, 2, 3) in its bar;
-    // that panel's typing box is hidden, the bar stays (rule tested on the Claude panel's real DOM, 2026-12-11)
-    "[class*='inputContainer_']:has([data-engine-site=\"AbovePrompt\"] [style*=\"rgb(1, 2, 3)\"]) > div:has([class*='inputWrapper_'])": { display: 'none !important' },
-    "[class*='inputContainer_']:has([class*='messageInputContainer_'])": { border: '3px double var(--vscode-focusBorder) !important', 'border-radius': '0 !important', 'box-shadow': s ? '8px 8px 0 #000000 !important' : 'none !important' }
+    "[class*='inputContainer_']:has([class*='messageInputContainer_'])": { border: '3px double var(--vscode-focusBorder) !important', 'border-radius': '0 !important', 'box-shadow': s ? '8px 8px 0 #000000 !important' : 'none !important' },
+    ...cssTouch(),
+    ...cssLayoutClaude(),
+    ...cssBotoesControle()
   };
 }
+
+// Touch 150 (mockup 2026-12-21-maquete-hp150.html): the request in a 1px box, half-brightness tool chips, thin frames, no shadow.
+// Always installed and only acts while the active theme is a Touch 150 one (the body of the webview carries the theme name),
+// so switching looks needs no reload. The colors come from the theme: the same rules serve the three palettes.
+const K_TOUCH = "body:is([data-vscode-theme-id*='Touch 150'], [data-vscode-theme-name*='Touch 150'])";
+function cssTouch() {
+  const K = K_TOUCH, fg = 'var(--vscode-editor-foreground)', bg = 'var(--vscode-editor-background)', meio = 'var(--vscode-editorLineNumber-foreground)';
+  return {
+    [K + " [class*='userMessage_']"]: { background: bg + ' !important', color: fg + ' !important', border: '1px solid ' + fg + ' !important', 'box-shadow': 'none !important', padding: '5px 14px !important' },
+    [K + " [class*='timelineMessage_']::before"]: { 'background-color': meio + ' !important', 'box-shadow': 'none !important' },
+    [K + " [class*='timelineMessage_'][class*='message_'][class*='dotProgress_'][class*='dotProgress_']::before"]: { background: fg + ' !important', 'background-color': fg + ' !important' },
+    [K + " [class*='toolNameText_']"]: { 'background-color': meio, color: bg + ' !important', padding: '0 8px', 'box-shadow': 'none' },
+    [K + " [class*='toolNameText_'] *"]: { color: bg + ' !important', opacity: '1 !important' },
+    [K + " [class*='agentsPill_'] [class*='dot_']"]: { 'background-color': fg + ' !important', color: fg + ' !important' },
+    [K + " [class*='codeBlockWrapper_'] pre"]: { background: bg + ' !important', color: fg + ' !important', border: '1px solid ' + meio + ' !important', 'box-shadow': 'none' },
+    // the frame goes only around the typing box, not around the whole dock (band + box), which matches the same class name
+    [K + " [class*='inputContainer_']:has([class*='messageInputContainer_'])"]: { border: '2px solid ' + fg + ' !important', background: bg + ' !important', 'box-shadow': 'none !important' },
+    [K + " [class*='chatContainer_'] > [class*='inputContainer_']:has([class*='messageInputContainer_'])"]: { border: '0 !important' },
+    [K + " [class*='sendButton_']"]: { 'background-color': fg + ' !important', color: bg + ' !important', 'border-radius': '0 !important' },
+    [K + " [class*='sendButton_'] svg *"]: { fill: bg + ' !important', color: bg + ' !important' },
+    [K + " [class*='messageInputContainer_']::after"]: { 'background-image': 'none !important' },
+    [K + " [class*='abovePrompt_'] [class*='marked_']"]: { 'border-color': meio + ' !important', 'border-radius': '0 !important' },
+    [K + " [class*='abovePrompt_'] [class*='band_']"]: { 'border-radius': '0 !important' },
+    [K + " [class*='permissionRequestContainer_']"]: { background: bg + ' !important', border: '4px double ' + fg + ' !important', 'border-radius': '0 !important', 'box-shadow': 'none !important' },
+    [K + " [class*='permissionRequestInput_'], " + K + " [class*='rejectMessageInput_']"]: { background: bg + ' !important', 'border-color': meio + ' !important' },
+    [K + " [class*='toolBody_']"]: { background: bg + ' !important', 'border-color': meio + ' !important' },
+    [K + " [class*='spinnerRow_'] [class*='icon_'], " + K + " [class*='spinnerRow_'] [class*='icon_'] svg *"]: { color: fg + ' !important', fill: fg + ' !important' }
+  };
+}
+
+// Claude layout 1 · Single window, inverted (plan 2026-12-19). Proven on the real webview of claude-code 2.1.353
+// (.scripts/testar-forma1.js + lab with the real index.js/index.css, 2026-12-19). It is always installed and only acts while
+// the m80-motor draws its invisible mark (color #010204 = rgb(1, 2, 4)) in the AbovePrompt band, so the switch needs no reload.
+// The chat container scrolls; the typing box sticks on top with an opaque backdrop; the turns are drawn newest first;
+// the spacer kept for the box at the bottom goes to 0; the request is not pinned while the round scrolls;
+// the box's menus and tips (/ commands, @ files, model, +, permission mode, mic, rating banner) open downward.
+const MARCA_FORMA1 = 'rgb(1, 2, 4)';
+const MARCA_SALTO = 'rgb(1, 2, 5)';
+const K_FORMA1 = "[class*='chatContainer_']:has(> [class*='inputContainer_'] [data-engine-site=\"AbovePrompt\"] [style*=\"" + MARCA_FORMA1 + "\"])";
+function cssLayoutClaude() {
+  const K = K_FORMA1;
+  const I = K + " > [class*='inputContainer_']";
+  const M = K + " > [class*='messagesContainer_']";
+  const r = {};
+  // the view follows the answer as it is written (2026-12-20 bug: it did not scroll by itself): the chat container snaps
+  // (proximity) to the end of the Claude 'tail' row, which is moved right after the newest round; a small target is
+  // re-snapped by the browser as the answer above it grows. Reading the middle of the answer or the history: no snap.
+  r[K] = { 'overflow-y': 'auto !important', 'overflow-x': 'hidden !important', 'scroll-snap-type': 'y proximity !important', isolation: 'isolate' };
+  // for an instant after a round starts the motor also draws MARCA_SALTO: mandatory snap brings the new request into view
+  // even when the history was scrolled, then the scroll is free again
+  r[K + ":has(> [class*='inputContainer_'] [data-engine-site=\"AbovePrompt\"] [style*=\"" + MARCA_SALTO + "\"])"] = { 'scroll-snap-type': 'y mandatory !important' };
+  r[I] = { position: 'sticky !important', 'z-index': '10', top: '0 !important', bottom: 'auto !important', left: 'auto !important', right: 'auto !important', order: '-1', 'flex-shrink': '0', margin: '8px auto 6px !important', width: 'calc(100% - 32px)', 'background-color': 'var(--app-primary-background) !important' };
+  r[I + '::before'] = { content: "''", position: 'absolute', left: '-100vmax', right: '-100vmax', top: '-100vmax', bottom: '-6px', background: 'var(--app-primary-background)', 'z-index': '-1', 'pointer-events': 'none' };
+  r[K + " > [class*='messageGradient_']"] = { display: 'none !important' };
+  // display: the new look of Claude Code (claudeCode.newLook) makes this container a block, and a block ignores column-reverse
+  // and order (2026-12-20 bug: the rounds were not inverted on the real screen)
+  r[M] = { display: 'flex !important', overflow: 'visible !important', flex: '0 0 auto !important', 'flex-direction': 'column-reverse !important', 'justify-content': 'flex-end !important', 'padding-top': '4px !important', 'padding-bottom': '24px !important' };
+  // the newest round is the one right before the tail; the tail (Claude's spinner row) is drawn right after it, not above it
+  r[M + " > [class*='turn_']:has(+ [class*='tail_'])"] = { order: '2 !important' };
+  r[M + " > [class*='tail_']"] = { display: 'flex !important', 'flex-direction': 'column !important', order: '1 !important', 'scroll-snap-align': 'end !important', 'min-height': '1px' };
+  r[M + " > [class*='tail_'] > div:has(> [data-chat-end])"] = { height: '0 !important', 'min-height': '0 !important' };
+  // the request is not pinned here: the box above has a variable height and the new look draws the pinned request with no
+  // background, so it covered the answer (2026-12-20 bug); it stays in its place, at the start of its round
+  r[M + " [class*='stickyHeader_']"] = { position: 'relative !important', top: 'auto !important' };
+  // new look: a submenu (flyout_) is placed by Claude itself; the other menus are sized for the room ABOVE the box, so here
+  // they get the room below it (--menu-view = bottom of the box + 51px, written by Claude) and lose the upward shift
+  r[I + " [class*='menuPopup_']:not([class*='flyout_'])"] = { translate: 'none !important', 'max-height': 'min(32em, max(9em, calc(100vh - var(--menu-view, 195px) - 8px))) !important' };
+  r[I + " :is([class*='menuPopup_']:not([class*='flyout_']), [class*='micTooltip_'], [class*='banner_'], [class*='host_'] > [class*='popup_'])"] = { top: '100% !important', bottom: 'auto !important', 'margin-top': '8px !important', 'margin-bottom': '0 !important' };
+  return r;
+}
+// ▶ ⏸ ⏹ of the m80-motor (AbovePrompt band): the same exact colors on every theme. The Claude panel draws a plugin Button
+// as <button data-press-key="<key>"> with the label only (the color of a Text child does not reach it), so the color is set
+// here: ▶ green, ⏸ yellow, ⏹ red; an inactive button (dimColor) keeps its color at half strength.
+const CORES_CONTROLE = { 'm80-play': '#22C55E', 'm80-pause': '#FACC15', 'm80-stop': '#EF4444' };
+function cssBotoesControle() {
+  const r = {};
+  for (const [k, cor] of Object.entries(CORES_CONTROLE)) {
+    r["[data-engine-site=\"AbovePrompt\"] button[data-press-key=\"" + k + "\"]"] = { color: cor + ' !important', 'font-weight': 'bold' };
+    r["[data-engine-site=\"AbovePrompt\"] button[class*='buttonDim_'][data-press-key=\"" + k + "\"]"] = { opacity: '0.5' };
+  }
+  return r;
+}
+// selectors M80 wrote in earlier versions and no longer writes: removed from the setting on the next write
+const SELETORES_WEBVIEW_ANTIGOS = ["[class*='inputContainer_']:has([data-engine-site=\"AbovePrompt\"] [style*=\"rgb(1, 2, 3)\"]) > div:has([class*='inputWrapper_'])",
+  // 1.26.0 to 1.26.2: the menus rule without the flyout exception
+  K_FORMA1 + " > [class*='inputContainer_'] :is([class*='menuPopup_'], [class*='micTooltip_'], [class*='banner_'], [class*='host_'] > [class*='popup_'])"];
 const SELETORES_WEBVIEW = Object.keys(cssWebview({ moderno: true }));
 
 // interface font: the look's font (IBM on the retro looks), always with a monospace fallback
@@ -161,8 +266,8 @@ function mesclar(atual, novo, ehNossa) {
   for (const [k, val] of Object.entries(atual || {})) if (!ehNossa(k)) fora[k] = val;
   return Object.assign(fora, novo);
 }
-const nossaExplorer = k => k.startsWith('.explorer-folders-view') || SELETORES_EXPLORER_FORA.includes(k);
-const nossaWebview = k => SELETORES_WEBVIEW.includes(k);
+const nossaExplorer = k => k.startsWith('.explorer-folders-view') || k.startsWith(K_ABA_TOUCH) || k.startsWith(K_GRUPO_TOUCH) || SELETORES_EXPLORER_FORA.includes(k);
+const nossaWebview = k => SELETORES_WEBVIEW.includes(k) || SELETORES_WEBVIEW_ANTIGOS.includes(k);
 
 // which look the interface CSS is built from: the Manifest one (default) or the active look ("tema")
 const baseDoModo = (modo, v) => modo === 'tema' ? v : MANIFEST;
@@ -172,7 +277,7 @@ function configuracao(v, atual = {}) {
     'custom-ui-style.font.sansSerif': fonteUI(v),
     'custom-ui-style.font.monospace': fonteUI(v),
     'custom-ui-style.webview.enable': true,
-    'custom-ui-style.stylesheet': mesclar(atual['custom-ui-style.stylesheet'], cssExplorer(v), nossaExplorer),
+    'custom-ui-style.stylesheet': mesclar(atual['custom-ui-style.stylesheet'], { ...cssExplorer(v), ...cssAbaTouch() }, nossaExplorer),
     'custom-ui-style.webview.stylesheet': mesclar(atual['custom-ui-style.webview.stylesheet'], cssWebview(v), nossaWebview)
   };
 }
@@ -180,7 +285,7 @@ function configuracao(v, atual = {}) {
 // VS Code layer: writes only what changed (each change makes Custom UI Style ask for a reload)
 async function aplicarAparencia(vscode, v, estado) {
   const modo = vscode.workspace.getConfiguration('m80').get('aparencia', 'manifest');
-  if (!v || modo === 'desligada') return false;
+  if (!v || modo === 'desligada') return aplicarSoLayout(vscode);
   v = baseDoModo(modo, v);
   // no check that Custom UI Style is running: it is installed with M80 (extensionDependencies), and in Restricted Mode VS Code
   // keeps it off in that window; the settings written now take effect in the first window where it runs
@@ -202,4 +307,21 @@ async function aplicarAparencia(vscode, v, estado) {
   return mudou;
 }
 
-module.exports = { prefixoC64, aplicarAparencia, configuracao, baseDoModo, MANIFEST, cssExplorer, cssWebview, fonteUI, corPasta, tinta, EXT_CUSTOM_UI, PASTAS };
+// look off (or a theme that is not an M80 look): only the Claude layout rules are kept in the Claude panel
+async function aplicarSoLayout(vscode) {
+  const cfg = vscode.workspace.getConfiguration();
+  const atual = cfg.get('custom-ui-style.webview.stylesheet') || {};
+  const fora = {}; for (const [k, val] of Object.entries(atual)) if (!SELETORES_WEBVIEW_ANTIGOS.includes(k) && !SELETORES_LAYOUT.includes(k)) fora[k] = val;
+  const novo = Object.assign(fora, cssLayoutClaude(), cssBotoesControle());
+  let mudou = false;
+  try {
+    if (cfg.get('custom-ui-style.webview.enable') !== true) { await cfg.update('custom-ui-style.webview.enable', true, vscode.ConfigurationTarget.Global); mudou = true; }
+    if (JSON.stringify(atual) !== JSON.stringify(novo)) { await cfg.update('custom-ui-style.webview.stylesheet', novo, vscode.ConfigurationTarget.Global); mudou = true; }
+  } catch { /* Custom UI Style off (Restricted Mode): the next attempt writes it */ }
+  // same as the look: Custom UI Style injects the new CSS on its reload (asks for the restart once)
+  if (mudou) { try { await vscode.commands.executeCommand('custom-ui-style.reload'); } catch { /* next time */ } }
+  return mudou;
+}
+const SELETORES_LAYOUT = [...Object.keys(cssLayoutClaude()), ...Object.keys(cssBotoesControle())];
+
+module.exports = { cssAbaTouch, cssLayoutClaude, MARCA_SALTO, cssBotoesControle, CORES_CONTROLE, MARCA_FORMA1, prefixoC64, aplicarAparencia, configuracao, baseDoModo, MANIFEST, cssExplorer, cssWebview, fonteUI, corPasta, tinta, EXT_CUSTOM_UI, PASTAS };

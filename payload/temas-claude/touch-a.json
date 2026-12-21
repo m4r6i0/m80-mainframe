@@ -1,0 +1,20 @@
+{
+  "name": "Touch 150 A Emulator",
+  "base": "dark",
+  "overrides": {
+    "claude": "#34FF33",
+    "claudeShimmer": "#A8FFA7",
+    "text": "#34FF33",
+    "inactive": "#21A420",
+    "subtle": "#21A420",
+    "promptBorder": "#21A420",
+    "permission": "#34FF33",
+    "suggestion": "#34FF33",
+    "success": "#22C55E",
+    "error": "#EF4444",
+    "warning": "#FACC15",
+    "diffAdded": "#0F4B0F",
+    "diffRemoved": "#0A2A0A",
+    "userMessageBackground": "#0A2A0A"
+  }
+}

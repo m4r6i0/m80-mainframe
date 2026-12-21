@@ -425,6 +425,30 @@ const VISUAIS = [
   }
 ];
 
+// ---------- Touch 150: one look, three palettes ----------
+// 2026-12-21: approved by the user, mockup .code/prototipos/2026-12-21-maquete-hp150.html (the palettes A, B and C are picked in the look).
+// Two brightness levels of the green phosphor, as on the machine of 1983: fg = full brightness, dim = half brightness, soft = the glow
+// behind a hover or a selection. touchui marks the look (Map, console, menu); everything else is derived from those four colors.
+const TOUCH = [
+  { l: 'A', id: 'touch-a', nome: 'Emulator', info: 'pure green on black, the exact colors of the emulator', bg: '#000000', fg: '#34FF33', dim: '#21A420', soft: '#0A2A0A' },
+  { l: 'B', id: 'touch-b', nome: 'P31 Phosphor', info: 'the green of the real tube, a little softer', bg: '#050A06', fg: '#33FF66', dim: '#21A442', soft: '#0C2413' },
+  { l: 'C', id: 'touch-c', nome: 'Real Photo', info: 'the sea green of the photo of the machine, gray glass', bg: '#10181C', fg: '#5CF2A8', dim: '#3FA878', soft: '#1A2C2C' }
+];
+const ansiFosforo = p => Object.fromEntries(['Black', 'Red', 'Green', 'Yellow', 'Blue', 'Magenta', 'Cyan', 'White'].flatMap(n => [
+  ['terminal.ansi' + n, n === 'Black' ? p.bg : n === 'White' ? p.fg : p.dim], ['terminal.ansiBright' + n, n === 'Black' ? p.dim : p.fg]]));
+VISUAIS.push(...TOUCH.map(p => ({
+  id: p.id, tecla: '', rotulo: 'TOUCH 150', nome: 'M80 Touch 150 ' + p.l + ' ' + p.nome, exibir: 'M80 Touch 150 · Palette ' + p.l + ' · ' + p.nome, dos: true,
+  touchui: { bg: p.bg, fg: p.fg, dim: p.dim, soft: p.soft },
+  descricao: 'Green phosphor touchscreen of 1983, application boxes and soft keys: ' + p.info,
+  tipo: 'dark', fonte: 'PxPlus IBM VGA 8x16', cursor: 'underline', piscar: 'blink', neutroSuave: p.soft, ansi: ansiFosforo(p),
+  c: {
+    bg: p.bg, fg: p.fg, kw: p.fg, str: p.fg, num: p.fg, cm: p.dim, fn: p.fg, type: p.fg, sel: p.soft, cur: p.fg, lineNo: p.dim,
+    title: [p.dim, p.bg], menu: [p.dim, p.bg], menuSel: [p.fg, p.bg], status: [p.dim, p.bg], side: [p.bg, p.fg], sideHead: [p.bg, p.dim],
+    listSel: [p.fg, p.bg], listIn: [p.dim, p.bg], hover: p.soft, tabs: p.bg, tabAct: [p.fg, p.bg], tabIn: [p.bg, p.dim],
+    border: p.dim, focus: p.fg, input: [p.bg, p.fg], widget: [p.bg, p.fg], panel: p.bg, term: [p.bg, p.fg], activity: [p.bg, p.fg]
+  }
+})));
+
 // ---------- modern themes (no 80s reference) ----------
 // Mockup approved on 2026-11-22. Each theme is defined by a few base colors and converted to the same
 // structure as the retro looks (v.c), so the generator, the soft variant and the menu treat them all alike.

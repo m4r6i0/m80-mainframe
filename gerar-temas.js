@@ -162,7 +162,35 @@ function cores(v) {
     'editorWarning.foreground': claro ? '#5A2D00' : '#FFFF55',
     'editorInfo.foreground': claro ? '#0000AA' : '#55FFFF',
     'minimap.background': c.bg,
-    ...(v.ansi || CGA_ANSI)
+    ...(v.ansi || CGA_ANSI),
+    ...(v.touchui ? coresFosforo(c) : {})
+  };
+}
+
+// Touch 150: everything in the two levels of the phosphor. Inverse video for what is active (tab, panel, icon), half brightness for the
+// rest; no red, yellow or blue anywhere. c.status[0] = half brightness, c.fg = full brightness, c.sel = glow, c.bg = screen.
+function coresFosforo(c) {
+  const fg = c.fg, bg = c.bg, dim = c.status[0], soft = c.sel;
+  return {
+    'statusBarItem.hoverBackground': fg, 'statusBarItem.hoverForeground': bg, 'button.hoverBackground': fg,
+    'statusBar.debuggingBackground': fg, 'statusBar.debuggingForeground': bg,
+    'activityBar.foreground': bg, 'activityBar.activeBackground': fg, 'activityBar.inactiveForeground': dim, 'activityBarTop.foreground': bg, 'activityBarTop.activeBackground': fg, 'activityBarTop.inactiveForeground': dim,
+    'modernActivityBar.activeBackground': fg, 'modernActivityBar.activeForeground': bg, 'modernActivityBarItem.activeBackground': fg, 'modernActivityBarItem.activeForeground': bg,
+    'modernActivityBar.hoverBackground': soft, 'modernActivityBar.hoverForeground': fg, 'modernActivityBarItem.hoverBackground': soft, 'modernActivityBarItem.hoverForeground': fg,
+    // VS Code with connected tabs paints the active panel tab with the panel background: the text must stay readable there
+    'modernTab.activeBackground': soft, 'modernTab.activeForeground': fg, 'list.focusHighlightForeground': bg, 'modernTab.hoverBackground': soft, 'modernTab.hoverForeground': fg,
+    // with "showTabs": "single" the title takes tab.activeForeground over the editor background
+    'tab.activeBackground': soft, 'tab.activeForeground': fg,
+    'modernEditorTab.activeBackground': soft, 'modernEditorTab.activeForeground': fg, 'modernEditorTab.activeHoverBackground': soft,
+    'modernEditorTab.hoverBackground': soft, 'modernEditorTab.hoverForeground': fg,
+    'editor.findMatchBackground': dim, 'editor.selectionBackground': soft, 'editor.lineHighlightBackground': bg,
+    'gitDecoration.modifiedResourceForeground': fg, 'gitDecoration.untrackedResourceForeground': dim, 'gitDecoration.deletedResourceForeground': dim,
+    'gitDecoration.addedResourceForeground': fg, 'gitDecoration.ignoredResourceForeground': dim, 'gitDecoration.stageModifiedResourceForeground': fg, 'gitDecoration.conflictingResourceForeground': fg,
+    'errorForeground': fg, 'editorError.foreground': fg, 'editorWarning.foreground': dim, 'editorInfo.foreground': dim, 'list.errorForeground': fg, 'list.warningForeground': dim,
+    'problemsErrorIcon.foreground': fg, 'problemsWarningIcon.foreground': dim, 'problemsInfoIcon.foreground': dim, 'descriptionForeground': dim, 'icon.foreground': fg,
+    'editorGutter.addedBackground': fg, 'editorGutter.modifiedBackground': dim, 'editorGutter.deletedBackground': dim,
+    'diffEditor.insertedTextBackground': dim + '55', 'diffEditor.removedTextBackground': soft, 'diffEditor.insertedLineBackground': soft, 'diffEditor.removedLineBackground': bg,
+    'progressBar.background': fg, 'charts.foreground': fg, 'textPreformat.background': soft, 'textCodeBlock.background': bg, 'textBlockQuote.background': soft
   };
 }
 
@@ -180,8 +208,8 @@ function tokens(v) {
     { scope: ['entity.other.attribute-name'], settings: { foreground: c.fn } },
     { scope: ['markup.bold'], settings: { fontStyle: 'bold' } },
     { scope: ['markup.italic', 'emphasis'], settings: { fontStyle: '' } },
-    { scope: ['markup.inserted'], settings: { foreground: v.tipo === 'light' ? '#00AA00' : '#55FF55' } },
-    { scope: ['markup.deleted', 'invalid'], settings: { foreground: v.tipo === 'light' ? '#AA0000' : '#FF5555' } }
+    { scope: ['markup.inserted'], settings: { foreground: v.touchui ? c.fg : v.tipo === 'light' ? '#00AA00' : '#55FF55' } },
+    { scope: ['markup.deleted', 'invalid'], settings: { foreground: v.touchui ? c.cm : v.tipo === 'light' ? '#AA0000' : '#FF5555' } }
   ];
 }
 

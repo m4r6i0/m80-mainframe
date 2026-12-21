@@ -1,0 +1,20 @@
+{
+  "name": "Touch 150 C Real Photo",
+  "base": "dark",
+  "overrides": {
+    "claude": "#5CF2A8",
+    "claudeShimmer": "#BCFADB",
+    "text": "#5CF2A8",
+    "inactive": "#3FA878",
+    "subtle": "#3FA878",
+    "promptBorder": "#3FA878",
+    "permission": "#5CF2A8",
+    "suggestion": "#5CF2A8",
+    "success": "#22C55E",
+    "error": "#EF4444",
+    "warning": "#FACC15",
+    "diffAdded": "#245743",
+    "diffRemoved": "#1A2C2C",
+    "userMessageBackground": "#1A2C2C"
+  }
+}

@@ -11,7 +11,6 @@ const path = require('path');
 const { lerEntrada, registrar } = require('./m80-comum');
 
 const VALIDADE_MS = 24 * 60 * 60 * 1000;
-const JANELA_PAINEIS_MS = 3 * 60 * 1000;
 
 function lerJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } }
 
@@ -41,9 +40,8 @@ function principal() {
   let motivo;
   if (origem === 'compact') {
     motivo = 'the conversation was just compacted; the note below is the state of the work before the compaction';
-  } else if ((estado.pendente && Date.now() - (estado.criada || 0) < VALIDADE_MS)
-    // two-panel setup (2026-12-12): INPUT and OUTPUT start seconds apart; both get the note for 3 min after the first took it
-    || (!estado.pendente && estado.consumida && Date.now() - estado.consumida < JANELA_PAINEIS_MS)) {
+  } else if (estado.pendente && Date.now() - (estado.criada || 0) < VALIDADE_MS) {
+    // one conversation takes the note, once (the two-panel window of 2026-12-12 is gone with the two-panel mode)
     motivo = 'this conversation continues the work of an earlier conversation that handed over near the context limit';
   } else {
     return;

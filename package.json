@@ -2,7 +2,7 @@
   "name": "m80-mainframe",
   "displayName": "M80 Mainframe",
   "description": "Retro 80s and modern VS Code themes, a live console for Claude Code (map, arcade, costs, context) and a one-click installer for the M80 Claude Code components. Windows.",
-  "version": "1.25.0",
+  "version": "1.27.2",
   "publisher": "m80-mainframe-id",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -151,6 +151,21 @@
         "label": "M80 Disk Cockpit 486",
         "uiTheme": "vs-dark",
         "path": "./themes/cockpit.json"
+      },
+      {
+        "label": "M80 Touch 150 A Emulator",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-a.json"
+      },
+      {
+        "label": "M80 Touch 150 B P31 Phosphor",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-b.json"
+      },
+      {
+        "label": "M80 Touch 150 C Real Photo",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-c.json"
       },
       {
         "label": "M80 Graphite",
@@ -303,6 +318,21 @@
         "path": "./themes/cockpit-suave.json"
       },
       {
+        "label": "M80 Touch 150 A Emulator Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-a-suave.json"
+      },
+      {
+        "label": "M80 Touch 150 B P31 Phosphor Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-b-suave.json"
+      },
+      {
+        "label": "M80 Touch 150 C Real Photo Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-c-suave.json"
+      },
+      {
         "label": "M80 Graphite Soft",
         "uiTheme": "vs-dark",
         "path": "./themes/graphite-suave.json"
@@ -419,12 +449,12 @@
         "title": "M80: Rotate to a new conversation"
       },
       {
-        "command": "m80.claudePanels.choose",
-        "title": "M80: Choose Claude panel layout"
+        "command": "m80.claudeLayout.inverted",
+        "title": "M80: Claude layout 1 · Single window, inverted (new conversation)"
       },
       {
-        "command": "m80.claudePanels.setup",
-        "title": "M80: Set up two Claude panels"
+        "command": "m80.claudeLayout.motorPanel",
+        "title": "M80: Claude layout 3 · Window + motor panel (new conversation)"
       }
     ],
     "keybindings": [
@@ -485,18 +515,18 @@
           "default": "manifest",
           "description": "Last M80 look applied (written by the extension)."
         },
-        "m80.claudePanels": {
+        "m80.claudeLayout": {
           "type": "string",
           "enum": [
-            "twoPanels",
-            "traditional"
+            "inverted",
+            "motorPanel"
           ],
-          "default": "twoPanels",
+          "default": "motorPanel",
           "enumDescriptions": [
-            "Two panels: the left Claude panel is for typing (INPUT), the right one shows the answers and the M80 bar (OUTPUT). A new conversation takes over by itself.",
-            "Traditional: one Claude panel, as VS Code ships it."
+            "1 · Single window, inverted: the typing box on top, the newest request and its answer right under it, the history below.",
+            "3 · Window + motor panel: Claude's usual order, with the M80 \"current answer\" panel right above the typing box."
           ],
-          "description": "Claude panel layout. Asked once after install; change it here any time."
+          "description": "Claude layout. Switching opens a new conversation: what is running finishes first and everything is saved in the continuity note."
         },
         "m80.rotacao": {
           "type": "string",
@@ -599,7 +629,8 @@
             "raster",
             "drive1541",
             "dvx",
-            "cockpit"
+            "cockpit",
+            "touch"
           ],
           "enumDescriptions": [
             "Automatic: picks from the theme colors (M80 looks have their own shape)",
@@ -620,7 +651,8 @@
             "C64 Raster Demo: tabs over raster bars, the active one gets the bright bar (used by the C64 Raster Demo theme)",
             "C64 Drive 1541: drive panel, tabs as floppy labels, beige case (used by the C64 Drive 1541 theme)",
             "DV/X Workstation: X desktop with numbered windows, the tabs as numbered title bars and Alt for the menu (used by the DV/X Workstation theme)",
-            "Disk Cockpit 486: khaki embossed panels, the tabs as khaki buttons with the underlined letter, the active one sunk (used by the Disk Cockpit 486 theme)"
+            "Disk Cockpit 486: khaki embossed panels, the tabs as khaki buttons with the underlined letter, the active one sunk (used by the Disk Cockpit 486 theme)",
+            "Touch 150: two levels of green phosphor, application boxes, soft keys and the crossing beams of the touchscreen (used by the Touch 150 themes)"
           ],
           "default": "auto",
           "description": "Shape of the M80 Console interface. Colors always come from the active theme."
@@ -650,7 +682,8 @@
             "raster",
             "drive1541",
             "dvx",
-            "cockpit"
+            "cockpit",
+            "touch"
           ],
           "default": "auto",
           "description": "Claude bar (EXEC / model / CTX above the message box): auto follows the look; any other value keeps that bar in every look. /m80-bar in the chat does the same; the most recent choice wins."
@@ -721,6 +754,38 @@
           ],
           "default": "tema",
           "description": "Map view for themes that bring their own view."
+        },
+        "m80.touch.map": {
+          "type": "string",
+          "enum": [
+            "applications",
+            "panels",
+            "grid",
+            "windows"
+          ],
+          "enumDescriptions": [
+            "Applications: one box per agent and per tool, the arrow over the one running",
+            "Two panels: the list of actions with their times, status and agents beside it",
+            "Touch grid: one column per action, one lane per agent, the beams cross on the current action",
+            "Windows of 1986: the agents as drives A, B and C, the current action in a dialog box"
+          ],
+          "default": "applications",
+          "description": "Map of the Touch 150 look."
+        },
+        "m80.touch.window": {
+          "type": "string",
+          "enum": [
+            "charts",
+            "printer",
+            "paint"
+          ],
+          "enumDescriptions": [
+            "Charts: the context as a pie and the actions by tool as bars",
+            "Thermal printer: every action printed on the paper, with total and cost",
+            "Paint: the pencil draws the time of each action"
+          ],
+          "default": "charts",
+          "description": "Window beside the Map in the Touch 150 look. The Arcade stays available in Window beside the Map (m80.monitor.janela)."
         },
         "m80.efeitos.animar": {
           "type": "string",

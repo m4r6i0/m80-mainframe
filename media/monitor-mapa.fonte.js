@@ -11,7 +11,7 @@ let T = TEMAS.manifest, anima = true; // P (effect palette) is declared in the s
 
 // ---------- theme from VS Code ----------
 // M80 visual → shape; any other theme → automatic shape (configurable in m80.monitor.forma)
-const FORMA_FORCADA = [[/SDSF 3270/i, 'sdsf'], [/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541'], [/DV\/X Workstation/i, 'dvx'], [/Disk Cockpit 486/i, 'cockpit']];
+const FORMA_FORCADA = [[/SDSF 3270/i, 'sdsf'], [/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541'], [/DV\/X Workstation/i, 'dvx'], [/Disk Cockpit 486/i, 'cockpit'], [/Touch 150/i, 'touch']];
 const FORMA_DO_VISUAL = [[/SDSF 3270/i, 'sdsf'], [/^M80 (Graphite|Midnight|Daylight|Porcelain|Forest|Dusk|Ember|Ocean|Contrast|Mist)/i, 'moderna'], [/clipper|manifest/i, 'manifest'], [/turbo|norton/i, 'norton'], [/phosphor|fosforo|f[oó]sforo|amber|ambar|âmbar/i, 'fosforo'], [/laplink/i, 'lotus']];
 function corCss(nome) {
   let v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
@@ -43,6 +43,8 @@ function temaDoVSCode(nomeTema, formaPedida) {
   if (t.forma === 'moderna') t.a = TEMAS.manifest.a.slice();
   // SDSF 3270: black screen, the 7 colors of the terminal; the frame follows the VS Code colors of the theme (normal or soft)
   if (CY_PAL[t.forma]) { const p = CY_PAL[t.forma]; Object.assign(t, { painel: p.panel, tela: p.deep, barra: p.bar, barraT: p.fg, a: [p.a3, p.good, p.a2, p.a1, p.bad, p.mu], p1: p.panel, p2: p.bar, pt: p.fg, furo: p.mu, sombra: '#000000' }); }
+  // Touch 150: two levels of the same phosphor, taken from the theme (three palettes, normal or soft)
+  if (t.forma === 'touch') { const meio = corCss('--vscode-editorLineNumber-foreground') || mix(tinta, fundo, .4); Object.assign(t, { painel: fundo, tela: fundo, barra: meio, barraT: fundo, a: Array(6).fill(tinta), p1: fundo, p2: fundo, pt: tinta, furo: meio, sombra: '#000000' }); }
   if (t.forma === 'sdsf') Object.assign(t, { painel: fundo, tela: '#000000', barra: fundo, barraT: tinta, a: ['#FFE64D', '#3CF53C', '#6F8CFF', '#FF72D0', '#FF4040', '#3BE6E6'], p1: fundo, p2: fundo, pt: tinta, furo: tinta, sombra: '#000000' });
   t.nome = (nomeTema || 'active theme') + ' · ' + t.forma;
   return t;
@@ -65,7 +67,7 @@ function aplicarTema(nomeTema, formaPedida) {
   if (exp) exp.textContent = SIMBOLO[T.forma] + ' session';
   pintarRegioes();
 }
-const SIMBOLO = { manifest: '☻', fosforo: '@', lotus: '▶', norton: '►', moderna: '●', sdsf: '■', neon: '◆', soc: '◉', red: '■', zero: '◎', cipher: '◆', dicopy: '▓', machmon: '█', sector: '▒', raster: '≡', drive1541: 'Ø', dvx: '▣', cockpit: '◘' };
+const SIMBOLO = { manifest: '☻', fosforo: '@', lotus: '▶', norton: '►', moderna: '●', sdsf: '■', neon: '◆', soc: '◉', red: '■', zero: '◎', cipher: '◆', dicopy: '▓', machmon: '█', sector: '▒', raster: '≡', drive1541: 'Ø', dvx: '▣', cockpit: '◘', touch: '↓' };
 
 /*@@EFEITOS@@*/
 
@@ -408,7 +410,8 @@ function radarVivo() {
 }
 const DESENHO = { arvore: () => arvoreFluida(), radar: () => radarVivo(), sinotico: () => vista80('sinotico'), teletexto: () => vista80('teletexto'), circuito: () => vista80('circuito') };
 const ID_DO_LAYOUT = { arvore: 'svg-arvore', radar: 'cv-radar', sinotico: 'cv-sinotico', teletexto: 'cv-teletexto', circuito: 'cv-circuito' };
-const modeloCurto = m => { const s = String(m || '').toLowerCase(); return s.includes('opus') ? 'OPUS' : s.includes('sonnet') ? 'SONNET' : s.includes('haiku') ? 'HAIKU' : (s ? s.toUpperCase().slice(0, 6) : '—'); };
+// FABLE, OPUS, SONNET, HAIKU; another Claude family by its own name (2026-12-18: 'claude-fable-5-2' showed as "CLAUDE")
+const modeloCurto = m => { const s = String(m || '').toLowerCase(); for (const f of ['fable', 'opus', 'sonnet', 'haiku']) if (s.includes(f)) return f.toUpperCase(); const c = /^claude-([a-z]+)/.exec(s); return c ? c[1].toUpperCase() : (s ? s.toUpperCase().slice(0, 6) : '—'); };
 // detail path without the project root and with normal slashes (what the tree and the pinned items show)
 function limparAlvo(det) {
   let a = String(det || '').replace(/\\/g, '/');
@@ -555,7 +558,7 @@ function atualizar(d) {
   for (const q in exploradores) if (q.startsWith('sub-') && !ativos.some(a => 'sub-' + a.id === q)) remover(q);
   // live maps: updates the state and redraws the mounted layout
   sincronizar(d);
-  if (layoutAtual === 'sdsf') desenharSdsf(); else if (document.getElementById(ID_DO_LAYOUT[layoutAtual])) DESENHO[layoutAtual]();
+  if (layoutAtual === 'sdsf') desenharSdsf(); else if (layoutAtual === 'touch') { tqUltimo = -1; tqQuadro(performance.now() / 1000); } else if (document.getElementById(ID_DO_LAYOUT[layoutAtual])) DESENHO[layoutAtual]();
 }
 
 // ---------- arcade window ----------
@@ -695,7 +698,7 @@ const CY_PAL = {
   cockpit: { bg: '#000000', panel: '#aab296', bar: '#aab296', deep: '#000000', line: '#555555', fg: '#000000', fg2: '#ffffff', mu: '#7a8070', a1: '#ffaa55', a2: '#aaff00', a3: '#aaffff', good: '#00aa00', warn: '#ffff00', bad: '#cb0000' },
   neon: { bg: '#0b0716', panel: '#120b24', bar: '#1a0f33', deep: '#07040f', line: '#3a2466', fg: '#ece6ff', fg2: '#ffffff', mu: '#9d8cc9', a1: '#ff2bd6', a2: '#00e5ff', a3: '#f5ff3b', good: '#3dffb0', warn: '#f5ff3b', bad: '#ff4d6d' },
 };
-const CY_NOMES = { neon: ['SKYLINE', 'ICE BREAKER'], soc: ['NETWORK TOPOLOGY', 'THREAT FEED'], red: ['KILL CHAIN', 'PACKET SNIFFER'], zero: ['TRUST ZONES', 'HANDSHAKE'], cipher: ['LEDGER CHAIN', 'HASH MINER'], dicopy: ['BAM: TRACK x SECTOR', 'NIBBLE BACKUP'], machmon: ['MEMORY DUMP $C000', 'REGISTERS'], sector: ['TRACK 18 SECTOR EDITOR', 'DIRECTORY'], raster: ['RASTER BARS', 'SCROLLER'], drive1541: ['DISK 5.25', 'DRIVE STATUS'], dvx: ['DESKTOP', 'XEYES · XCLOCK'], cockpit: ['TRACK MAP', '7-SEGMENT · METERS'] };
+const CY_NOMES = { neon: ['SKYLINE', 'ICE BREAKER'], soc: ['NETWORK TOPOLOGY', 'THREAT FEED'], red: ['KILL CHAIN', 'PACKET SNIFFER'], zero: ['TRUST ZONES', 'HANDSHAKE'], cipher: ['LEDGER CHAIN', 'HASH MINER'], dicopy: ['BAM: TRACK x SECTOR', 'NIBBLE BACKUP'], machmon: ['MEMORY DUMP $C000', 'REGISTERS'], sector: ['TRACK 18 SECTOR EDITOR', 'DIRECTORY'], raster: ['RASTER BARS', 'SCROLLER'], drive1541: ['DISK 5.25', 'DRIVE STATUS'], dvx: ['DESKTOP', 'XEYES · XCLOCK'], cockpit: ['TRACK MAP', '7-SEGMENT · METERS'], touch: ['APPLICATIONS', 'PIE AND BAR CHARTS'] };
 let cyJanela = 'tema', cyFonteAtual = 'Consolas, monospace', ultimaCy = 0, cyN = 0;
 let cyDados = null; // last data received (the DOS PC windows read the session and the context from it)
 const cyCor = k => (CY_PAL[layoutAtual] || CY_PAL.neon)[k];
@@ -733,6 +736,10 @@ function cyEventos(t) {
 }
 const cyAgentes = () => E.agentes.slice(0, 3).map(a => cyAgente(a.id));
 const CY = {
+  touch: {
+    // drawn as HTML by tqQuadro (four Maps, three windows), not on the canvas
+    html: true, mapa: {}, jan: {},
+  },
   red: {
     // kill chain: seven columns of the attack chain; each finished tool falls in its step (Read/Grep/Glob/Web = Recon, Write = Weaponize,
     // Agent = Deliver, Edit = Exploit, Bash = Install, PowerShell = C2, others = Actions); agents are operators moving along the columns
@@ -1323,13 +1330,196 @@ const CY = {
       } },
   },
 };
+// ---------- Touch 150 (approved on 2026-12-21, mockup .code/prototipos/2026-12-21-maquete-hp150.html) ----------
+// Four Maps and three windows, drawn as text and boxes (HTML), copied from the mockup. The mockup's sample session is
+// replaced by the real one: actions from the motor's event list, context, limits and cost from the session.
+// A value the session does not report shows as "--"; nothing is made up.
+const TQ_MAPAS = { applications: ['APPLICATIONS', 'Applications'], panels: ['TWO PANELS', 'Two panels'], grid: ['TOUCH GRID', 'Touch grid'], windows: ['1986 WINDOWS', '1986 windows'] };
+const TQ_JANELAS = { charts: ['PIE AND BAR CHARTS', 'Charts'], printer: ['THERMAL PRINTER', 'Thermal printer'], paint: ['PAINT', 'Paint'] };
+let tqMapa = 'applications', tqJanela = 'charts', tqN = 0, tqErros = 0, tqUltimo = -1;
+const tqAcoes = new Map(), tqPorTool = {}, tqPorAgente = { principal: 0 }, tqRotulos = { principal: 'MAIN' };
+const tqEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const tqSeg = a => a.fim == null || a.perdida ? '--' : (m => m < 1000 ? m + ' ms' : m < 600000 ? (m / 1000).toFixed(1) + ' s' : Math.round(m / 60000) + ' min')(Math.max(0, a.fim - a.ini));
+const tqPl = (n, s) => n + ' ' + s + (n === 1 ? '' : 's');
+const tqPct = v => v == null || v === '' ? '--' : Math.round(v) + '%';
+function tqRotulo(id, nome) {
+  if (tqRotulos[id]) return tqRotulos[id];
+  if (!nome) return 'AGENT';
+  const base = ({ 'validador-visual': 'VISUAL CHECK', verificador: 'VERIFIER' })[nome] || String(nome).toUpperCase().slice(0, 16);
+  let r = base, n = 2; while (Object.values(tqRotulos).includes(r)) r = base + ' ' + n++;
+  return (tqRotulos[id] = r);
+}
+// what the action does: Claude's own description, or the file, or the command
+function tqNome(e) {
+  if (e.desc) return String(e.desc);
+  const a = limparAlvo(e.detalhe).split('\n')[0].trim();
+  if (/^(Read|Edit|Write|NotebookEdit)$/.test(e.tool)) return a.split('/').pop() || e.tool;
+  return a || ({ Bash: 'Shell command', PowerShell: 'PowerShell command', TaskUpdate: 'Update task list' })[e.tool] || e.tool;
+}
+// each action enters once (id + start): the motor clears its list every turn, the totals here go on
+function tqSincronizar(v, parou) {
+  for (const a of v.agentes || []) tqRotulo(a.id, a.tipo || a.nome || 'agent');
+  const naLista = new Set();
+  for (const e of v.eventos || []) {
+    const k = e.id + '@' + e.ini; naLista.add(k);
+    let a = tqAcoes.get(k);
+    if (!a) {
+      a = { n: ++tqN, ag: e.agente, tool: e.tool, nome: tqNome(e), ini: e.ini, fim: null, ok: true };
+      tqAcoes.set(k, a); tqPorTool[a.tool] = (tqPorTool[a.tool] || 0) + 1; tqPorAgente[a.ag] = (tqPorAgente[a.ag] || 0) + 1;
+    }
+    // the session went on (or the action came back to the list): it is open again
+    if (e.fim == null && a.perdida && !(parou && a.ag === 'principal')) { a.fim = null; a.perdida = false; }
+    if (e.fim != null && (a.fim == null || a.perdida)) { a.fim = e.fim; a.perdida = false; a.ok = e.ok !== false; if (!a.ok) tqErros++; }
+  }
+  // an action that left the list with no end, or was open when the turn stopped: closed, with no time to show
+  for (const [k, a] of tqAcoes) if (a.fim == null && (!naLista.has(k) || (parou && a.ag === 'principal'))) { a.fim = a.ini; a.perdida = true; }
+  while (tqAcoes.size > 400) tqAcoes.delete(tqAcoes.keys().next().value);
+}
+function tqEstado() {
+  const v = (cyDados && cyDados.vivo) || {}, s = v.sessao || {}, c = v.continuidade || {};
+  const parou = !s.estado || s.estado === 'pronto' || (s.estado === 'erro' && s.detalhe === 'interrompido');
+  tqSincronizar(v, parou);
+  const lista = [...tqAcoes.values()], ult = lista[lista.length - 1] || null, vivos = (v.agentes || []).filter(a => a.status === 'running' || a.status === 'pending');
+  // an agent still working keeps the Map running after the session itself stopped (not after an interrupt)
+  const run = !parou || (vivos.length > 0 && !!s.estado && s.detalhe !== 'interrompido');
+  let cur = null; for (let i = lista.length - 1; i >= 0 && !cur; i--) if (lista[i].fim == null) cur = lista[i];
+  const perm = run && !!s.pergunta, err = run && !perm && !cur && !!ult && ult.ok === false;
+  if (err) cur = ult;
+  if (perm && !cur) cur = { n: tqN, ag: 'principal', tool: String(s.pergunta), nome: '', ini: 0, fim: null, ok: true };
+  if (!run) cur = null;
+  const lim = n => { const l = (s.limites || []).find(x => x.nome === n); return l ? l.pct : null; };
+  const ids = Object.keys(tqPorAgente), rec = new Map(); lista.forEach(a => rec.set(a.ag, a.n));
+  // agents on screen: MAIN first, then in the order they appeared, so the boxes do not swap places;
+  // when they do not all fit, the ones that acted most recently stay
+  const agentes = ['principal'].concat(ids.filter(i => i !== 'principal'));
+  const cabem = (n, de = agentes) => { if (de.length <= n) return de; const fica = new Set(['principal'].concat(de.filter(i => i !== 'principal').sort((a, b) => (rec.get(b) || 0) - (rec.get(a) || 0)).slice(0, n - 1))); return de.filter(i => fica.has(i)); };
+  const modo = ({ default: 'Ask before edits', acceptEdits: 'Accept edits', plan: 'Plan mode', bypassPermissions: 'Bypass permissions', auto: 'Auto mode', dontAsk: 'Do not ask' })[s.permissao] || (s.permissao ? String(s.permissao) : '');
+  return { lista, cur, run, perm, err, ctx: s.ctx, h5: lim('five_hour'), d7: lim('seven_day'), custo: s.custo == null ? null : Number(s.custo), janela: c.janela, livre: c.livre, cats: c.categorias || [],
+    ativos: (parou ? 0 : 1) + vivos.length, agentes, cabem, modo, compacta: s.estado === 'compactando',
+    no: id => cur ? cur.ag === id : run && ((!parou && id === 'principal') || vivos.some(a => a.id === id)) };
+}
+const tqProjeto = () => raizProjeto.replace(/\\/g, '/').split('/').filter(Boolean).pop() || (cyDados && cyDados.projeto) || 'no project';
+const tqVersao = () => { const m = /^(\d+)\.(\d+)/.exec((cyDados && cyDados.sobre && cyDados.sobre.ext) || ''); return m ? 'E.' + m[1].padStart(2, '0') + '.' + m[2].padStart(2, '0') : 'E.--'; };
+const tqHoje = () => { const x = new Date(), z = n => String(n).padStart(2, '0'); return z(x.getMonth() + 1) + '-' + z(x.getDate()) + '-' + x.getFullYear(); };
+const tqHora = () => new Date().toTimeString().slice(0, 5);
+const tqFazendo = s => s.compacta ? 'Compacting the conversation' : 'Thinking';
+const tqBox = (l1, l2, on, seta) => '<div><div style="height:20px;line-height:18px">' + (seta ? '↓' : '') + '</div><div class="tq-app ' + (on ? 'tq-i' : 'tq-h') + '"><div>' + tqEsc(l1) + '</div><div>' + tqEsc(l2) + '</div></div></div>';
+function tqTeclas(s) {
+  const feitas = s.lista.filter(a => a.fim != null).length, us = s.custo == null ? '--' : 'US$ ' + (s.custo < 10 ? s.custo.toFixed(2) : Math.round(s.custo));
+  const T8 = [['State', s.err ? 'ERROR' : s.perm ? 'WAITING' : s.run ? 'RUNNING' : 'READY'], ['Agents', s.ativos + ' active'], ['Actions', tqN], ['Errors', tqErros], 0, ['Context', tqPct(s.ctx)], ['5 hours', tqPct(s.h5)], ['7 days', tqPct(s.d7)], ['Cost', us]];
+  return '<div class="tq-sk">' + T8.map((x, k) => x ? '<div class="' + (k === 0 && s.run ? 'tq-i' : 'tq-h') + '">' + x[0] + '<br>' + x[1] + '</div>' : '<div class="tq-row tq-sp" style="align-items:flex-start"><span>' + (tqN - s.lista.length + feitas) + '</span><span>' + tqN + '</span></div>').join('') +
+    '</div><div style="text-align:center;height:20px">' + (s.modo ? tqEsc(s.modo) + ' &nbsp; &nbsp; ' : '') + tqHora() + '</div>';
+}
+const TQ_MAP = {
+  // M1: the application manager; one box per agent and per tool, the arrow on the one that is running
+  applications(s, w, h) {
+    const linhas = Math.max(1, Math.floor((h - 146) / 72)), cabe = linhas * 5, ap = [];
+    for (const a of s.cabem(Math.max(1, Math.min(5, cabe - 1)))) ap.push([tqRotulo(a), tqPl(tqPorAgente[a] || 0, 'action'), s.no(a), s.no(a)]);
+    let ts = Object.entries(tqPorTool); const vagas = Math.max(0, cabe - ap.length);
+    if (ts.length > vagas) { const at = s.cur && s.cur.tool; const fica = new Set(ts.slice().sort((x, y) => (y[0] === at) - (x[0] === at) || y[1] - x[1]).slice(0, vagas).map(x => x[0])); ts = ts.filter(x => fica.has(x[0])); }
+    for (const [t, n] of ts) ap.push([t, 'x ' + n, !!s.cur && s.cur.tool === t, 0]);
+    const msg = s.err ? '<span class="tq-i tq-cur">Command failed: ' + tqEsc(s.cur.nome) + '</span>'
+      : s.perm ? 'Allow this ' + tqEsc(s.cur.tool) + ' command? ' + tqEsc(s.cur.nome)
+      : s.cur ? 'Running ' + tqEsc(s.cur.tool) + ': ' + tqEsc(s.cur.nome)
+      : s.run ? tqFazendo(s) + '.<span class="tq-cur">_</span>' : 'Select an application and type a request.<span class="tq-cur">_</span>';
+    return '<div class="tq-i tq-row tq-sp" style="padding:0 8px"><span>M80 TOUCH (' + tqVersao() + ')</span><span>MAP</span></div><div class="tq-t">' + msg + '</div>' +
+      '<div class="tq-bx" style="display:grid;grid-template-columns:1fr 150px;text-align:center;line-height:26px;margin-top:4px"><span class="tq-t">' + tqEsc(tqProjeto()) + '</span><span style="border-left:1px solid var(--fg)">' + tqHoje() + '</span></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px 16px;padding:8px 10px 0;flex:1;min-height:0;overflow:hidden;align-content:start">' + ap.map(x => tqBox(...x)).join('') + '</div>' + tqTeclas(s);
+  },
+  // M2: two panels; the actions with their time, memory and agents on the right
+  panels(s, w, h) {
+    const n = Math.max(3, Math.floor((h - 118) / 20) - 1), L = s.lista.slice(-n).reverse(), ag = s.cabem(Math.max(1, Math.floor((h - 246) / 20)));
+    const num = v => v == null ? '--' : Math.round(v).toLocaleString('en-US');
+    return '<div style="display:grid;grid-template-columns:1fr 270px;gap:10px;flex:1;min-height:0;margin-bottom:8px"><div class="tq-bx" style="padding:4px;overflow:hidden"><div style="display:grid;grid-template-columns:96px 1fr 74px;text-align:center"><span>Tool</span><span>Action</span><span>Time</span></div>' +
+      L.map(e => { const on = e === s.cur; return '<div class="' + (on ? 'tq-i' : '') + '" style="display:grid;grid-template-columns:96px 1fr 74px"><span class="tq-t">' + tqEsc(e.tool) + '</span><span class="tq-t" style="border-left:1px solid;border-right:1px solid;padding:0 6px">' + tqEsc(e.nome) + '</span><span style="text-align:right">' + (e.ok === false ? 'ERROR' : e.fim == null ? 'RUN' : tqSeg(e)) + '</span></div>'; }).join('') +
+      '</div><div class="tq-bx" style="padding:6px;text-align:center;overflow:hidden">Status<br>M80 Touch 150<div style="border-top:1px solid;margin:6px -6px;padding-top:6px">' + num(s.janela) + ' tokens window<br>' + num(s.livre) + ' tokens free<br>' + tqPl(tqN, 'action') + ', ' + tqPl(Object.keys(tqPorAgente).length, 'agent') +
+      '</div><div style="border-top:1px solid;margin:0 -6px;padding:6px;text-align:left">' + ag.map(a => '<div class="tq-row tq-sp"><span class="tq-t">' + tqEsc(tqRotulo(a)) + '</span><span>' + (tqPorAgente[a] || 0) + '</span></div>').join('') + '</div></div></div><div>M80&gt;<span class="tq-cur">_</span></div>' + tqTeclas(s);
+  },
+  // M3: the 41 x 27 touch grid; each action is a touch, one lane per agent, the beams cross on the current one
+  grid(s, w, h) {
+    const W = w, H = Math.max(120, h - 106), L = s.lista.slice(-41), vis = s.cabem(5, s.agentes.filter(a => a === 'principal' || L.some(e => e.ag === a))), nf = Math.max(3, vis.length), fx = 27 / nf;
+    const pt = e => [((e.n - 1) % 41 + .5) / 41 * W, (Math.max(0, vis.indexOf(e.ag)) * fx + 1.5 + ((e.n * 5) % Math.max(1, Math.floor(fx) - 2))) / 27 * H];
+    let r = '';
+    if (s.cur) {
+      const [x, y] = pt(s.cur);
+      r = '<div class="tq-beam" style="left:' + x + 'px;top:0;width:1px;height:' + H + 'px"></div><div class="tq-beam" style="left:0;top:' + (y + 4) + 'px;height:1px;width:' + W + 'px"></div>' +
+        '<div class="tq-a tq-i" style="' + (x > W / 2 ? 'right:' + (W - x + 12) : 'left:' + (x + 12)) + 'px;top:' + (y > H / 2 ? y - 26 : y + 12) + 'px;padding:0 6px;max-width:330px;text-overflow:ellipsis">' + (s.err ? 'ERROR ' : '') + tqEsc(s.cur.tool) + (s.cur.nome ? ': ' + tqEsc(s.cur.nome) : '') + '</div>';
+    }
+    return '<div style="position:relative;height:' + H + 'px;background-image:linear-gradient(var(--soft) 1px,transparent 1px),linear-gradient(90deg,var(--soft) 1px,transparent 1px);background-size:' + W / 41 + 'px ' + H / 27 + 'px">' +
+      Array.from({ length: nf }, (_, k) => '<div class="tq-a tq-d" style="left:4px;top:' + (k * H / nf + 2) + 'px;border-top:' + (k ? '1px dotted' : '0') + ';width:' + (W - 8) + 'px;min-height:1px">' + (vis[k] ? tqEsc(tqRotulo(vis[k])) : '') + '</div>').join('') +
+      L.filter(e => vis.includes(e.ag)).map(e => { const [a, b] = pt(e); return '<div class="tq-a ' + (e === s.cur ? 'tq-i' : 'tq-h') + '" style="left:' + (a - 7) + 'px;top:' + (b - 1) + 'px;width:14px;height:11px"></div>'; }).join('') + r +
+      '</div><div class="tq-row tq-sp" style="margin-top:auto"><span>Beam ' + (s.cur ? (s.cur.n - 1) % 41 + ' x ' + Math.round(pt(s.cur)[1] / H * 27) : '-- x --') + '</span><span class="tq-d tq-t">one column = one action, one lane = one agent</span></div>' + tqTeclas(s);
+  },
+  // M4: the 1986 windows; units A, B and C are the agents, the dialog shows the current action
+  windows(s, w, h) {
+    const H = h - 28, L = s.lista.slice(-Math.max(2, Math.floor((H - 124) / 20))), un = s.cabem(3).slice();
+    if (s.cur && !un.includes(s.cur.ag)) un[un.length - 1] = s.cur.ag;
+    const dono = s.cur ? s.cur.ag : 'principal', us = s.custo == null ? 'US$ --' : 'US$ ' + (s.custo < 10 ? s.custo.toFixed(2) : Math.round(s.custo));
+    return '<div class="tq-bx" style="height:' + H + 'px;position:relative"><div class="tq-hat tq-row" style="height:22px;justify-content:center"><span class="tq-i" style="padding:0 6px">M80 Executive</span></div><div class="tq-row" style="border-bottom:1px solid;border-top:1px solid;padding:0 12px;gap:28px"><span>File</span><span>View</span><span>Special</span></div>' +
+      '<div class="tq-row" style="padding:5px 10px;gap:14px">' + un.map((a, k) => '<span class="' + (s.no(a) ? 'tq-i' : '') + '" style="padding:1px 5px">' + 'ABC'[k] + ' <span style="border:1px solid;padding:0 9px">▬</span></span>').join('') + '<span class="tq-t">' + tqEsc(tqRotulo(dono)) + ': \\' + tqEsc(tqProjeto()) + '</span></div>' +
+      '<div style="padding:0 10px;height:' + (H - 124) + 'px;width:' + Math.max(180, w - 424) + 'px;overflow:hidden">' + L.map(e => '<div class="tq-t">' + tqEsc(e.tool.toUpperCase()) + '.' + tqEsc(e.nome) + '</div>').join('') + '</div>' +
+      '<div class="tq-dbl" style="position:absolute;right:20px;top:92px;width:372px;padding:8px;text-align:center"><div class="tq-t">' + (s.cur ? tqEsc(s.cur.tool) : 'M80 Touch 150') + '</div><div class="tq-t">' + (s.err ? 'Command failed' : s.cur ? tqEsc(s.cur.nome) || '&nbsp;' : s.run ? tqFazendo(s) : 'Ready for the next request') +
+      '</div><div style="border:2px solid;border-radius:9px;display:inline-block;padding:1px 20px;margin:6px 0">' + (s.perm ? 'Allow' : 'Ok') + '</div><div style="border-top:4px solid;padding-top:4px">Context free: ' + (s.ctx == null ? '--' : (100 - Math.round(s.ctx)) + '%') + ' &nbsp; Actions: ' + tqN + '</div></div>' +
+      '<div class="tq-hat tq-a tq-row" style="left:0;right:0;bottom:0;height:46px;padding:4px 8px;gap:8px">' + ['CTX ' + tqPct(s.ctx), '5H ' + tqPct(s.h5), '7D ' + tqPct(s.d7), us].map(x => '<span class="tq-i" style="padding:7px 10px">' + x + '</span>').join('') + '</div></div>';
+  },
+};
+const TQ_JAN = {
+  // J1: pie of the context and bars per tool
+  charts(s) {
+    let a = -Math.PI / 2; const R = 78, porCat = s.janela && s.cats.some(c => c.tokens > 0);
+    // the categories only arrive at the end of the first round: until then one slice, the measured context use
+    const T0 = porCat ? s.janela : 100, cx = porCat ? s.cats.filter(c => c.tokens > 0).slice().sort((x, y) => y.tokens - x.tokens) : s.ctx > 0 ? [{ tokens: s.ctx }] : [];
+    const pc = cx.map((c, k) => { const b = a + Math.min(.9999, c.tokens / T0) * 2 * Math.PI, g = b - a > Math.PI ? 1 : 0, p = 'M95 95L' + (95 + R * Math.cos(a)) + ' ' + (95 + R * Math.sin(a)) + 'A' + R + ' ' + R + ' 0 ' + g + ' 1 ' + (95 + R * Math.cos(b)) + ' ' + (95 + R * Math.sin(b)) + 'Z'; a = b; return '<path d="' + p + '" fill="' + (k % 2 ? 'var(--dim)' : 'var(--fg)') + '" stroke="var(--bg)" stroke-width="2"/>'; }).join('');
+    const at = s.cur && s.cur.tool, ts = Object.entries(tqPorTool), fica = new Set(ts.slice().sort((x, y) => (y[0] === at) - (x[0] === at) || y[1] - x[1]).slice(0, 8).map(x => x[0])), M = Math.max(1, ...ts.map(x => x[1]));
+    return '<div class="tq-i" style="text-align:center">PIE AND BAR CHARTS</div><div style="display:grid;grid-template-columns:200px 1fr;gap:12px;padding-top:8px"><div><svg width="190" height="190"><circle cx="95" cy="95" r="' + R + '" fill="none" stroke="var(--fg)"/>' + pc + '</svg><div style="text-align:center">Context ' + (s.ctx == null ? '--' : tqPct(s.ctx) + ' used') + '</div>' +
+      '<div style="text-align:center" class="tq-d tq-t">' + ((porCat ? cx : [])[0] ? tqEsc(cx[0].nome) + ' ' + Math.round(cx[0].tokens / 1000) + ' K' : '&nbsp;') + '</div></div><div>Actions by tool' + ts.filter(x => fica.has(x[0])).map(([t, n]) => '<div style="display:grid;grid-template-columns:96px 1fr 36px;gap:6px;margin-top:7px"><span class="tq-t">' + tqEsc(t) + '</span><span class="' + (at === t ? 'tq-i' : 'tq-h') + '" style="width:' + n / M * 100 + '%"></span><span style="text-align:right">' + n + '</span></div>').join('') + '</div></div>';
+  },
+  // J2: every action comes out on the thermal paper, with the total and the cost
+  printer(s, w, h) {
+    const n = Math.max(2, Math.floor((h - 92) / 20) - 2);
+    return '<div class="tq-i" style="text-align:center">THERMAL PRINTER</div><div style="height:12px" class="tq-h"></div><div class="tq-pap" style="flex:1;min-height:0;margin:0 22px;padding:8px 14px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">' +
+      s.lista.slice(-n).map(e => '<div style="display:grid;grid-template-columns:92px 1fr 64px"><span class="tq-t">' + tqEsc(e.tool) + '</span><span class="tq-t">' + tqEsc(e.nome) + '</span><span style="text-align:right">' + (e.ok === false ? 'ERROR' : e.fim == null ? '...' : tqSeg(e)) + '</span></div>').join('') +
+      '<div style="overflow:hidden;min-height:20px">' + '-'.repeat(200) + '</div><div class="tq-row tq-sp"><span>TOTAL ' + tqN + '</span><span>US$ ' + (s.custo == null ? '--' : s.custo.toFixed(2)) + '</span></div></div><div style="text-align:center">' + (s.cur && !s.err ? 'Printing' : 'Paper ready') + '</div>';
+  },
+  // J3: the pencil draws the time of each action
+  paint(s, w, h) {
+    const W = w, H = Math.max(80, h - 106), ag = Date.now(), v = s.lista.filter(e => !e.perdida).slice(-26), dx = (W - 60) / 26, X = k => 20 + k * dx, m = e => Math.max(0, (e.fim == null ? ag : e.fim) - e.ini), Y = e => H - 22 - Math.min(H - 56, Math.log10(m(e) + 1) * 42 * (H - 22) / 214);
+    const u = v.length - 1, f = v[u];
+    return '<div class="tq-hat tq-row" style="height:20px;justify-content:center"><span class="tq-i" style="padding:0 6px">Paint - (action times)</span></div><div style="display:grid;grid-template-columns:repeat(10,1fr);border:1px solid">' + ['T', '■', '╱', '□', '○', '△', '▒', '▣', '●', '▲'].map((c, k) => '<span class="' + (k === 2 ? 'tq-i' : '') + '" style="border-right:1px solid;text-align:center;line-height:28px">' + c + '</span>').join('') + '</div>' +
+      '<svg width="' + W + '" height="' + H + '" style="display:block"><path d="M10 6V' + (H - 14) + 'H' + (W - 8) + '" fill="none" stroke="var(--dim)"/><polyline points="' + v.map((e, k) => X(k) + ',' + Y(e)).join(' ') + '" fill="none" stroke="var(--fg)" stroke-width="2"/>' + v.map((e, k) => '<rect x="' + (X(k) - 3) + '" y="' + (Y(e) - 3) + '" width="6" height="6" fill="var(--' + (k === u ? 'fg' : 'dim') + ')"/>').join('') +
+      (f ? '<path d="M' + X(u) + ' ' + Y(f) + 'l4 -12l12 -12l7 7l-12 12z" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>' : '') + '</svg><div class="tq-row tq-sp" style="margin-top:auto;width:100%;box-sizing:border-box"><span class="tq-t" style="flex:1 1 0;min-width:0">' + (f ? tqEsc(f.tool) + ': ' + tqEsc(f.nome) : 'No actions yet') + '</span><span style="flex:none">' + (f ? (f.fim == null ? 'RUN' : tqSeg(f)) : '') + '</span></div>';
+  },
+};
+// The mockup sizes are the minimum: a smaller area shrinks the whole drawing, a larger one gives it more room (rows, width).
+// The HTML is written only when it changes, so the cursor blink is not restarted on every pass.
+function tqPor(el, f, s, w0, h0, px, py) {
+  const W = el.clientWidth, H = el.clientHeight; if (W < 20 || H < 20) return;
+  const k = Math.min(1, W / w0, H / h0), w = Math.floor(W / k), h = Math.floor(H / k);
+  const html = '<div class="tq' + (anima ? '' : ' tq-parado') + '" style="width:' + w + 'px;height:' + h + 'px;padding:' + py + 'px ' + px + 'px;transform:scale(' + k.toFixed(4) + ')">' + f(s, w - 2 * px, h - 2 * py) + '</div>';
+  if (el.parentElement) el.parentElement.style.setProperty('--tqk', k.toFixed(4));
+  if (el.tqHtml !== html) { el.tqHtml = html; el.innerHTML = html; }
+}
+function tqMarca() {
+  const arc = cyJanela === 'arcade';
+  return '<div class="mock mock-cy mock-touch' + (arc ? ' mock-touch-arc' : '') + '" id="mk-cy"><div class="area touch"><div class="tq-host" id="tq-map" role="region" aria-label="Map ' + TQ_MAPAS[tqMapa][0] + '"></div></div>' +
+    (arc ? '<div class="jogo"><div class="ct">ARCADE</div><div class="tela"><canvas width="480" height="270"></canvas></div></div>' : '<div class="jogo tq-jogo" id="tq-jan" role="region" aria-label="' + TQ_JANELAS[tqJanela][0] + '"></div>') + '</div>';
+}
+function tqQuadro(t) {
+  if (tqUltimo >= 0 && t >= tqUltimo && t - tqUltimo < .2) return; tqUltimo = t;
+  const m = document.getElementById('tq-map'), j = document.getElementById('tq-jan'); if (!m && !j) return;
+  const s = tqEstado();
+  if (m) tqPor(m, TQ_MAP[tqMapa], s, 748, 370, 12, 4);
+  if (j) tqPor(j, TQ_JAN[tqJanela], s, 546, 358, 9, 9);
+}
 function cyMarca(f) {
+  if (f === 'touch') return tqMarca();
   const arc = cyJanela === 'arcade';
   return '<div class="mock mock-cy" id="mk-cy"><div class="area cy"><canvas id="cv-cy" aria-label="Map ' + CY_NOMES[f][0] + '"></canvas><div class="cy-tt"><span>MAP · ' + CY_NOMES[f][0] + '</span><span id="cy-n"></span></div></div>' +
     '<div class="jogo"><div class="ct">' + (arc ? 'ARCADE' : CY_NOMES[f][1]) + '</div><div class="tela"><canvas width="480" height="270"' + (arc ? '' : ' id="cy-jan"') + '></canvas></div></div></div>';
 }
 function cyQuadro(t) {
   const m = CY[layoutAtual]; if (!m) return;
+  if (m.html) { tqQuadro(t); return; }
   cyFonteAtual = ((getComputedStyle(document.body).getPropertyValue('--vscode-editor-font-family') || '').trim() || 'Consolas') + ', Consolas, monospace';
   cyEventos(t);
   const cv = document.getElementById('cv-cy'); if (cv) { const { c, w, h } = cyPrep(cv); m.mapa.draw(c, w, h, t); }
@@ -1346,19 +1536,20 @@ function montar(el, layout) {
   const cv = el.querySelector('.jogo canvas:not(#cy-jan)');
   if (cv) { cv.id = 'fx-cv'; cv.parentElement.id = 'fxwin'; }
   sdsfUltimo = '';
-  ultimaCy = 0;
+  ultimaCy = 0; tqUltimo = -1;
   (layoutAtual === 'sdsf' ? desenharSdsf : CY[layoutAtual] ? () => cyQuadro(performance.now() / 1000) : DESENHO[layoutAtual])();
 }
 const JANELA = '<div class="fxwin" id="fxwin" data-vazio><div class="ft" id="fx-t">ARCADE</div><canvas id="fx-cv" width="480" height="270"></canvas></div>';
 // theme and shape also apply outside the Map (the Settings tab shows the preview with them)
-function aplicar(d) { if (d) { raizProjeto = d.raiz || ''; cyJanela = (d.config && d.config.janela) === 'arcade' ? 'arcade' : 'tema'; aplicarTema(d.tema && d.tema.nome, d.tema && d.tema.forma); } }
+function aplicar(d) { if (d) { raizProjeto = d.raiz || ''; cyJanela = (d.config && d.config.janela) === 'arcade' ? 'arcade' : 'tema'; const cf = d.config || {}; tqMapa = TQ_MAPAS[cf.touchMapa] ? cf.touchMapa : 'applications'; tqJanela = TQ_JANELAS[cf.touchJanela] ? cf.touchJanela : 'charts'; aplicarTema(d.tema && d.tema.nome, d.tema && d.tema.forma); } }
 
 P = paleta();
 window.M80Mapa = {
   montar, atualizar, fim, previa, aplicar, escolherEfeito, resumo: resumoVista,
   janela: () => JANELA,
   layouts: () => LAYOUTS,
-  formas: () => [['auto', 'Automatic (from theme)'], ['manifest', 'Manifest (CGA)'], ['fosforo', 'Phosphor'], ['lotus', '1-2-3 Spreadsheet'], ['norton', 'Commander'], ['moderna', 'Modern'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon District'], ['soc', 'SOC Watch'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher Ledger'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541'], ['dvx', 'DV/X Workstation'], ['cockpit', 'Disk Cockpit 486']],
+  formas: () => [['auto', 'Automatic (from theme)'], ['manifest', 'Manifest (CGA)'], ['fosforo', 'Phosphor'], ['lotus', '1-2-3 Spreadsheet'], ['norton', 'Commander'], ['moderna', 'Modern'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon District'], ['soc', 'SOC Watch'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher Ledger'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541'], ['dvx', 'DV/X Workstation'], ['cockpit', 'Disk Cockpit 486'], ['touch', 'Touch 150']],
+  touch: () => ({ mapas: Object.entries(TQ_MAPAS).map(([k, v]) => [k, v[1]]), janelas: Object.entries(TQ_JANELAS).map(([k, v]) => [k, v[1]]) }),
   efeitos: () => ORDEM.map(k => [k, EF[k].nome, EF[k].insp]),
   existe: k => !!EF[k],
   animar: v => { anima = !!v; },

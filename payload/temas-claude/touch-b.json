@@ -1,0 +1,20 @@
+{
+  "name": "Touch 150 B P31 Phosphor",
+  "base": "dark",
+  "overrides": {
+    "claude": "#33FF66",
+    "claudeShimmer": "#A7FFBF",
+    "text": "#33FF66",
+    "inactive": "#21A442",
+    "subtle": "#21A442",
+    "promptBorder": "#21A442",
+    "permission": "#33FF66",
+    "suggestion": "#33FF66",
+    "success": "#22C55E",
+    "error": "#EF4444",
+    "warning": "#FACC15",
+    "diffAdded": "#114F21",
+    "diffRemoved": "#0C2413",
+    "userMessageBackground": "#0C2413"
+  }
+}

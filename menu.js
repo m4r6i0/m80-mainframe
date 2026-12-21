@@ -242,12 +242,40 @@ function htmlCockpit(webview, vis, nome, nonce) {
 <script nonce="${nonce}">${TECLADO_DOS}</script></body></html>`;
 }
 
+// Touch 150 (approved on 2026-12-21, mockup .code/prototipos/2026-12-21-maquete-hp150.html): the panel is the application manager of the
+// Map M1: two-line boxes in half brightness, the focused one inverse with the arrow above it. Colors from the look's theme; same actions as the Manifest.
+function htmlTouch(webview, vis, nome, nonce) {
+  const lista = botoes().map((b, i) => `<button class="b" data-id="${b.id}" data-k="${b.tecla}" ${i === 0 ? 'autofocus' : ''}><span class="s">↓</span><span class="cx"><span class="r">${rotuloComTecla(b)}</span><span class="r">${esc(b.info) || '&nbsp;'}</span></span></button>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
+<style>
+  body { --bg: var(--vscode-editor-background); --fg: var(--vscode-editor-foreground); --dim: var(--vscode-editorLineNumber-foreground);
+         margin: 0; padding: 8px; background: var(--bg); color: var(--fg); font: 16px/20px var(--vscode-editor-font-family), monospace; }
+  .cab { display: flex; justify-content: space-between; gap: 8px; background: var(--fg); color: var(--bg); padding: 0 8px; white-space: nowrap; overflow: hidden; }
+  .pj { border: 1px solid var(--fg); text-align: center; line-height: 26px; margin-top: 4px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px 12px; padding: 4px 0 8px; }
+  .b { display: block; width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--fg); font: inherit; cursor: pointer; text-align: left; outline: none; }
+  .b .s { display: block; height: 20px; line-height: 18px; visibility: hidden; }
+  .b .cx { display: block; padding: 0 4px; background: var(--dim); color: var(--bg); }
+  .b .r { display: block; height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .b u { text-decoration: underline; text-underline-offset: 2px; }
+  .b:hover .cx, .b:focus .cx { background: var(--fg); } .b:focus .s { visibility: visible; }
+  .rodape { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style></head><body>
+<div class="cab"><span>M80 TOUCH</span><span>MENU</span></div>
+<div class="pj">${esc(nome)}</div>
+<div class="g">${lista}</div>
+<div class="rodape">F5 Refresh · letter = shortcut</div>
+<script nonce="${nonce}">${TECLADO_DOS}</script></body></html>`;
+}
+
 function html(webview) {
   const r = raiz();
   const nome = r ? path.basename(r) : 'no project';
   const nonce = Math.random().toString(36).slice(2);
   const vis = visualAtivo();
   if (vis && vis.c64ui) return htmlC64(webview, vis, nome, nonce);
+  if (vis && vis.touchui) return htmlTouch(webview, vis, nome, nonce);
   if (vis && vis.dosui) return (vis.dosui.estilo === 'cockpit' ? htmlCockpit : htmlDvx)(webview, vis, nome, nonce);
   const lista = botoes().map((b, i) => {
     const k = b.rotulo.indexOf(b.tecla) >= 0 ? b.rotulo.indexOf(b.tecla) : b.rotulo.toUpperCase().indexOf(b.tecla);
@@ -324,4 +352,4 @@ function registrarMenu(context) {
   );
 }
 
-module.exports = { registrarMenu, botoes, html, htmlC64, htmlDvx, htmlCockpit };
+module.exports = { registrarMenu, botoes, html, htmlC64, htmlDvx, htmlCockpit, htmlTouch };

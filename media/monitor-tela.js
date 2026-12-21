@@ -41,6 +41,7 @@
     // Settings (mockup texts)
     look: ['VS CODE LOOK', 'Changes the colors of all of VS Code. F1 to F7 pick the look; "soft" makes the colors gentler.'],
     layout: ['MAP LAYOUT', 'Changes how the Map tab is drawn. The data is the same; only the way it is shown changes.'],
+    touch: ['TOUCH 150', 'Three phosphor palettes, four Maps and three windows of the touch screen look. The palette changes all of VS Code; Map and Window change only the Map tab.'],
     shape: ['CONSOLE SHAPE', 'Changes borders, boxes and markers. Colors always come from the active look.'],
     arcade: ['ARCADE', 'Mini game that appears when a Claude tool finishes. "test" shows it now.'],
     anim: ['ANIMATIONS', '"follow Windows" respects the Windows reduce-motion option. "never" turns everything off.'],
@@ -540,6 +541,8 @@
     // DOS PC looks: the Map "?" goes into the Map title strip, so it covers neither the window beside the Map nor its title
     const tt = peleDos() && document.querySelector('#mapa-v3 .cy-tt'), qm = elC.querySelector('.q-mapa');
     if (tt && qm) tt.insertBefore(qm, tt.lastElementChild);
+    // Touch 150: at the end of the last line of the Map, empty in the four drawings
+    const at = document.querySelector('#mapa-v3 .area.touch'); if (at && qm) at.appendChild(qm);
   }
   function atualizarMapa() {
     const ligado = podeAnimar();
@@ -558,7 +561,7 @@
     const barra = document.getElementById('cons-barra');
     if (!barra.querySelector('[data-h]')) barra.innerHTML = '<span id="cons-filtros" style="display:contents"></span>' + q('log', 'Log');
     document.getElementById('cons-filtros').innerHTML = [['tudo', 'All'], ['ferr', 'Tools'], ['claude', 'Claude'], ['aviso', 'Warnings']].map(([k, n]) => '<button data-filtro="' + k + '" class="' + (ui.filtro === k ? 'on' : '') + '">' + n + '</button>').join('') +
-      '<button data-filtro="pausa" class="' + (ui.pausa ? 'on' : '') + '">' + (ui.pausa ? '▶ resume' : '⏸ pause') + '</button>';
+      '<button data-filtro="pausa" class="' + (ui.pausa ? 'on' : '') + '">' + (document.body.dataset.cyber === 'touch' ? (ui.pausa ? 'Resume' : 'Pause') : ui.pausa ? '▶ resume' : '⏸ pause') + '</button>';
     const L = ui.pausa && congelado ? congelado : linhasConsole();
     if (!ui.pausa) congelado = L;
     const cl = document.getElementById('cl');
@@ -588,8 +591,10 @@
       const segs = [];
       if (x.tipo === 'ferr') segs.push([n.length + 2, n.length + 2 + c[0].length, 'tk-' + classeFerr(x.tool).slice(2)]);
       if (c[3] === 'ERROR') segs.push([txt.length - 5, txt.length, 'tk-erro']);
-      return { k: x.t + '|' + x.txt, cls: 'c-' + x.tipo, title: x.txt, txt, segs };
+      return { k: x.t + '|' + x.txt, cls: 'c-' + x.tipo, title: x.txt, txt, segs, col: [n, x.tool || c[0], String(c[1]), c[3] || c[2] || ''] };
     });
+    // Touch 150: the actions still running close the list with RUN (the other looks print an action when it ends)
+    correndo = document.body.dataset.cyber === 'touch' ? L.filter(x => x.cols && x.cols[3] === '...').map((x, i) => ({ cls: 'c-ferr', title: x.txt, txt: '', col: [String(num + i + 1).padStart(4, '0'), x.tool, String(x.cols[1]), 'RUN'] })) : [];
     // end of turn: cut line with the total, as in the prototype
     const s = sessao();
     const nFerr = L.filter(x => x.tipo === 'ferr').length;
@@ -612,9 +617,10 @@
     if (!larguraCar) { const s = document.createElement('span'); s.className = 'cln'; s.style.position = 'absolute'; s.style.visibility = 'hidden'; s.textContent = 'M'.repeat(40); cl.appendChild(s); larguraCar = s.getBoundingClientRect().width / 40 || 9; s.remove(); }
     return Math.max(40, Math.floor((cl.clientWidth - 24) / larguraCar));
   }
-  let filaPapel = [], digitando = null, linhasPapel = [], filtroImpresso = null;
+  let correndo = [], filaPapel = [], digitando = null, linhasPapel = [], filtroImpresso = null;
   // line text up to 'ate' characters, colored only on the marked spans (tool name, ERROR)
   function pintar(p, ate) {
+    if (p.col && document.body.dataset.cyber === 'touch') { let r = ate >= p.txt.length ? 1e9 : ate; return p.col.map(c => { const s = c.slice(0, Math.max(0, r)); r -= c.length; return '<span>' + esc(s) + '</span>'; }).join(''); }
     let h = '', i = 0;
     for (const [a, b, cls] of (p.segs || []).slice().sort((x, y) => x[0] - y[0])) {
       if (a >= ate) break;
@@ -626,11 +632,15 @@
   function montarPapel() {
     const cl = document.getElementById('cl'); if (!cl) return;
     const prontas = linhasPapel.filter(p => impressas.has(p.k));
-    let h = prontas.map(p => '<div class="cln ' + p.cls + '" title="' + esc(p.title) + '">' + pintar(p, p.txt.length) + '</div>').join('');
-    if (digitando) h += '<div class="cln ' + digitando.cls + '" id="dig">' + pintar(digitando, digitando.pos) + '<span class="cursor">▌</span></div>';
+    const tq = document.body.dataset.cyber === 'touch' ? ' tq-l' : '';
+    let h = prontas.map(p => '<div class="cln ' + p.cls + (p.col ? tq : '') + '" title="' + esc(p.title) + '">' + pintar(p, p.txt.length) + '</div>').join('');
+    if (digitando) h += '<div class="cln ' + digitando.cls + (digitando.col ? tq : '') + '" id="dig">' + pintar(digitando, digitando.pos) + '<span class="cursor">▌</span></div>';
     else if (!prontas.length) h = '<div class="cln c-claude">No lines yet.<span class="cursor">▌</span></div>';
     else h = h.replace(/<\/div>$/, '<span class="cursor">▌</span></div>');
+    if (tq) h += correndo.map(p => '<div class="cln c-ferr tq-l" title="' + esc(p.title) + '">' + pintar(p, 0) + '</div>').join('');
     cl.innerHTML = h;
+    cl.style.marginTop = ''; // Touch 150: the list holds whole 23 px rows only, so the first line is never cut in half
+    const sobra = tq ? cl.clientHeight % 23 : 0; if (sobra) cl.style.marginTop = sobra + 'px';
     if (!ui.pausa) cl.scrollTop = cl.scrollHeight;
     if (impressas.size > 600) { impressas.clear(); linhasPapel.forEach(p => impressas.add(p.k)); }
   }
@@ -767,15 +777,17 @@
     raster: V => 'M80 PRESENTS ... MAINFRAME ' + V.ext + ' ... CODE BY CLAUDE ... MUSIC BY SID ...', drive1541: () => '73, CBM DOS V2.6 1541,00,00',
     // DOS PC looks (2026-12-13): the About window line of each mockup (DV/X: the title bar of the About window; Cockpit: the LED marquee)
     dvx: V => 'A  About · M80 DV/X Workstation · X Workstation look for VS Code · Extension ' + V.ext + ' · m80-motor ' + V.motor,
-    cockpit: V => 'M80 Disk Cockpit 486 · M80 Mainframe ' + V.ext + ' · m80-motor ' + V.motor + ' · ready for the next disk' };
+    cockpit: V => 'M80 Disk Cockpit 486 · M80 Mainframe ' + V.ext + ' · m80-motor ' + V.motor + ' · ready for the next disk',
+    touch: V => 'M80 Touch 150 · M80 Mainframe ' + V.ext + ' · m80-motor ' + V.motor + ' · select an application and type a request' };
   // ---------- Help: settings and commands (proposal A approved in the mockup 2026-12-12-paineis-escolha-help.html) ----------
   const AJUDA_CONFIG = [
-    ['CLAUDE PANELS', [['m80.claudePanels', 'paineis', 'twoPanels', 'twoPanels: type in the left panel, read in the right one. traditional: one Claude panel, as VS Code ships it. A new conversation takes the role back by itself and continues from the handoff note.']]],
+    ['CLAUDE LAYOUT', [['m80.claudeLayout', 'claudeLayout', 'motorPanel', 'inverted (1): the typing box on top, the newest request and its answer right under it, the history below. motorPanel (3): Claude\'s usual order, with the M80 "current answer" panel above the typing box. Switching opens a new conversation; what is running finishes first and everything is saved in the continuity note.']]],
+    ['RUN CONTROL', [['▶ ⏸ ⏹', 'controle', 'bar', '⏸ PAUSE cuts the running answer at once and holds every next action until ▶ PLAY. ▶ PLAY resumes where it stopped. ⏹ STOP stops everything (answer, subagents, background tasks) and reports what already ran and what was cut in the middle, dangerous actions first.']]],
     ['CONVERSATIONS', [['m80.rotacao', 'rotacao', 'automatica', 'How a full conversation moves to a new one.'], ['m80.maxConversas', 'maxConversas', '3', 'Claude conversations kept open in tabs.']]],
     ['LOOK', [['m80.aparencia', 'aparencia', 'manifest'], ['m80.barra', 'barra', 'auto'], ['m80.temaClaude', 'temaClaude', 'manual']]],
     ['CONSOLE', [['m80.monitor.layout', 'layout', 'sinotico'], ['m80.monitor.arcade', 'arcade', 'shown'], ['m80.efeitos.animar', 'animar', 'sistema']]],
   ];
-  const AJUDA_CMDS = [['/m80-input', 'this panel types'], ['/m80-output', 'this panel answers'], ['/m80-panel-reset', 'back to one panel'], ['>> /command', 'runs it in OUTPUT'], ['/m80-diagnostics', 'tests the panels'],
+  const AJUDA_CMDS = [['▶ ⏸ ⏹', 'play · pause · stop (bar)'],
     ['/m80-mode', 'model router'], ['/m80-status', 'router decision'], ['/m80-bar', 'bar style'], ['/m80-handoff', 'writes the note now'], ['/m80-continue', 'new conversation'], ['/m80-cleanup', 'memory budget']];
   function telaAjuda() {
     const c = (d && d.config) || {};
@@ -783,8 +795,8 @@
     const esq = AJUDA_CONFIG.map(([sec, itens]) => '<h3>' + sec + '</h3>' + itens.map(([k, campo, padrao, t]) => kv(k, String(c[campo] != null ? c[campo] : padrao)) + (t ? desc(t) : '')).join('')).join('');
     const dir = '<h3>COMMANDS (type in Claude)</h3>' + AJUDA_CMDS.map(([k, v]) => kv(k, v)).join('') +
       desc('/m80-cleanup (was /m80-faxina) measures the files loaded in every conversation and proposes what to trim; you approve item by item.') +
-      '<h3>FILES (.sessions)</h3>' + desc('m80-canal.jsonl · m80-papel-*.json · m80-ponte.log · continuidade.md');
-    return '<div class="pc"><div class="bios-cab">M80 HELP  ·  SETTINGS AND COMMANDS  <small>press the key in yellow to open a tab</small></div>' +
+      '<h3>FILES (.sessions)</h3>' + desc('m80-layout.json · m80-troca.json · m80-stop.md · m80-motor.log · continuidade.md');
+    return '<div class="pc"><div class="bios-cab">M80 HELP  ·  SETTINGS AND COMMANDS  <small>' + (document.body.dataset.cyber === 'touch' ? 'tab keys: ' + ABAS.map(x => x[1] + ' ' + x[2]).join(' · ') : 'press the key in yellow to open a tab') + '</small></div>' +
       '<div class="bios"><div>' + esq + '</div><div class="c2">' + dir + '</div></div></div>';
   }
   function telaSobre() {
@@ -825,20 +837,35 @@
   function irConfig() { ui.aba = 'config'; guardar(); desenhar(true); }
 
   // ---------- Settings: mounted once (selects are never recreated while open) ----------
-  const VISUAIS = [['clipper', 'F1', 'Clipper Summer 87'], ['turbo', 'F2', 'Turbo Pascal 7'], ['norton', 'F3', 'Norton Commander 5'], ['fosforo', 'F4', 'Green Phosphor'], ['ambar', 'F5', 'dBase Amber'], ['laplink', 'F6', 'LapLink'], ['manifest', 'F7', 'Quarterdeck Manifest'], ['sdsf', 'F8', 'z/OS SDSF 3270'], ['neon', '', 'Neon District'], ['soc', '', 'SOC Watch'], ['red', '', 'Red Cell'], ['zero', '', 'Zero Trust'], ['cipher', '', 'Cipher Ledger'], ['dicopy', '', 'C64 Di-Copy'], ['machmon', '', 'C64 Mach Monitor'], ['sector', '', 'C64 Sector Editor'], ['raster', '', 'C64 Raster Demo'], ['drive1541', '', 'C64 Drive 1541'], ['dvx', '', 'DV/X Workstation'], ['cockpit', '', 'Disk Cockpit 486'], ['graphite', '', 'Graphite'], ['midnight', '', 'Midnight'], ['daylight', '', 'Daylight'], ['porcelain', '', 'Porcelain'], ['forest', '', 'Forest'], ['dusk', '', 'Dusk'], ['ember', '', 'Ember'], ['ocean', '', 'Ocean'], ['contrast', '', 'Contrast'], ['mist', '', 'Mist']];
+  const VISUAIS = [['clipper', 'F1', 'Clipper Summer 87'], ['turbo', 'F2', 'Turbo Pascal 7'], ['norton', 'F3', 'Norton Commander 5'], ['fosforo', 'F4', 'Green Phosphor'], ['ambar', 'F5', 'dBase Amber'], ['laplink', 'F6', 'LapLink'], ['manifest', 'F7', 'Quarterdeck Manifest'], ['sdsf', 'F8', 'z/OS SDSF 3270'], ['neon', '', 'Neon District'], ['soc', '', 'SOC Watch'], ['red', '', 'Red Cell'], ['zero', '', 'Zero Trust'], ['cipher', '', 'Cipher Ledger'], ['dicopy', '', 'C64 Di-Copy'], ['machmon', '', 'C64 Mach Monitor'], ['sector', '', 'C64 Sector Editor'], ['raster', '', 'C64 Raster Demo'], ['drive1541', '', 'C64 Drive 1541'], ['dvx', '', 'DV/X Workstation'], ['cockpit', '', 'Disk Cockpit 486'], ['touch-a', '', 'Touch 150 · A Emulator'], ['touch-b', '', 'Touch 150 · B P31 Phosphor'], ['touch-c', '', 'Touch 150 · C Real Photo'], ['graphite', '', 'Graphite'], ['midnight', '', 'Midnight'], ['daylight', '', 'Daylight'], ['porcelain', '', 'Porcelain'], ['forest', '', 'Forest'], ['dusk', '', 'Dusk'], ['ember', '', 'Ember'], ['ocean', '', 'Ocean'], ['contrast', '', 'Contrast'], ['mist', '', 'Mist']];
   // the theme name in VS Code is an identifier (workbench.colorTheme) and stays pt-BR; on screen, English
   const NOME_TEMA = [[/Fosforo Verde/, 'Green Phosphor'], [/Ambar dBase III/, 'dBase III Amber'], [/LapLink Papel Branco/, 'LapLink White Paper'], [/ Suave$/, ' Soft']];
   const nomeTema = n => NOME_TEMA.reduce((s, [re, en]) => s.replace(re, en), String(n || ''));
   // the look really active (id, with -suave on the Soft ones): from the VS Code theme; m80.visual only when the theme is not an M80 one
   const visualAtivo = c => (c && (c.ativo || c.visual)) || '';
   const opcoes = lista => lista.map(([k, n]) => '<option value="' + esc(k) + '">' + esc(n) + '</option>').join('');
+  // ---------- Claude layout (plan 2026-12-19): one button per layout; the one in use is lit. The extension asks before switching ----------
+  const LAYOUTS_CLAUDE = [['inverted', '1 · Single window, inverted'], ['motorPanel', '3 · Window + motor panel']];
+  const layoutEmUso = () => { const v = d && d.config && d.config.claudeLayout; return v === 'inverted' ? 'inverted' : 'motorPanel'; };
+  function botoesLayout(classe) {
+    const u = layoutEmUso();
+    return LAYOUTS_CLAUDE.map(([k, n]) => '<button data-layout="' + k + '" class="' + (classe ? classe + ' ' : '') + (k === u ? 'on' : '') + '" title="' + (k === u ? 'in use' : 'switch: opens a new conversation, nothing is lost') + '">' + (k === u ? '● ' : '► ') + n + (k === u ? ' (in use)' : '') + '</button>').join(' ');
+  }
+  function marcarLayout() {
+    const u = layoutEmUso();
+    elC.querySelectorAll('[data-layout]').forEach(b => {
+      const on = b.dataset.layout === u, n = (LAYOUTS_CLAUDE.find(x => x[0] === b.dataset.layout) || [])[1];
+      if (b.classList.contains('on') === on) return;
+      b.classList.toggle('on', on); b.textContent = (on ? '● ' : '► ') + n + (on ? ' (in use)' : ''); b.title = on ? 'in use' : 'switch: opens a new conversation, nothing is lost';
+    });
+  }
   function montarConfig() {
     const c = (d && d.config) || {};
     elC.innerHTML = '<div class="cfg">' +
       '<div class="cartao"><h4> VS CODE LOOK ' + q('look', 'VS Code look') + '</h4><div class="cfg-vis">' +
         VISUAIS.map(([k, t, n]) => '<button class="vis" data-cmd="m80.visual.' + k + '" data-v="' + k + '"><span class="k">' + t + '</span> ' + n + '</button>').join('') +
         '</div><div class="cfg-linha"><button data-cmd="m80.alternarSuave">◐ toggle original / soft</button></div>' +
-        '<div class="cfg-linha">Claude bar <select id="cfg-barra" data-cfg="barra">' + opcoes([['auto', 'Follows the look (auto)'], ['dbase', 'dBase'], ['turbo', 'Turbo'], ['medidor', 'Meter'], ['scoreboard', 'Scoreboard'], ['lotus', 'Lotus'], ['fosforo', 'Phosphor'], ['ambar', 'Amber'], ['papel', 'Paper'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon'], ['soc', 'SOC'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541'], ['dvx', 'DV/X Workstation'], ['cockpit', 'Disk Cockpit 486'], ['moderna', 'Modern']]) + '</select></div>' +
+        '<div class="cfg-linha">Claude bar <select id="cfg-barra" data-cfg="barra">' + opcoes([['auto', 'Follows the look (auto)'], ['dbase', 'dBase'], ['turbo', 'Turbo'], ['medidor', 'Meter'], ['scoreboard', 'Scoreboard'], ['lotus', 'Lotus'], ['fosforo', 'Phosphor'], ['ambar', 'Amber'], ['papel', 'Paper'], ['sdsf', 'SDSF 3270'], ['neon', 'Neon'], ['soc', 'SOC'], ['red', 'Red Cell'], ['zero', 'Zero Trust'], ['cipher', 'Cipher'], ['dicopy', 'C64 Di-Copy'], ['machmon', 'C64 Mach Monitor'], ['sector', 'C64 Sector Editor'], ['raster', 'C64 Raster Demo'], ['drive1541', 'C64 Drive 1541'], ['dvx', 'DV/X Workstation'], ['cockpit', 'Disk Cockpit 486'], ['touch', 'Touch 150'], ['moderna', 'Modern']]) + '</select></div>' +
         '<div class="cfg-nota">The bar above the Claude message box. Follows the look: each look uses its own bar. /m80-bar in the chat does the same; the most recent choice wins.</div>' +
         '<div class="cfg-linha">Claude theme <span id="cfg-tclaude">' + [['acompanha', 'Follows the look'], ['manual', 'Leave as is']].map(([k, n]) => '<button data-cfgv="temaClaude" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
         '<div class="cfg-nota">Follows the look: switching the look also switches the Claude terminal theme. Leave as is: the Claude theme stays as you chose it with /theme.</div><div class="cfg-nota" id="cfg-tema"></div></div>' +
@@ -846,6 +873,10 @@
         '<div class="cfg-nota">The game always has its own area; nothing covers the map. Default: Signal box panel.</div>' +
         '<div class="cfg-linha">Theme view <span id="cfg-vista">' + [['tema', 'Theme\'s own'], ['classica', 'Classic views']].map(([k, n]) => '<button data-cfgv="monitor.vista" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
         '<div class="cfg-nota">SDSF 3270 and the Cyber themes bring their own Map view. Classic views uses the layout above instead.</div></div>' +
+      '<div class="cartao"><h4> TOUCH 150 ' + q('touch', 'Touch 150') + '</h4><div class="cfg-linha">Palette <span id="cfg-tq-pal">' + [['touch-a', 'A · Emulator'], ['touch-b', 'B · P31 Phosphor'], ['touch-c', 'C · Real Photo']].map(([k, n]) => '<button data-cmd="m80.visual.' + k + '" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
+        '<div class="cfg-linha">Map <span id="cfg-tq-map">' + window.M80Mapa.touch().mapas.map(([k, n]) => '<button data-cfgv="touch.map" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
+        '<div class="cfg-linha">Window <span id="cfg-tq-jan">' + window.M80Mapa.touch().janelas.map(([k, n]) => '<button data-cfgv="touch.window" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
+        '<div class="cfg-nota">For the Touch 150 looks. The palette button switches the VS Code look; Map and Window choose what the Map tab draws.</div></div>' +
       '<div class="cartao"><h4> CONSOLE SHAPE ' + q('shape', 'Console shape') + '</h4><select id="cfg-forma" data-cfg="monitor.forma">' + opcoes(window.M80Mapa.formas()) + '</select>' +
         '<div class="cfg-nota">Colors always come from the active theme. The shape changes borders, map, session marker, paper and effects. On Automatic, each M80 look uses its own.</div></div>' +
       '<div class="cartao"><h4> ARCADE ' + q('arcade', 'Arcade') + '</h4><div class="cfg-linha">Effect <select id="ef-sel">' + opcoes(EFEITOS) + '</select> <button data-testar class="b-rodar">▶ test</button> ' + q('jogo', 'selected game') + '</div>' +
@@ -862,8 +893,8 @@
         '<div class="cfg-linha"><button data-cmd="m80.rotacionar" class="b-rodar">► rotate to a new conversation now</button></div></div>' +
       '<div class="cartao"><h4> INSIDE CLAUDE ' + q('inside', 'Inside Claude') + '</h4><div class="cfg-nota">These live in the Claude plugin; type them in the chat:</div>' +
         '<div class="cfg-cmd"><b>/m80-bar</b> dbase · scoreboard · lotus · turbo · medidor<br><b>/m80-mode</b> model and effort per turn<br><b>/m80-cleanup</b> memory budget cleanup</div></div>' +
-      '<div class="cartao"><h4> CLAUDE PANELS </h4><div class="cfg-nota">Layout now: ' + (c.paineis === 'traditional' ? 'traditional (one panel)' : 'two panels (INPUT + OUTPUT)') + '. Also in VS Code Settings: m80.claudePanels.</div>' +
-        '<div class="cfg-linha"><button data-cmd="m80.claudePanels.choose" class="b-rodar">► choose the layout</button> <button data-cmd="m80.claudePanels.setup" class="b-rodar">► set up two panels now</button></div></div>' +
+      '<div class="cartao"><h4> CLAUDE LAYOUT </h4><div class="cfg-nota">Switching opens a new conversation: what is running finishes first and everything is saved in the continuity note. Also in VS Code Settings: m80.claudeLayout.</div>' +
+        '<div class="cfg-linha">' + botoesLayout('b-rodar') + '</div></div>' +
       '</div>';
   }
   function atualizarConfig() {
@@ -878,12 +909,15 @@
     document.querySelectorAll('#cfg-tclaude button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.temaClaude || 'manual')));
     document.querySelectorAll('#cfg-vista button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.vista || 'tema')));
     document.querySelectorAll('#cfg-jan button').forEach(b => b.classList.toggle('on', b.dataset.valor === (c.janela || 'tema')));
+    for (const [id, v] of [['cfg-tq-pal', base], ['cfg-tq-map', c.touchMapa || 'applications'], ['cfg-tq-jan', c.touchJanela || 'charts']]) document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.valor === v));
+    marcarLayout();
     const t = window.M80Mapa.tema();
     document.getElementById('cfg-tema').textContent = 'Active: ' + (nomeTema(c.temaVSCode) || '—') + (/-suave$/.test(visualAtivo(c)) ? ' (soft)' : '') + ' · shape in use: ' + t.forma;
     document.getElementById('cfg-anim-nota').textContent = podeAnimar() ? 'Animating now.' : 'Stopped now: Windows asks for less motion. Choose "always" to turn it on.';
     if (document.getElementById('cfg-look')) atualizarSetup();
   }
   elC.addEventListener('click', e => {
+    const lay = e.target.closest('[data-layout]'); if (lay) { vs.postMessage({ tipo: 'layout', valor: lay.dataset.layout }); return; }
     const cmd = e.target.closest('[data-cmd]'); if (cmd) { vs.postMessage({ tipo: 'comando', id: cmd.dataset.cmd }); return; }
     const cv = e.target.closest('[data-cfgv]'); if (cv) { vs.postMessage({ tipo: 'config', chave: cv.dataset.cfgv, valor: cv.dataset.valor }); return; }
     const doc = e.target.closest('[data-doc]'); if (doc) { vs.postMessage({ tipo: 'abrirDoc', qual: doc.dataset.doc }); return; }
@@ -1077,7 +1111,7 @@
     const val = (campo, padrao) => String(c[campo] != null ? c[campo] : padrao);
     const topicos = AJUDA_CONFIG.map(([sec, itens]) => [sec, itens.map(([k, campo, padrao, t]) => [k, val(campo, padrao), t])])
       .concat([['COMMANDS (type in Claude)', AJUDA_CMDS.map(([k, v]) => [k, v]).concat([['/m80-cleanup', 'was /m80-faxina', 'Measures the files loaded in every conversation and proposes what to trim; you approve item by item.']])],
-        ['FILES (.sessions)', [['.sessions', 'm80-canal.jsonl · m80-papel-*.json · m80-ponte.log · continuidade.md']]]]);
+        ['FILES (.sessions)', [['.sessions', 'm80-layout.json · m80-troca.json · m80-stop.md · m80-motor.log · continuidade.md']]]]);
     const titulo = s => (s.charAt(0) + s.slice(1).toLowerCase()).replace(/claude/g, 'Claude');
     if (p === 'dvx') {
       const i = Math.min(ui.topico || 0, topicos.length - 1), [sec, itens] = topicos[i];
@@ -1119,7 +1153,8 @@
   // Cancel first puts back the values the dialog had when it was opened.
   let cfgAntes = null;
   const CFG_CHAVES = [['barra', 'barra'], ['forma', 'monitor.forma'], ['layout', 'monitor.layout'], ['efeito', 'efeitos.mapa'], ['animar', 'efeitos.animar'], ['arcade', 'monitor.arcade'],
-    ['janela', 'monitor.janela'], ['vista', 'monitor.vista'], ['temaClaude', 'temaClaude'], ['rotacao', 'rotacao'], ['maxConversas', 'maxConversas'], ['paineis', 'claudePanels']];
+    ['janela', 'monitor.janela'], ['vista', 'monitor.vista'], ['temaClaude', 'temaClaude'], ['rotacao', 'rotacao'], ['maxConversas', 'maxConversas']];
+  // (the Claude layout is not in this list: it is a switch to a new conversation, never undone by Cancel)
   // Look and Map view of the grid: the look is a command (same as the buttons of the list in the other looks);
   // Map view is "theme's own" (monitor.vista = tema) or one of the classic layouts (monitor.vista = classica + monitor.layout)
   elC.addEventListener('change', e => {
@@ -1142,18 +1177,18 @@
     const look = sel('cfg-look', '', VISUAIS.map(([k, , n]) => [k, 'M80 ' + n]));
     const mapv = sel('cfg-mapv', '', [['tema', NOME_VISTA[p] + ' (theme)']].concat(window.M80Mapa.layouts()));
     const jan = sel('cfg-jan-s', ' data-cfg="monitor.janela"', [['tema', NOME_JANELA[p]], ['arcade', 'Arcade']]);
-    const pain = sel('cfg-pain', ' data-cfg="claudePanels"', [['twoPanels', 'twoPanels'], ['traditional', 'traditional']]);
+    const pain = '<span class="d-lay">' + botoesLayout('') + '</span>';
     const celSel = (rot, html, mover) => '<label class="d-cel"' + (mover ? ' data-mover="' + mover + '"' : '') + '><span class="d-rot">' + rot + '</span>' + html + '</label>';
     let grade;
     if (p === 'dvx') {
       const anim = sel('cfg-anim-s', ' data-cfg="efeitos.animar"', [['sistema', 'follow system'], ['sempre', 'always'], ['nunca', 'never']]);
       grade = celSel('Look', look) + celSel('Map view', mapv) + celSel('Window beside the Map', jan) +
-        celSel('Console shape', '', 'cfg-forma') + celSel('Claude bar', '', 'cfg-barra') + celSel('Claude panels', pain) +
+        celSel('Console shape', '', 'cfg-forma') + celSel('Claude bar', '', 'cfg-barra') + celSel('Claude layout', pain) +
         celSel('Effects', anim) + celSel('Rotation', '', 'cfg-rot') + celSel('Max conversations', '', 'cfg-max');
     } else {
       const chave = (rot, k) => '<button class="d-cel d-chave" data-chave="' + k + '"><span class="d-rot">' + rot + '</span><span class="d-sw"><b></b>' + lampada(false) + '</span></button>';
       grade = celSel('Look', look) + celSel('Map view', mapv) + celSel('Window beside the Map', jan) +
-        celSel('Console shape', '', 'cfg-forma') + celSel('Claude bar', '', 'cfg-barra') + celSel('Claude panels', pain) +
+        celSel('Console shape', '', 'cfg-forma') + celSel('Claude bar', '', 'cfg-barra') + celSel('Claude layout', pain) +
         chave('Effects', 'animar') + chave('Rotation', 'rotacao') + chave('Arcade window', 'arcade') +
         '<div class="d-cel d-maxc"><span class="d-rot">Max conversations</span><span class="d-kd"><button data-maxd="-1" title="fewer">−</button>' + contador('03').replace('class="d-cnt"', 'class="d-cnt" id="cfg-max-n"') + '<button data-maxd="1" title="more">+</button></span></div>';
     }
@@ -1187,7 +1222,7 @@
     const c = (d && d.config) || {};
     const marcar = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el && v != null && el.value !== String(v)) el.value = String(v); };
     marcar('cfg-look', visualAtivo(c).replace(/-suave$/, '')); marcar('cfg-mapv', mapaVista(c)); marcar('cfg-jan-s', c.janela || 'tema');
-    marcar('cfg-pain', c.paineis || 'twoPanels'); marcar('cfg-anim-s', c.animar || 'sistema');
+    marcar('cfg-anim-s', c.animar || 'sistema'); marcarLayout();
     const ligado = { animar: podeAnimar(), rotacao: (c.rotacao || 'automatica') === 'automatica', arcade: (c.arcade || 'shown') === 'shown' };
     document.querySelectorAll('.d-chave').forEach(b => {
       const on = !!ligado[b.dataset.chave]; b.classList.toggle('on', on);
@@ -1255,7 +1290,7 @@
       // SDSF 3270 and the Cyber themes bring their own view (unless Classic views is chosen) and their own window (unless Arcade is chosen)
       const cf = (d && d.config) || {}, fm = window.M80Mapa.tema().forma;
       const lay = window.M80Mapa.propria(fm) && cf.vista !== 'classica' ? fm : cf.layout || 'sinotico';
-      const chave = lay + '|' + (cf.janela || 'tema');
+      const chave = lay + '|' + (cf.janela || 'tema') + (lay === 'touch' ? '|' + cf.touchMapa + '|' + cf.touchJanela : '');
       if (abaMontada !== 'mapa' || !document.getElementById('mapa-v3') || layoutMontado !== chave) { layoutMontado = chave; montarMapa(lay); }
       abaMontada = 'mapa';
       atualizarMapa();
@@ -1278,7 +1313,7 @@
     document.body.dataset.cga = /^M80 (Clipper|Turbo|Norton|LapLink|Quarterdeck)/.test((d.tema && d.tema.nome) || '') ? '1' : '';
     // current themes (Graphite, Midnight...): the console skin follows the theme colors (see monitor-tela.css)
     document.body.dataset.sdsf = /SDSF 3270/i.test((d.tema && d.tema.nome) || '') ? '1' : '';
-    const cyb = [[/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541'], [/DV\/X Workstation/i, 'dvx'], [/Disk Cockpit 486/i, 'cockpit']].find(([re]) => re.test((d.tema && d.tema.nome) || ''));
+    const cyb = [[/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541'], [/DV\/X Workstation/i, 'dvx'], [/Disk Cockpit 486/i, 'cockpit'], [/Touch 150/i, 'touch']].find(([re]) => re.test((d.tema && d.tema.nome) || ''));
     if (cyb) document.body.dataset.cyber = cyb[1]; else delete document.body.dataset.cyber;
     if (document.body.dataset.cyber !== 'dvx' && !elMenuDvx.hidden) menuDvx(false);
     // Cancel of the DOS PC Setup: the look came back as the original; when it was the soft one, toggle once it is applied
@@ -1295,6 +1330,16 @@
     if (errosTela[errosTela.length - 1] !== txt) errosTela.push(txt);
     if (errosTela.length > 10) errosTela.shift();
   }
+
+  // ---------- Touch 150: infrared touch (mockup 2026-12-21-maquete-hp150.html): two beams cross where the console is pressed ----------
+  // Only drawing, for 700 ms: the layer does not take the click, which goes on to the button below it.
+  document.addEventListener('pointerdown', e => {
+    if (document.body.dataset.cyber !== 'touch') return;
+    const W = window.innerWidth, H = window.innerHeight, x = e.clientX, y = e.clientY, el = document.createElement('div');
+    el.className = 'tq-toque'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<i class="x" style="left:' + x + 'px"></i><i class="y" style="top:' + y + 'px"></i><b style="left:' + Math.max(0, Math.min(x + 12, W - 150)) + 'px;top:' + Math.max(y - 32, 0) + 'px">Touch ' + Math.min(40, Math.floor(x / W * 41)) + ' x ' + Math.min(26, Math.floor(y / H * 27)) + '</b>';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 700);
+  }, true);
 
   // ---------- DV/X Workstation menu (mockup .code/prototipos/2026-12-13-maquete-desqview-x.html): tapping Alt opens it ----------
   // The windows of the console (1 Map ... A About), Help and Quit; the number or letter on the right picks the item.

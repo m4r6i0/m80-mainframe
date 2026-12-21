@@ -3,6 +3,7 @@
 // + D (trail of actions), in English. The bar shows that it is working, never a percentage (nobody knows how much is left).
 // Pure function: receives the look id, the panel and the tools already finished in this turn; returns colored text pieces.
 import type { Painel } from '../types'
+import { fosforoDe } from './barra'
 
 export type Peca = { t: string; cor?: string; fundo?: string; negrito?: boolean }
 
@@ -11,7 +12,7 @@ const ACENTO: Record<string, string> = {
   clipper: '#FFFF55', turbo: '#FFFF55', norton: '#55FFFF', fosforo: '#33FF33', ambar: '#FFB000', laplink: '#0000AA', manifest: '#FFAA00',
   sdsf: '#3CF53C', neon: '#FF2BD6', soc: '#3D8BFF', red: '#E0262F', zero: '#2F62E8', cipher: '#E8B54A',
   dicopy: '#EDF171', machmon: '#FFFFFF', sector: '#75CEC8', raster: '#EDF171', drive1541: '#813338',
-  dvx: '#52FFFF', cockpit: '#FFAA55',
+  dvx: '#52FFFF', cockpit: '#FFAA55', 'touch-a': '#34FF33', 'touch-b': '#33FF66', 'touch-c': '#5CF2A8',
   graphite: '#6AA6FF', midnight: '#3FD2C4', daylight: '#1D5FD6', porcelain: '#0B7A73', forest: '#6FDC9B', dusk: '#B79CFF', ember: '#FF8C4A', ocean: '#52C7FF', contrast: '#FFD60A', mist: '#4F46D8',
 }
 const MODERNOS = ['graphite', 'midnight', 'daylight', 'porcelain', 'forest', 'dusk', 'ember', 'ocean', 'contrast', 'mist']
@@ -130,6 +131,12 @@ export function pecasDoIndicador(id: string, p: Painel, feitas: string[]): Peca[
       const bl = feitas.slice(-12).map(x => ({ t: '█', cor: TR[x] ?? '#AAAA00' }));
       return [{ t: '▐', cor: '#555555' }, ...bl, ...(rodando ? [{ t: '█', cor: q % 2 ? (TR[rodando] ?? '#AAAA00') : '#005500' }] : []), ...Array.from({ length: Math.max(0, 12 - bl.length - (rodando ? 1 : 0)) }, () => ({ t: '█', cor: '#005500' })), { t: '▌', cor: '#555555' },
         ESP, { t: f.tudo, cor: ac }, ESP, tp, { t: '  track ' + String(n % 40).padStart(2, '0'), cor: '#AAFF00' }] }
+    // ---- Touch 150 (approved on 2026-12-21): thirteen cells swept by the beam, the word of the machine (RUNNING <tool>, TOUCH TO SELECT
+    // when it waits for a permission, REREAD DISCS on an error), then what it is doing, the time and the number of actions
+    case 'touch-a': case 'touch-b': case 'touch-c': { const k = fosforoDe(id), pos = q % 13
+      const palavra = p.estado === 'erro' ? 'REREAD DISCS' : p.pergunta ? 'TOUCH TO SELECT' : p.estado === 'ferramenta' ? 'RUNNING ' + p.ferramenta.toUpperCase() : p.estado === 'compactando' ? 'COMPACTING' : 'THINKING'
+      return [...Array.from({ length: 13 }, (_, i) => ({ t: '▌', cor: i === pos ? k.fg : k.dim })), { t: ' ' + palavra, cor: k.fg }, ...(f.alvo ? [{ t: ' ' + f.alvo, cor: k.dim }] : []),
+        { t: ' ' + mmss(p), cor: k.dim }, { t: '  ' + n + ' action' + (n === 1 ? '' : 's'), cor: k.dim }] }
     // ---- current themes: thin track with a moving shine, action chip and a trail of dots ----
     default: {
       const pos = q % 14
