@@ -8,7 +8,7 @@ Retro 1980s, Commodore 64, mainframe, cyber and clean modern themes for VS Code,
 
 M80 Mainframe has three parts. You can use the first two without Claude Code.
 
-1. **66 color themes** (33 looks, each in an original and a soft version) and a menu to switch between them.
+1. **76 color themes** (38 looks, each in an original and a soft version) and a menu to switch between them.
 2. **The M80 Console**: a panel next to your terminal that shows what Claude Code is doing, what it costs and how full its context is, with a map, an arcade and several tools.
 3. **The M80 components for Claude Code** (optional, installed only if you say yes): hooks, the `m80-motor` plugin, Claude themes, a project template and IBM fonts.
 
@@ -18,7 +18,19 @@ M80 Mainframe has three parts. You can use the first two without Claude Code.
 
 A look inspired, in a generic way, by the green phosphor touchscreen computers of 1983. The whole VS Code becomes one phosphor in two brightness levels, and the M80 Console becomes the touch screen: application boxes, soft keys with the counters, and two infrared beams that cross wherever you press.
 
-**Three palettes**, each a look of its own (with a soft version): **A · Emulator** (pure green on black), **B · P31 Phosphor** (the green of the real tube, a little softer) and **C · Real Photo** (blue-green on the gray of the glass).
+**Three phosphor palettes**, each a look of its own (with a soft version): **A · Emulator** (pure green on black), **B · P31 Phosphor** (the green of the real tube, a little softer) and **C · Real Photo** (blue-green on the gray of the glass).
+
+**Five color palettes, made for color-blind eyes (new in 1.28).** Same screen, same positions, but each role has its own color, so you can find yourself in the Map at a glance: who works (the agents), what was used (the tools), what runs **now**, what **you** type, and what **failed**. The colors were checked with simulations of protanopia, deuteranopia and tritanopia, and every text keeps a contrast of at least 4.5 to 1.
+
+| Palette | Agents | Tools | Now | You type | Error |
+|---|---|---|---|---|---|
+| **1 · Blue and Orange** | orange | blue | white | light blue | pink |
+| **2 · One Color per Tool** | gray | each tool always in the same color (Bash orange, Read light blue, Grep blue, PowerShell yellow) | white | white | red |
+| **3 · Phosphor and Blue** | green (the phosphor stays) | blue | white | light blue | yellow |
+| **4 · Blue Screen** | white | cyan | yellow | yellow | orange |
+| **5 · Paper** (light) | orange | blue | yellow marker with a black outline | blue ink | magenta |
+
+The roles reach everything the look paints: the Map and its windows, the log, the tabs, the Claude panel (your request and the text you type, the tool chips, the permission card), the Claude bar and the terminal theme. In palette 2 the chips of the Claude panel take the color of their tool wherever Claude Code names the tool on the line; elsewhere they take the general tool color.
 
 | Map (`m80.touch.map`) | What it draws |
 |---|---|
@@ -83,11 +95,11 @@ In layout 1 the view follows the answer as it is written; while you read the mid
 
 ## Themes
 
-Seven retro looks, a z/OS mainframe look, five cyber looks, five Commodore 64 looks, two DOS PC looks, the Touch 150 look in three palettes and ten modern ones. Every look has an **original** and a **soft** version (same colors, lower contrast for long sessions).
+Seven retro looks, a z/OS mainframe look, five cyber looks, five Commodore 64 looks, two DOS PC looks, the Touch 150 look in eight palettes (three phosphor, five with one color per role) and ten modern ones. Every look has an **original** and a **soft** version (same colors, lower contrast for long sessions).
 
 | Retro | Mainframe and Cyber | Commodore 64 | DOS PC | Modern |
 |---|---|---|---|---|
-| Clipper Summer 87, Turbo Pascal 7, Norton Commander 5, Green Phosphor 5151, dBase III Amber, LapLink White Paper, Quarterdeck Manifest | z/OS SDSF 3270, Neon District, SOC Watch, Red Cell, Zero Trust, Cipher Ledger | C64 Di-Copy, C64 Mach Monitor, C64 Sector Editor, C64 Raster Demo, C64 Drive 1541 | M80 DV/X Workstation, M80 Disk Cockpit 486, M80 Touch 150 (A Emulator, B P31 Phosphor, C Real Photo) | Graphite, Midnight, Daylight, Porcelain, Forest, Dusk, Ember, Ocean, Contrast, Mist |
+| Clipper Summer 87, Turbo Pascal 7, Norton Commander 5, Green Phosphor 5151, dBase III Amber, LapLink White Paper, Quarterdeck Manifest | z/OS SDSF 3270, Neon District, SOC Watch, Red Cell, Zero Trust, Cipher Ledger | C64 Di-Copy, C64 Mach Monitor, C64 Sector Editor, C64 Raster Demo, C64 Drive 1541 | M80 DV/X Workstation, M80 Disk Cockpit 486, M80 Touch 150 (A Emulator, B P31 Phosphor, C Real Photo, 1 Blue and Orange, 2 One Color per Tool, 3 Phosphor and Blue, 4 Blue Screen, 5 Paper) | Graphite, Midnight, Daylight, Porcelain, Forest, Dusk, Ember, Ocean, Contrast, Mist |
 
 The switch changes the whole editor, the terminal colors and the M80 Console together.
 
@@ -182,7 +194,7 @@ On the first run the extension **asks** whether to install these. Nothing is wri
 | **`m80-motor` plugin** | Picks the model and effort per request (simple work on a smaller model, hard work on a larger one), blocks destructive commands (recursive delete at the drive root, `git push --force`, `git reset --hard`, cloud write commands), shows a status bar (state, model, effort, context, cost, time) and guides the compaction summary. Commands: `/m80-mode`, `/m80-status`. |
 | **6 hooks** | Rules enforcement (blocks answers that claim a result without having run anything, blocks commits and deletions you did not ask for), task-completion gate, continuity summary on session start, project setup. |
 | **Project template** | New projects get a folder layout, a `CLAUDE.md` with working rules, three agents (`Explore`, `validador-visual`, `verificador`), the `/m80-cleanup` memory cleanup skill and a Windows pitfalls guide. |
-| **33 Claude themes** | The same looks, for Claude Code's own interface. |
+| **38 Claude themes** | The same looks, for Claude Code's own interface. |
 | **8 IBM VGA fonts** | Px437 and PxPlus IBM VGA/EGA/MDA, for the retro looks. |
 
 Where it writes (all under your user profile): `~/.claude/hooks/m80/`, `~/.claude/themes/`, `~/.claude/m80/` and your user fonts folder (Windows: `%LOCALAPPDATA%MicrosoftWindowsFonts`, registered for your user only; Linux: `~/.local/share/fonts`, followed by `fc-cache`; macOS: `~/Library/Fonts`). It **merges** hooks, the plugin and a local marketplace into `~/.claude/settings.json`, keeps everything that was already there and saves a backup next to it. It runs `claude plugin install m80-motor@m80` through the Claude CLI.

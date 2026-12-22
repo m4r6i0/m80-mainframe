@@ -41,7 +41,7 @@
     // Settings (mockup texts)
     look: ['VS CODE LOOK', 'Changes the colors of all of VS Code. F1 to F7 pick the look; "soft" makes the colors gentler.'],
     layout: ['MAP LAYOUT', 'Changes how the Map tab is drawn. The data is the same; only the way it is shown changes.'],
-    touch: ['TOUCH 150', 'Three phosphor palettes, four Maps and three windows of the touch screen look. The palette changes all of VS Code; Map and Window change only the Map tab.'],
+    touch: ['TOUCH 150', 'Three phosphor palettes (A, B, C), five color palettes (1 to 5), four Maps and three windows of the touch screen look. In the color palettes each role has its own color (agents, tools, what runs now, what you type, errors), chosen to stay apart for color-blind eyes. The palette changes all of VS Code; Map and Window change only the Map tab.'],
     shape: ['CONSOLE SHAPE', 'Changes borders, boxes and markers. Colors always come from the active look.'],
     arcade: ['ARCADE', 'Mini game that appears when a Claude tool finishes. "test" shows it now.'],
     anim: ['ANIMATIONS', '"follow Windows" respects the Windows reduce-motion option. "never" turns everything off.'],
@@ -620,7 +620,7 @@
   let correndo = [], filaPapel = [], digitando = null, linhasPapel = [], filtroImpresso = null;
   // line text up to 'ate' characters, colored only on the marked spans (tool name, ERROR)
   function pintar(p, ate) {
-    if (p.col && document.body.dataset.cyber === 'touch') { let r = ate >= p.txt.length ? 1e9 : ate; return p.col.map(c => { const s = c.slice(0, Math.max(0, r)); r -= c.length; return '<span>' + esc(s) + '</span>'; }).join(''); }
+    if (p.col && document.body.dataset.cyber === 'touch') { let r = ate >= p.txt.length ? 1e9 : ate; const tinta = p.cls === 'c-ferr' ? window.M80Mapa.touch().tinta(p.col[1]) : ''; return p.col.map((c, i) => { const s = c.slice(0, Math.max(0, r)); r -= c.length; return '<span' + (i === 1 && tinta ? ' style="color:' + tinta + '"' : '') + '>' + esc(s) + '</span>'; }).join(''); }
     let h = '', i = 0;
     for (const [a, b, cls] of (p.segs || []).slice().sort((x, y) => x[0] - y[0])) {
       if (a >= ate) break;
@@ -633,11 +633,11 @@
     const cl = document.getElementById('cl'); if (!cl) return;
     const prontas = linhasPapel.filter(p => impressas.has(p.k));
     const tq = document.body.dataset.cyber === 'touch' ? ' tq-l' : '';
-    let h = prontas.map(p => '<div class="cln ' + p.cls + (p.col ? tq : '') + '" title="' + esc(p.title) + '">' + pintar(p, p.txt.length) + '</div>').join('');
+    let h = prontas.map(p => '<div class="cln ' + p.cls + (p.col ? tq : '') + (tq && p.col && p.col[3] === 'ERROR' ? ' tq-er' : '') + '" title="' + esc(p.title) + '">' + pintar(p, p.txt.length) + '</div>').join('');
     if (digitando) h += '<div class="cln ' + digitando.cls + (digitando.col ? tq : '') + '" id="dig">' + pintar(digitando, digitando.pos) + '<span class="cursor">▌</span></div>';
     else if (!prontas.length) h = '<div class="cln c-claude">No lines yet.<span class="cursor">▌</span></div>';
     else h = h.replace(/<\/div>$/, '<span class="cursor">▌</span></div>');
-    if (tq) h += correndo.map(p => '<div class="cln c-ferr tq-l" title="' + esc(p.title) + '">' + pintar(p, 0) + '</div>').join('');
+    if (tq) h += correndo.map(p => '<div class="cln c-ferr tq-l tq-run" title="' + esc(p.title) + '">' + pintar(p, 0) + '</div>').join('');
     cl.innerHTML = h;
     cl.style.marginTop = ''; // Touch 150: the list holds whole 23 px rows only, so the first line is never cut in half
     const sobra = tq ? cl.clientHeight % 23 : 0; if (sobra) cl.style.marginTop = sobra + 'px';
@@ -837,7 +837,7 @@
   function irConfig() { ui.aba = 'config'; guardar(); desenhar(true); }
 
   // ---------- Settings: mounted once (selects are never recreated while open) ----------
-  const VISUAIS = [['clipper', 'F1', 'Clipper Summer 87'], ['turbo', 'F2', 'Turbo Pascal 7'], ['norton', 'F3', 'Norton Commander 5'], ['fosforo', 'F4', 'Green Phosphor'], ['ambar', 'F5', 'dBase Amber'], ['laplink', 'F6', 'LapLink'], ['manifest', 'F7', 'Quarterdeck Manifest'], ['sdsf', 'F8', 'z/OS SDSF 3270'], ['neon', '', 'Neon District'], ['soc', '', 'SOC Watch'], ['red', '', 'Red Cell'], ['zero', '', 'Zero Trust'], ['cipher', '', 'Cipher Ledger'], ['dicopy', '', 'C64 Di-Copy'], ['machmon', '', 'C64 Mach Monitor'], ['sector', '', 'C64 Sector Editor'], ['raster', '', 'C64 Raster Demo'], ['drive1541', '', 'C64 Drive 1541'], ['dvx', '', 'DV/X Workstation'], ['cockpit', '', 'Disk Cockpit 486'], ['touch-a', '', 'Touch 150 · A Emulator'], ['touch-b', '', 'Touch 150 · B P31 Phosphor'], ['touch-c', '', 'Touch 150 · C Real Photo'], ['graphite', '', 'Graphite'], ['midnight', '', 'Midnight'], ['daylight', '', 'Daylight'], ['porcelain', '', 'Porcelain'], ['forest', '', 'Forest'], ['dusk', '', 'Dusk'], ['ember', '', 'Ember'], ['ocean', '', 'Ocean'], ['contrast', '', 'Contrast'], ['mist', '', 'Mist']];
+  const VISUAIS = [['clipper', 'F1', 'Clipper Summer 87'], ['turbo', 'F2', 'Turbo Pascal 7'], ['norton', 'F3', 'Norton Commander 5'], ['fosforo', 'F4', 'Green Phosphor'], ['ambar', 'F5', 'dBase Amber'], ['laplink', 'F6', 'LapLink'], ['manifest', 'F7', 'Quarterdeck Manifest'], ['sdsf', 'F8', 'z/OS SDSF 3270'], ['neon', '', 'Neon District'], ['soc', '', 'SOC Watch'], ['red', '', 'Red Cell'], ['zero', '', 'Zero Trust'], ['cipher', '', 'Cipher Ledger'], ['dicopy', '', 'C64 Di-Copy'], ['machmon', '', 'C64 Mach Monitor'], ['sector', '', 'C64 Sector Editor'], ['raster', '', 'C64 Raster Demo'], ['drive1541', '', 'C64 Drive 1541'], ['dvx', '', 'DV/X Workstation'], ['cockpit', '', 'Disk Cockpit 486'], ['touch-a', '', 'Touch 150 · A Emulator'], ['touch-b', '', 'Touch 150 · B P31 Phosphor'], ['touch-c', '', 'Touch 150 · C Real Photo'], ['touch-1', '', 'Touch 150 · 1 Blue and Orange'], ['touch-2', '', 'Touch 150 · 2 One Color per Tool'], ['touch-3', '', 'Touch 150 · 3 Phosphor and Blue'], ['touch-4', '', 'Touch 150 · 4 Blue Screen'], ['touch-5', '', 'Touch 150 · 5 Paper'], ['graphite', '', 'Graphite'], ['midnight', '', 'Midnight'], ['daylight', '', 'Daylight'], ['porcelain', '', 'Porcelain'], ['forest', '', 'Forest'], ['dusk', '', 'Dusk'], ['ember', '', 'Ember'], ['ocean', '', 'Ocean'], ['contrast', '', 'Contrast'], ['mist', '', 'Mist']];
   // the theme name in VS Code is an identifier (workbench.colorTheme) and stays pt-BR; on screen, English
   const NOME_TEMA = [[/Fosforo Verde/, 'Green Phosphor'], [/Ambar dBase III/, 'dBase III Amber'], [/LapLink Papel Branco/, 'LapLink White Paper'], [/ Suave$/, ' Soft']];
   const nomeTema = n => NOME_TEMA.reduce((s, [re, en]) => s.replace(re, en), String(n || ''));
@@ -873,7 +873,7 @@
         '<div class="cfg-nota">The game always has its own area; nothing covers the map. Default: Signal box panel.</div>' +
         '<div class="cfg-linha">Theme view <span id="cfg-vista">' + [['tema', 'Theme\'s own'], ['classica', 'Classic views']].map(([k, n]) => '<button data-cfgv="monitor.vista" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
         '<div class="cfg-nota">SDSF 3270 and the Cyber themes bring their own Map view. Classic views uses the layout above instead.</div></div>' +
-      '<div class="cartao"><h4> TOUCH 150 ' + q('touch', 'Touch 150') + '</h4><div class="cfg-linha">Palette <span id="cfg-tq-pal">' + [['touch-a', 'A · Emulator'], ['touch-b', 'B · P31 Phosphor'], ['touch-c', 'C · Real Photo']].map(([k, n]) => '<button data-cmd="m80.visual.' + k + '" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
+      '<div class="cartao"><h4> TOUCH 150 ' + q('touch', 'Touch 150') + '</h4><div class="cfg-linha">Palette <span id="cfg-tq-pal">' + [['touch-a', 'A · Emulator'], ['touch-b', 'B · P31 Phosphor'], ['touch-c', 'C · Real Photo'], ['touch-1', '1 · Blue and Orange'], ['touch-2', '2 · One Color per Tool'], ['touch-3', '3 · Phosphor and Blue'], ['touch-4', '4 · Blue Screen'], ['touch-5', '5 · Paper']].map(([k, n]) => '<button data-cmd="m80.visual.' + k + '" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
         '<div class="cfg-linha">Map <span id="cfg-tq-map">' + window.M80Mapa.touch().mapas.map(([k, n]) => '<button data-cfgv="touch.map" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
         '<div class="cfg-linha">Window <span id="cfg-tq-jan">' + window.M80Mapa.touch().janelas.map(([k, n]) => '<button data-cfgv="touch.window" data-valor="' + k + '">' + n + '</button>').join('') + '</span></div>' +
         '<div class="cfg-nota">For the Touch 150 looks. The palette button switches the VS Code look; Map and Window choose what the Map tab draws.</div></div>' +
@@ -1305,6 +1305,18 @@
     elC.scrollTop = rolagem;
   }
 
+  // Touch 150, color palettes 1 to 5 (approved on 2026-12-21, mockup 2026-12-21-touch150-5-cores.html): the color of each role of the
+  // palette becomes a CSS variable of the console (--tqr-*) and the body is marked with data-tqp; see monitor-tela.css. The phosphor
+  // palettes A, B and C send no roles: the variables and the mark are removed and the console stays in the two brightness levels.
+  const TQR = ['hd', 'tab', 'ag', 'tl', 'on', 'ky', 'me', 'er'];
+  function aplicarPapeis(tema) {
+    const p = tema && tema.papeis, st = document.body.style, hex = x => typeof x === 'string' && /^#[0-9A-Fa-f]{6}$/.test(x), v = {};
+    const ok = !!p && TQR.every(k => Array.isArray(p[k]) && hex(p[k][0]) && hex(p[k][1])) && hex(p.ln) && hex(p.tl[2]);
+    if (ok) { for (const k of TQR) { v['--tqr-' + k + '-b'] = p[k][0]; v['--tqr-' + k + '-t'] = p[k][1]; } v['--tqr-ln'] = p.ln; v['--tqr-tl-x'] = p.tl[2]; v['--tqr-on-o'] = hex(p.on[2]) ? p.on[2] : 'transparent'; }
+    for (const k of TQR.flatMap(k => ['--tqr-' + k + '-b', '--tqr-' + k + '-t']).concat('--tqr-ln', '--tqr-tl-x', '--tqr-on-o')) if (ok) st.setProperty(k, v[k]); else st.removeProperty(k);
+    if (ok) document.body.dataset.tqp = String(tema.paleta || 'touch'); else delete document.body.dataset.tqp;
+  }
+
   window.addEventListener('message', e => {
     if (!(e.data && e.data.tipo === 'dados')) return;
     d = e.data; recebidoEm = Date.now();
@@ -1315,6 +1327,7 @@
     document.body.dataset.sdsf = /SDSF 3270/i.test((d.tema && d.tema.nome) || '') ? '1' : '';
     const cyb = [[/Neon District/i, 'neon'], [/SOC Watch/i, 'soc'], [/Red Cell/i, 'red'], [/Zero Trust/i, 'zero'], [/Cipher Ledger/i, 'cipher'], [/C64 Di-Copy/i, 'dicopy'], [/C64 Mach Monitor/i, 'machmon'], [/C64 Sector Editor/i, 'sector'], [/C64 Raster Demo/i, 'raster'], [/C64 Drive 1541/i, 'drive1541'], [/DV\/X Workstation/i, 'dvx'], [/Disk Cockpit 486/i, 'cockpit'], [/Touch 150/i, 'touch']].find(([re]) => re.test((d.tema && d.tema.nome) || ''));
     if (cyb) document.body.dataset.cyber = cyb[1]; else delete document.body.dataset.cyber;
+    aplicarPapeis(document.body.dataset.cyber === 'touch' ? d.tema : null);
     if (document.body.dataset.cyber !== 'dvx' && !elMenuDvx.hidden) menuDvx(false);
     // Cancel of the DOS PC Setup: the look came back as the original; when it was the soft one, toggle once it is applied
     if (ui.voltarSuave && d.config && visualAtivo(d.config) === ui.voltarSuave) { ui.voltarSuave = null; vs.postMessage({ tipo: 'comando', id: 'm80.alternarSuave' }); }

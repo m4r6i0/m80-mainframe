@@ -185,12 +185,12 @@ async function atenderTroca($: any, dir: string, t0: Troca) {
 function vigiarLayout($: any) {
   if (vigiaLayout) return
   vigiaLayout = true
-  try { $.clock.every(1000, () => { void cuidarDoLayout($).catch(() => {}) }) } catch { vigiaLayout = false }
+  try { $.clock.every(1000, () => { void cuidarDoLayout($).catch(() => {}); void cuidarDoTema($).catch(() => {}) }) } catch { vigiaLayout = false }
 }
 
-// active VS Code theme, written by the M80 extension to .sessions/m80-tema.json; read about every 5 s
-async function lerTema($: any) {
-  if (Date.now() - lerTemaEm < 5000) return
+// active VS Code theme, written by the M80 extension to .sessions/m80-tema.json; read about every 5 s while working
+async function lerTema($: any, minimo = 5000) {
+  if (Date.now() - lerTemaEm < minimo) return
   lerTemaEm = Date.now()
   try {
     const arq = await caminhoDoArquivo($)
@@ -203,6 +203,17 @@ async function lerTema($: any) {
     barraCfg = (ESTILOS as readonly string[]).includes(j.barra) ? j.barra : 'auto'
     barraCfgEm = Number(j.barraEm) || 0
   } catch { /* no file: default style */ }
+}
+
+// 2026-12-21 bug: with the conversation idle nothing read the look again, so after a change of look the bar kept the colors of
+// the previous one until the next round. The one second timer (and the drawing itself) reads it, and the drawing subscribes to
+// this mark of what the bar takes from the look: a change redraws the bar at once.
+const temaA = atom({ plugin: 'm80-motor', key: 'tema' } as const, '')
+let temaLidoEm = 0
+async function cuidarDoTema($: any) {
+  await lerTema($, 900)
+  const marca = temaId + '|' + (temaModerno ? 1 : 0) + '|' + barraCfg + '|' + barraCfgEm
+  if (marca !== (await read($, temaA))) await update($, temaA, () => marca)
 }
 
 // the bar choice: the most recent between /m80-bar (plugin store) and the Settings tab (m80-tema.json); "auto" follows the look
@@ -528,6 +539,9 @@ export const register: Register = on => {
     const salto = await read($, saltoA)
     // the layout file is also read while drawing (at most once a second), not only by the timer
     if (Date.now() - layoutLidoEm > 1000) { layoutLidoEm = Date.now(); void cuidarDoLayout($).catch(() => {}) }
+    // the look too: read while drawing and by the one second timer, so an idle bar follows a change of look
+    await read($, temaA)
+    if (Date.now() - temaLidoEm > 1000) { temaLidoEm = Date.now(); void cuidarDoTema($).catch(() => {}) }
     const largura = Number((e.props as any).bodyColumns) || 0
     const colunas = Math.max(40, largura || 100)
     const estilo = await estiloEmUso($)

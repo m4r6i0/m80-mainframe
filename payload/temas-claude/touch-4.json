@@ -1,0 +1,20 @@
+{
+  "name": "Touch 150 4 Blue Screen",
+  "base": "dark",
+  "overrides": {
+    "claude": "#FFFFFF",
+    "claudeShimmer": "#FFD000",
+    "text": "#FFFFFF",
+    "inactive": "#B4C6FF",
+    "subtle": "#B4C6FF",
+    "promptBorder": "#FFD000",
+    "permission": "#FFD000",
+    "suggestion": "#FFD000",
+    "success": "#22C55E",
+    "error": "#FF5A1F",
+    "warning": "#FACC15",
+    "diffAdded": "#114D72",
+    "diffRemoved": "#4F3061",
+    "userMessageBackground": "#06134F"
+  }
+}

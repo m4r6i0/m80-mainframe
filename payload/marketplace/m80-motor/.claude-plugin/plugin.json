@@ -1,6 +1,6 @@
 {
   "name": "m80-motor",
-  "version": "1.12.0",
+  "version": "1.13.1",
   "description": "M80 engine: automatic model and effort router, command guard, status bar and compaction",
   "author": {
     "name": "M80"

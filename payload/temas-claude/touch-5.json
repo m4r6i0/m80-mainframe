@@ -1,0 +1,20 @@
+{
+  "name": "Touch 150 5 Paper",
+  "base": "light",
+  "overrides": {
+    "claude": "#1A1A1A",
+    "claudeShimmer": "#0B4FB3",
+    "text": "#1A1A1A",
+    "inactive": "#5A5A5A",
+    "subtle": "#5A5A5A",
+    "promptBorder": "#0B4FB3",
+    "permission": "#0B4FB3",
+    "suggestion": "#0B4FB3",
+    "success": "#1C7A45",
+    "error": "#B00058",
+    "warning": "#8A5A00",
+    "diffAdded": "#B7CEB6",
+    "diffRemoved": "#E0ACBB",
+    "userMessageBackground": "#FFFFFF"
+  }
+}

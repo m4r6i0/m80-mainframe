@@ -244,6 +244,14 @@ function htmlCockpit(webview, vis, nome, nonce) {
 
 // Touch 150 (approved on 2026-12-21, mockup .code/prototipos/2026-12-21-maquete-hp150.html): the panel is the application manager of the
 // Map M1: two-line boxes in half brightness, the focused one inverse with the arrow above it. Colors from the look's theme; same actions as the Manifest.
+// Color palettes 1 to 5 (approved on 2026-12-21): title bar, boxes at rest (soft keys) and the focused box ("now") in the colors of their roles.
+function cssPapeisTouch(vis) {
+  const p = vis && vis.touchui && vis.touchui.papeis; if (!p) return '';
+  return `  .cab { background: ${p.hd[0]}; color: ${p.hd[1]}; }
+  .b .cx { background: ${p.ky[0]}; color: ${p.ky[1]}; }
+  .b:hover .cx, .b:focus .cx { background: ${p.on[0]}; color: ${p.on[1]};${p.on[2] ? ' outline: 2px solid ' + p.on[2] + ';' : ''} }
+`;
+}
 function htmlTouch(webview, vis, nome, nonce) {
   const lista = botoes().map((b, i) => `<button class="b" data-id="${b.id}" data-k="${b.tecla}" ${i === 0 ? 'autofocus' : ''}><span class="s">↓</span><span class="cx"><span class="r">${rotuloComTecla(b)}</span><span class="r">${esc(b.info) || '&nbsp;'}</span></span></button>`).join('');
   return `<!doctype html><html><head><meta charset="utf-8">
@@ -261,7 +269,7 @@ function htmlTouch(webview, vis, nome, nonce) {
   .b u { text-decoration: underline; text-underline-offset: 2px; }
   .b:hover .cx, .b:focus .cx { background: var(--fg); } .b:focus .s { visibility: visible; }
   .rodape { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-</style></head><body>
+${cssPapeisTouch(vis)}</style></head><body>
 <div class="cab"><span>M80 TOUCH</span><span>MENU</span></div>
 <div class="pj">${esc(nome)}</div>
 <div class="g">${lista}</div>

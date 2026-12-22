@@ -328,11 +328,21 @@ function estiloCockpit(p: Painel, colunas: number): Peca[] {
 // ---- Touch 150 (approved on 2026-12-21, mockup .code/prototipos/2026-12-21-maquete-hp150.html) ----
 // Two brightness levels of the phosphor: state chip in full brightness while it works (half brightness when ready), model chip in half
 // brightness, effort and context rulers, cost, and what it is doing in half brightness. The palette is the one of the active look.
-type Fosforo = { bg: string; fg: string; dim: string; soft: string }
+// Color palettes 1 to 5 (approved on 2026-12-21, mockup .code/prototipos/2026-12-21-touch150-5-cores.html; same colors as visuais.js of the
+// extension): one color per role. on = what runs now, ky = soft keys, er = error (each [background, text]), ln = frames, luz = the "now" color
+// when it is drawn as a glyph over the screen (in Paper the yellow of "now" disappears over the cream, so the glyph is black). The phosphor
+// palettes A, B and C have no roles and stay in the two brightness levels.
+type Par = readonly [string, string]
+type Fosforo = { bg: string; fg: string; dim: string; soft: string; on?: Par; ky?: Par; er?: Par; ln?: string; luz?: string }
 const FOSFORO: Record<string, Fosforo> = {
   'touch-a': { bg: '#000000', fg: '#34FF33', dim: '#21A420', soft: '#0A2A0A' },
   'touch-b': { bg: '#050A06', fg: '#33FF66', dim: '#21A442', soft: '#0C2413' },
   'touch-c': { bg: '#10181C', fg: '#5CF2A8', dim: '#3FA878', soft: '#1A2C2C' },
+  'touch-1': { bg: '#0F151C', fg: '#E8EEF4', dim: '#9BA9B8', soft: '#1D2733', on: ['#FFFFFF', '#000000'], ky: ['#2B3847', '#E8EEF4'], er: ['#FF5FA2', '#1A0010'], ln: '#4A5868', luz: '#FFFFFF' },
+  'touch-2': { bg: '#0D0D0D', fg: '#BEBEBE', dim: '#A3A3A3', soft: '#262626', on: ['#FFFFFF', '#000000'], ky: ['#262626', '#EDEDED'], er: ['#D6002F', '#FFFFFF'], ln: '#555555', luz: '#FFFFFF' },
+  'touch-3': { bg: '#10181C', fg: '#5CF2A8', dim: '#3FA878', soft: '#1A2C2C', on: ['#FFFFFF', '#10181C'], ky: ['#1F3A34', '#5CF2A8'], er: ['#FFE066', '#10181C'], ln: '#3FA878', luz: '#FFFFFF' },
+  'touch-4': { bg: '#0B1F7A', fg: '#FFFFFF', dim: '#B4C6FF', soft: '#1B3399', on: ['#FFD000', '#000000'], ky: ['#2A46B8', '#FFFFFF'], er: ['#FF5A1F', '#000000'], ln: '#6D86E0', luz: '#FFD000' },
+  'touch-5': { bg: '#F3EFE2', fg: '#1A1A1A', dim: '#5A5A5A', soft: '#DAD4C2', on: ['#FFE500', '#000000'], ky: ['#B4AD96', '#1A1A1A'], er: ['#B00058', '#FFFFFF'], ln: '#8A8676', luz: '#1A1A1A' },
 }
 export const fosforoDe = (tema: string): Fosforo => FOSFORO[tema] ?? FOSFORO['touch-b']!
 function estiloTouch(p: Painel, colunas: number, tema: string): Peca[] {
@@ -340,8 +350,10 @@ function estiloTouch(p: Painel, colunas: number, tema: string): Peca[] {
   const palavraT = p.estado === 'erro' ? 'ERROR' : p.pergunta ? 'WAIT' : est3(p, 'READY', 'THINK', 'EXEC', 'ERROR')
   const nivel = ({ low: 1, medium: 2, high: 3, xhigh: 4, max: 5 } as Record<string, number>)[p.effort] ?? 0
   const regra = (n: number, w: number): Peca[] => [{ t: '█'.repeat(n), cor: k.fg }, { t: '█'.repeat(w - n), cor: k.soft }].filter(x => x.t)
+  const tecla: Par = k.ky ?? [k.dim, k.bg]
+  const chip: Par = p.estado === 'erro' && k.er ? k.er : aceso ? k.on ?? [k.fg, k.bg] : tecla
   const base: Peca[] = [
-    { t: ` ${palavraT} `, cor: k.bg, fundo: aceso ? k.fg : k.dim }, { t: ' ' }, { t: ` ${modelo(p)} `, cor: k.bg, fundo: k.dim },
+    { t: ` ${palavraT} `, cor: chip[1], fundo: chip[0] }, { t: ' ' }, { t: ` ${modelo(p)} `, cor: tecla[1], fundo: tecla[0] },
     { t: ' EFF ', cor: k.fg }, ...regra(nivel, 5), { t: ` CTX ${pct(p)}% `, cor: k.fg }, ...regra(Math.min(10, cheiosCtx(p)), 10), { t: ` US$ ${custo(p)} `, cor: k.fg },
   ]
   const usado = base.reduce((n, x) => n + x.t.length, 0), sobra = Math.floor(colunas * 0.8) - usado - 8
@@ -355,6 +367,7 @@ const BARRA_DO_TEMA: Record<string, Estilo> = {
   neon: 'neon', soc: 'soc', red: 'red', zero: 'zero', cipher: 'cipher',
   dicopy: 'dicopy', machmon: 'machmon', sector: 'sector', raster: 'raster', drive1541: 'drive1541',
   dvx: 'dvx', cockpit: 'cockpit', 'touch-a': 'touch', 'touch-b': 'touch', 'touch-c': 'touch',
+  'touch-1': 'touch', 'touch-2': 'touch', 'touch-3': 'touch', 'touch-4': 'touch', 'touch-5': 'touch',
 }
 export function estiloDoTema(id: string, moderno: boolean): Estilo {
   return BARRA_DO_TEMA[id] ?? (moderno ? 'moderna' : 'dbase')

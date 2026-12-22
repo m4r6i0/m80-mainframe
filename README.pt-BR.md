@@ -8,7 +8,7 @@ Temas retrô dos anos 80, Commodore 64, mainframe, cyber e modernos para o VS Co
 
 O M80 Mainframe tem três partes. As duas primeiras funcionam sem o Claude Code.
 
-1. **66 temas de cores** (33 visuais, cada um numa versão original e numa suave) e um menu para trocar entre eles.
+1. **76 temas de cores** (38 visuais, cada um numa versão original e numa suave) e um menu para trocar entre eles.
 2. **O M80 Console**: um painel ao lado do terminal que mostra o que o Claude Code está fazendo, quanto custa e quanto do contexto já foi usado, com um mapa, um fliperama e várias ferramentas.
 3. **Os componentes M80 para o Claude Code** (opcionais, instalados só se você disser sim): hooks, o plugin `m80-motor`, temas do Claude, um modelo de projeto e fontes IBM.
 
@@ -18,7 +18,19 @@ O M80 Mainframe tem três partes. As duas primeiras funcionam sem o Claude Code.
 
 Um visual inspirado, de forma genérica, nos computadores de 1983 com tela de toque e fósforo verde. O VS Code inteiro vira um fósforo só, em dois níveis de brilho, e o M80 Console vira a tela de toque: caixas de aplicação, teclas na base com os contadores e dois raios infravermelhos que se cruzam onde você clica.
 
-**Três paletas**, cada uma um visual próprio (com versão suave): **A · Emulator** (verde puro no preto), **B · P31 Phosphor** (o verde do tubo real, um pouco mais suave) e **C · Real Photo** (verde-água no cinza do vidro).
+**Três paletas de fósforo**, cada uma um visual próprio (com versão suave): **A · Emulator** (verde puro no preto), **B · P31 Phosphor** (o verde do tubo real, um pouco mais suave) e **C · Real Photo** (verde-água no cinza do vidro).
+
+**Cinco paletas de cor, feitas para quem é daltônico (novo na 1.28).** A mesma tela, nas mesmas posições, mas cada papel tem a sua cor, para você se achar no Map de relance: quem trabalha (os agentes), o que foi usado (as ferramentas), o que roda **agora**, o que **você** digita e o que **falhou**. As cores foram conferidas com simulação de protanopia, deuteranopia e tritanopia, e todo texto mantém contraste de pelo menos 4,5 para 1.
+
+| Paleta | Agentes | Ferramentas | Agora | Você digita | Erro |
+|---|---|---|---|---|---|
+| **1 · Blue and Orange** | laranja | azul | branco | azul-claro | rosa |
+| **2 · One Color per Tool** | cinza | cada ferramenta sempre na mesma cor (Bash laranja, Read azul-claro, Grep azul, PowerShell amarelo) | branco | branco | vermelho |
+| **3 · Phosphor and Blue** | verde (o fósforo continua) | azul | branco | azul-claro | amarelo |
+| **4 · Blue Screen** | branco | ciano | amarelo | amarelo | laranja |
+| **5 · Paper** (claro) | laranja | azul | marca-texto amarelo com contorno preto | tinta azul | magenta |
+
+Os papéis chegam a tudo o que o visual pinta: o Map e as janelas, o log, as abas, o painel do Claude (o seu pedido e o texto que você digita, os chips de ferramenta, o cartão de permissão), a barra do Claude e o tema do terminal. Na paleta 2, os chips do painel do Claude levam a cor da ferramenta onde o Claude Code informa a ferramenta na linha; nos outros lugares levam a cor geral de ferramenta.
 
 | Map (`m80.touch.map`) | O que desenha |
 |---|---|
@@ -83,11 +95,11 @@ No layout 1 a tela acompanha a resposta enquanto ela é escrita; enquanto você 
 
 ## Temas
 
-Sete visuais retrô, um visual de mainframe z/OS, cinco visuais cyber, cinco visuais Commodore 64, dois visuais DOS PC, o visual Touch 150 em três paletas e dez modernos. Todo visual tem uma versão **original** e uma **suave** (mesmas cores, contraste menor para sessões longas).
+Sete visuais retrô, um visual de mainframe z/OS, cinco visuais cyber, cinco visuais Commodore 64, dois visuais DOS PC, o visual Touch 150 em oito paletas (três de fósforo, cinco com uma cor por papel) e dez modernos. Todo visual tem uma versão **original** e uma **suave** (mesmas cores, contraste menor para sessões longas).
 
 | Retrô | Mainframe e Cyber | Commodore 64 | DOS PC | Modernos |
 |---|---|---|---|---|
-| Clipper Summer 87, Turbo Pascal 7, Norton Commander 5, Green Phosphor 5151, dBase III Amber, LapLink White Paper, Quarterdeck Manifest | z/OS SDSF 3270, Neon District, SOC Watch, Red Cell, Zero Trust, Cipher Ledger | C64 Di-Copy, C64 Mach Monitor, C64 Sector Editor, C64 Raster Demo, C64 Drive 1541 | M80 DV/X Workstation, M80 Disk Cockpit 486, M80 Touch 150 (A Emulator, B P31 Phosphor, C Real Photo) | Graphite, Midnight, Daylight, Porcelain, Forest, Dusk, Ember, Ocean, Contrast, Mist |
+| Clipper Summer 87, Turbo Pascal 7, Norton Commander 5, Green Phosphor 5151, dBase III Amber, LapLink White Paper, Quarterdeck Manifest | z/OS SDSF 3270, Neon District, SOC Watch, Red Cell, Zero Trust, Cipher Ledger | C64 Di-Copy, C64 Mach Monitor, C64 Sector Editor, C64 Raster Demo, C64 Drive 1541 | M80 DV/X Workstation, M80 Disk Cockpit 486, M80 Touch 150 (A Emulator, B P31 Phosphor, C Real Photo, 1 Blue and Orange, 2 One Color per Tool, 3 Phosphor and Blue, 4 Blue Screen, 5 Paper) | Graphite, Midnight, Daylight, Porcelain, Forest, Dusk, Ember, Ocean, Contrast, Mist |
 
 A troca muda juntos o editor inteiro, as cores do terminal e o M80 Console.
 
@@ -182,7 +194,7 @@ Na primeira execução, a extensão **pergunta** se deve instalar estes componen
 | **Plugin `m80-motor`** | Escolhe o modelo e o esforço por pedido (trabalho simples num modelo menor, trabalho difícil num maior), bloqueia comandos destrutivos (apagar recursivamente na raiz do disco, `git push --force`, `git reset --hard`, comandos de escrita na nuvem), mostra uma barra de status (estado, modelo, esforço, contexto, custo, tempo) e orienta o resumo da compactação. Comandos: `/m80-mode`, `/m80-status`. |
 | **6 hooks** | Fiscalização das regras (barra respostas que afirmam resultado sem ter rodado nada, barra commits e exclusões que você não pediu), trava de conclusão de tarefa, resumo de continuidade no início da sessão, preparação do projeto. |
 | **Modelo de projeto** | Projetos novos ganham uma estrutura de pastas, um `CLAUDE.md` com regras de trabalho, três agentes (`Explore`, `validador-visual`, `verificador`), a skill de limpeza de memória `/m80-cleanup` e um guia de armadilhas do Windows. |
-| **33 temas do Claude** | Os mesmos visuais, para a interface do próprio Claude Code. |
+| **38 temas do Claude** | Os mesmos visuais, para a interface do próprio Claude Code. |
 | **8 fontes IBM VGA** | Px437 e PxPlus IBM VGA/EGA/MDA, para os visuais retrô. |
 
 Onde ele grava (tudo dentro do seu perfil de usuário): `~/.claude/hooks/m80/`, `~/.claude/themes/`, `~/.claude/m80/` e a pasta de fontes do seu usuário (Windows: `%LOCALAPPDATA%MicrosoftWindowsFonts`, registradas só para o seu usuário; Linux: `~/.local/share/fonts`, seguido de `fc-cache`; macOS: `~/Library/Fonts`). Ele **mescla** hooks, o plugin e um marketplace local no `~/.claude/settings.json`, mantém tudo o que já estava lá e salva uma cópia de segurança ao lado. Ele roda `claude plugin install m80-motor@m80` pela CLI do Claude.

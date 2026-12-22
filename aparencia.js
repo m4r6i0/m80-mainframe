@@ -136,16 +136,27 @@ const K_GRUPO_TOUCH = ".monaco-workbench[class*='m80-mainframe-themes-touch-'] .
 const K_EDITOR_TOUCH = K_GRUPO_TOUCH + ' .tabs-container > .tab' + '.active'.repeat(8);
 // "showTabs": "single": no tabs, only the title of the open editor
 const K_TITULO_TOUCH = K_GRUPO_TOUCH + ' > .title:not(.tabs) .title-label' + '.single-tab'.repeat(4);
+// The inverse pair is read from activityBar.activeBackground / activityBar.foreground: in the phosphor palettes A, B and C they are the
+// text and the background of the editor (same result as before); in the color palettes 1 to 5 they are the "now" colors of the palette
+// (gerar-temas.js, coresPapeis). A palette whose "now" color has an outline (5 Paper: yellow marker, black line) gets it here too.
+const TOUCH_PAPEIS = VISUAIS.filter(v => v.touchui && v.touchui.papeis);
+const K_WB_TOUCH = ".monaco-workbench[class*='m80-mainframe-themes-touch-']";
 function cssAbaTouch() {
-  return {
-    ".monaco-workbench[class*='m80-mainframe-themes-touch-']": { '--vscode-cornerRadius-large': '0px', '--vscode-cornerRadius-medium': '0px', '--vscode-editorArea-cornerRadius': '0px' },
-    [K_ABA_TOUCH + ':not(.icon) > .active-item-indicator']: { 'background-color': 'var(--vscode-editor-foreground) !important' },
-    [K_ABA_TOUCH + ':not(.icon) > .action-label']: { color: 'var(--vscode-editor-background) !important' },
-    [K_EDITOR_TOUCH + ' > .tab-fill']: { 'background-color': 'var(--vscode-editor-foreground) !important' },
-    [K_TITULO_TOUCH]: { 'background-color': 'var(--vscode-editor-foreground)', flex: '0 1 auto !important', padding: '0 18px !important' },
-    [K_TITULO_TOUCH + ' .label-name, ' + K_TITULO_TOUCH + ' .label-description']: { color: 'var(--vscode-editor-background) !important' },
-    [K_EDITOR_TOUCH + ' .tab-label, ' + K_EDITOR_TOUCH + ' .tab-label *, ' + K_EDITOR_TOUCH + ' .tab-actions .codicon']: { color: 'var(--vscode-editor-background) !important' }
+  const fundo = 'var(--vscode-activityBar-activeBackground)', texto = 'var(--vscode-activityBar-foreground)';
+  const r = {
+    [K_WB_TOUCH]: { '--vscode-cornerRadius-large': '0px', '--vscode-cornerRadius-medium': '0px', '--vscode-editorArea-cornerRadius': '0px' },
+    [K_ABA_TOUCH + ':not(.icon) > .active-item-indicator']: { 'background-color': fundo + ' !important' },
+    [K_ABA_TOUCH + ':not(.icon) > .action-label']: { color: texto + ' !important' },
+    [K_EDITOR_TOUCH + ' > .tab-fill']: { 'background-color': fundo + ' !important' },
+    [K_TITULO_TOUCH]: { 'background-color': fundo, flex: '0 1 auto !important', padding: '0 18px !important' },
+    [K_TITULO_TOUCH + ' .label-name, ' + K_TITULO_TOUCH + ' .label-description']: { color: texto + ' !important' },
+    [K_EDITOR_TOUCH + ' .tab-label, ' + K_EDITOR_TOUCH + ' .tab-label *, ' + K_EDITOR_TOUCH + ' .tab-actions .codicon']: { color: texto + ' !important' }
   };
+  for (const v of TOUCH_PAPEIS.filter(x => x.touchui.papeis.on[2])) {
+    const so = k => k.replace(K_WB_TOUCH, ".monaco-workbench[class*='m80-mainframe-themes-" + v.id + "']"), o = { outline: '2px solid ' + v.touchui.papeis.on[2], 'outline-offset': '-2px' };
+    r[so(K_ABA_TOUCH) + ':not(.icon) > .active-item-indicator'] = o; r[so(K_EDITOR_TOUCH) + ' > .tab-fill'] = o; r[so(K_TITULO_TOUCH)] = o;
+  }
+  return r;
 }
 
 // Claude panel (webview): square corners, double borders, hard shadow on the retro looks
@@ -191,8 +202,62 @@ function cssTouch() {
     [K + " [class*='permissionRequestContainer_']"]: { background: bg + ' !important', border: '4px double ' + fg + ' !important', 'border-radius': '0 !important', 'box-shadow': 'none !important' },
     [K + " [class*='permissionRequestInput_'], " + K + " [class*='rejectMessageInput_']"]: { background: bg + ' !important', 'border-color': meio + ' !important' },
     [K + " [class*='toolBody_']"]: { background: bg + ' !important', 'border-color': meio + ' !important' },
-    [K + " [class*='spinnerRow_'] [class*='icon_'], " + K + " [class*='spinnerRow_'] [class*='icon_'] svg *"]: { color: fg + ' !important', fill: fg + ' !important' }
+    [K + " [class*='spinnerRow_'] [class*='icon_'], " + K + " [class*='spinnerRow_'] [class*='icon_'] svg *"]: { color: fg + ' !important', fill: fg + ' !important' },
+    ...cssTouchPapeis()
   };
+}
+
+// Touch 150, color palettes 1 to 5 (approved on 2026-12-21, mockup .code/prototipos/2026-12-21-touch150-5-cores.html): in the Claude panel
+// what you type and what you asked take the "you" color, the tool chips the tool color, the dot of the step that is running and the
+// focused answer of a permission card the "now" color, the frames the frame color. One rule per palette writes its colors as variables
+// (the theme name on the body of the webview says which palette is on); the rules after it are the same for the five.
+// The phosphor palettes A, B and C match none of these selectors. :not(#m80) only raises the weight over the rules of cssTouch.
+const kTouchPaleta = v => { const n = 'Touch 150 ' + v.nome.replace(/^M80 Touch 150 (\S+) .*$/, '$1') + ' '; return "[data-vscode-theme-id*='" + n + "'], [data-vscode-theme-name*='" + n + "']"; };
+const kTouchTodas = () => 'body:is(' + TOUCH_PAPEIS.map(kTouchPaleta).join(', ') + '):not(#m80)';
+function cssTouchPapeis() {
+  if (!TOUCH_PAPEIS.length) return {};
+  const r = {}, V = n => 'var(--m80-' + n + ')', K = kTouchTodas();
+  for (const v of TOUCH_PAPEIS) {
+    const p = v.touchui.papeis, vars = { '--m80-ln': p.ln, '--m80-on-o': p.on[2] || 'transparent', '--m80-tl-x': p.tl[2], '--m80-soft': v.touchui.soft, '--m80-resp-b': v.touchui.resp[0], '--m80-resp-ln': v.touchui.resp[1] };
+    for (const k of ['hd', 'tab', 'ag', 'tl', 'on', 'ky', 'me', 'er']) { vars['--m80-' + k + '-b'] = p[k][0]; vars['--m80-' + k + '-t'] = p[k][1]; }
+    r['body:is(' + kTouchPaleta(v) + ')'] = vars;
+  }
+  const dock = " [class*='inputContainer_']:has([class*='messageInputContainer_'])", perm = " [class*='permissionRequestContainer_']", bt = " [class*='buttonContainer_'] [class*='button_']";
+  // Claude's answer in words (asked on 2026-12-21: "it is all mixed up, I cannot tell what is your answer"): the row of an answer that is
+  // neither a tool call nor a thought gets the soft ground and a thick bar in the agents color, so it stands apart from tool rows, thoughts
+  // and command output. Row and marks read on the real webview of claude-code 2.1.353 with claudeCode.newLook on (test VS Code, by CDP).
+  // 1.28.3: data-tool is only on tools with a renderer of their own; ListAgents, TaskUpdate, ScheduleWakeup and unknown tools have none and
+  // took the answer band on the real screen. Every tool row has a toolUse_ block, so that is what keeps tools out.
+  const resp = " [data-testid='assistant-message']:not(:has([data-tool])):not(:has([class*='toolUse_'])):not(:has([class*='thinking_']))";
+  Object.assign(r, {
+    // 1.28.6: ground and frame of the band per palette (--m80-resp-b, --m80-resp-ln); the dark palettes keep the soft ground and no frame
+    [K + resp]: { background: V('resp-b') + ' !important', 'box-shadow': 'inset 8px 0 0 ' + V('ag-b') + ', inset 0 0 0 1px ' + V('resp-ln') + ' !important', 'padding-bottom': '12px !important', 'margin-top': '10px !important', 'margin-bottom': '6px !important' },
+    // the bar takes the place of the dot of the row (the new look of Claude Code paints that dot with rules that outweigh a color here)
+    [K + resp + '::before']: { display: 'none !important' },
+    [K + " [class*='userMessage_']"]: { background: V('me-b') + ' !important', color: V('me-t') + ' !important', border: '1px solid ' + V('me-t') + ' !important' },
+    [K + " [class*='timelineMessage_'][class*='message_'][class*='dotProgress_'][class*='dotProgress_']::before"]: { background: V('on-b') + ' !important', 'background-color': V('on-b') + ' !important' },
+    [K + " [class*='toolNameText_']"]: { 'background-color': V('tl-b'), color: V('tl-t') + ' !important' },
+    [K + " [class*='toolNameText_'] *"]: { color: V('tl-t') + ' !important' },
+    [K + " [class*='agentsPill_'] [class*='dot_']"]: { 'background-color': V('ag-b') + ' !important', color: V('ag-b') + ' !important' },
+    [K + " [class*='codeBlockWrapper_'] pre"]: { 'border-color': V('ln') + ' !important' },
+    [K + dock]: { border: '2px solid ' + V('me-t') + ' !important', background: V('me-b') + ' !important', '--app-input-foreground': V('me-t'), '--app-input-placeholder-foreground': 'var(--vscode-editorLineNumber-foreground)' },
+    // the dock (band + box) matches the same class name: no frame around it and the background of the screen
+    [K + " [class*='chatContainer_'] >" + dock]: { border: '0 !important', background: 'var(--vscode-editor-background) !important' },
+    [K + " [class*='sendButton_']"]: { 'background-color': V('me-t') + ' !important', color: V('me-b') + ' !important' },
+    [K + " [class*='sendButton_'] svg *"]: { fill: V('me-b') + ' !important', color: V('me-b') + ' !important' },
+    [K + " [class*='abovePrompt_'] [class*='marked_']"]: { 'border-color': V('ln') + ' !important' },
+    [K + " [class*='permissionRequestInput_'], " + K + " [class*='rejectMessageInput_']"]: { 'border-color': V('ln') + ' !important' },
+    [K + " [class*='toolBody_']"]: { 'border-color': V('ln') + ' !important' },
+    // permission card: the answers are soft keys, the focused one is "now"
+    [K + perm + bt]: { 'background-color': V('ky-b') + ' !important', color: V('ky-t') + ' !important', 'border-radius': '0 !important' },
+    [[0, 1, 2].map(i => K + perm + '[data-focused-index="' + i + '"]' + bt + ':nth-child(' + (i + 1) + '):not(:disabled)').join(', ')]: { 'background-color': V('on-b') + ' !important', color: V('on-t') + ' !important', outline: '2px solid ' + V('on-o') }
+  });
+  // one color per tool (palette 2): the panel names the tool in data-tool on the row when it does; without it the chip keeps the tool color
+  for (const v of TOUCH_PAPEIS) for (const [tool, c] of Object.entries(v.touchui.papeis.ft || {})) {
+    const k = 'body:is(' + kTouchPaleta(v) + "):not(#m80) [data-tool='" + tool + "'] [class*='toolNameText_']";
+    r[k] = { 'background-color': c[0], color: c[1] + ' !important' }; r[k + ' *'] = { color: c[1] + ' !important' };
+  }
+  return r;
 }
 
 // Claude layout 1 · Single window, inverted (plan 2026-12-19). Proven on the real webview of claude-code 2.1.353
@@ -250,7 +315,9 @@ function cssBotoesControle() {
 // selectors M80 wrote in earlier versions and no longer writes: removed from the setting on the next write
 const SELETORES_WEBVIEW_ANTIGOS = ["[class*='inputContainer_']:has([data-engine-site=\"AbovePrompt\"] [style*=\"rgb(1, 2, 3)\"]) > div:has([class*='inputWrapper_'])",
   // 1.26.0 to 1.26.2: the menus rule without the flyout exception
-  K_FORMA1 + " > [class*='inputContainer_'] :is([class*='menuPopup_'], [class*='micTooltip_'], [class*='banner_'], [class*='host_'] > [class*='popup_'])"];
+  K_FORMA1 + " > [class*='inputContainer_'] :is([class*='menuPopup_'], [class*='micTooltip_'], [class*='banner_'], [class*='host_'] > [class*='popup_'])",
+  // 1.28.1 and 1.28.2: the answer rule without the toolUse_ exception (it stayed next to the new one and kept the band on tool rows)
+  ...["", "::before"].map(fim => kTouchTodas() + " [data-testid='assistant-message']:not(:has([data-tool])):not(:has([class*='thinking_']))" + fim)];
 const SELETORES_WEBVIEW = Object.keys(cssWebview({ moderno: true }));
 
 // interface font: the look's font (IBM on the retro looks), always with a monospace fallback
@@ -266,7 +333,7 @@ function mesclar(atual, novo, ehNossa) {
   for (const [k, val] of Object.entries(atual || {})) if (!ehNossa(k)) fora[k] = val;
   return Object.assign(fora, novo);
 }
-const nossaExplorer = k => k.startsWith('.explorer-folders-view') || k.startsWith(K_ABA_TOUCH) || k.startsWith(K_GRUPO_TOUCH) || SELETORES_EXPLORER_FORA.includes(k);
+const nossaExplorer = k => k.startsWith('.explorer-folders-view') || k.startsWith(".monaco-workbench[class*='m80-mainframe-themes-touch-") || SELETORES_EXPLORER_FORA.includes(k);
 const nossaWebview = k => SELETORES_WEBVIEW.includes(k) || SELETORES_WEBVIEW_ANTIGOS.includes(k);
 
 // which look the interface CSS is built from: the Manifest one (default) or the active look ("tema")
@@ -300,8 +367,10 @@ async function aplicarAparencia(vscode, v, estado) {
   // Custom UI Style injects the CSS into VS Code's own files and does not always re-inject after a settings change
   // (2026-12-02: the Manifest CSS was in settings.json but VS Code still showed the previous one). When what M80 wrote
   // differs from what it last asked to inject, it runs Custom UI Style's reload (which asks for the restart).
+  // 1.28.4: it also runs when the setting was rewritten with the same clean configuration (a selector M80 stopped writing left the
+  // setting): without it the old rule stays in VS Code's files.
   const assinatura = JSON.stringify(configuracao(v));
-  if (estado && estado.get('m80.aparenciaInjetada') !== assinatura) {
+  if (estado && (mudou || estado.get('m80.aparenciaInjetada') !== assinatura)) {
     try { await vscode.commands.executeCommand('custom-ui-style.reload'); await estado.update('m80.aparenciaInjetada', assinatura); } catch { /* Custom UI Style off: next time */ }
   }
   return mudou;

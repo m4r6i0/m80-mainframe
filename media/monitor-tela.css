@@ -958,7 +958,7 @@ body[data-cyber=touch] { --tq-bg: var(--vscode-editor-background); --tq-fg: var(
   --mo-card: var(--tq-bg); --mo-bd: var(--tq-dim); --mo-dest: var(--tq-fg); --mo-tit: var(--tq-dim); --mo-titf: var(--tq-bg); --mo-tx: var(--tq-fg); --mo-ac: var(--tq-fg); --mo-acf: var(--tq-bg);
   --h-fundo: var(--tq-bg); --h-tinta: var(--tq-fg); --h-bt: var(--tq-fg); --h-bt-t: var(--tq-bg); --h-alto: var(--tq-fg); --h-foco: var(--tq-fg); }
 body[data-cyber=touch] .abas { gap: 4px 9px; padding: 5px 10px 4px; background: var(--tq-bg); }
-body[data-cyber=touch] :is(.abas button, .lista button, .cfg-vis .vis, .cfg-linha button, .acoes button, .transporte button, .ef-menu button, .cons-barra button, .b-limpar, .b-enviar, .teclas b, .filapop div) {
+body[data-cyber=touch] :is(.abas button, .lista button, .cfg-vis .vis, .cfg-linha button, .acoes button, .transporte button, .ef-menu button, .cons-barra button, .area.touch button.q-mapa, .b-limpar, .b-enviar, .teclas b, .filapop div) {
   background: var(--tq-dim); color: var(--tq-bg); border: 0; border-radius: 0; box-shadow: none; }
 body[data-cyber=touch] .abas button { padding: 2px 12px; text-transform: uppercase; }
 body[data-cyber=touch][data-cyber] .abas button .k { color: inherit; }
@@ -997,6 +997,8 @@ body[data-cyber=touch] .cons-barra { background: var(--tq-bg); display: flex; fl
 body[data-cyber=touch] .cons-barra button { padding: 0 8px; }
 body[data-cyber=touch] .formulario { background: var(--tq-bg); color: var(--tq-fg); padding: 0 !important; font: inherit; }
 body[data-cyber=touch] .formulario .cln { color: var(--tq-fg); line-height: 23px; }
+/* the log starts at the top, as in the mockup (the other looks print from below); the newest line stays in view by scrolling */
+body[data-cyber=touch] .formulario .cln:first-child { margin-top: 0; }
 body[data-cyber=touch] .formulario .cln.tq-l { display: grid; grid-template-columns: 48px 96px minmax(0, 1fr) 62px; }
 body[data-cyber=touch] .formulario .cln.tq-l > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tq-fg); }
 body[data-cyber=touch] .formulario .cln.tq-l > span:is(:nth-child(1), :nth-child(3)) { color: var(--tq-dim); }
@@ -1013,3 +1015,34 @@ body[data-cyber=touch] .formulario .cln.tq-l > .cursor { display: none; }
   .mock.mock-touch, .mock.mock-touch:not(.mock-touch-arc) { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: 370px; grid-auto-rows: 360px; }
   .mock.mock-touch-arc { grid-auto-rows: auto; }
 }
+
+/* ---- Touch 150, color palettes 1 to 5 (approved on 2026-12-21, mockup .code/prototipos/2026-12-21-touch150-5-cores.html).
+   The same console with one color per role, made for color-blind eyes. monitor-tela.js writes the --tqr-* variables and the data-tqp
+   mark on the body only for those palettes; without the mark (phosphor palettes A, B and C) nothing below applies.
+   -b is a background, -t the text on it. tab = keys and tabs at rest, on = the open tab and what runs now (on-o = its outline),
+   hd = title bars, ky = soft keys, tl = tools (tl-x = the tool name written on the screen), er = error, me = what you type, ln = frames. ---- */
+/* whatever the common rules paint as "selected" (accent background, accent text) takes the "now" pair: the hotkey letter of the active tab was
+   written in the screen color over the "now" background (cream over yellow in Paper, seen in the laboratory on 2026-12-21) */
+body[data-cyber=touch][data-tqp] { --mo-ac: var(--tqr-on-b); --mo-acf: var(--tqr-on-t); }
+body[data-cyber=touch][data-tqp] :is(.abas button, .lista button, .cfg-vis .vis, .cfg-linha button, .acoes button, .transporte button, .ef-menu button, .cons-barra button, .area.touch button.q-mapa, .b-limpar, .b-enviar, .teclas b, .filapop div) {
+  background: var(--tqr-tab-b); color: var(--tqr-tab-t); }
+body[data-cyber=touch][data-tqp] :is(.abas button.on, .abas button:hover, .lista button.sel, .cfg-vis .vis.on, .cfg-linha button.on, .cons-barra button.on, .transporte .aovivo) {
+  background: var(--tqr-on-b); color: var(--tqr-on-t); outline: 2px solid var(--tqr-on-o); }
+body[data-cyber=touch][data-tqp] button:focus-visible { outline: 2px solid var(--tqr-me-t) !important; outline-offset: 1px; }
+body[data-cyber=touch][data-tqp] :is(.cartao, .no, .pop, .detalhe, .lista, .cons, .faixa, .saida, .vu, .bios, .ajuda-pop) { border-color: var(--tqr-ln); }
+body[data-cyber=touch][data-tqp] :is(.no.principal, .no.sel) { border-color: var(--tq-fg); }
+body[data-cyber=touch][data-tqp] :is(.cartao h4, .pop-t, .jobs th) { background: var(--tqr-hd-b); color: var(--tqr-hd-t); }
+body[data-cyber=touch][data-tqp] .jobs tr.sel td, body[data-cyber=touch][data-tqp] .jobs tr.sel td * { background: var(--tqr-on-b); color: var(--tqr-on-t); }
+body[data-cyber=touch][data-tqp] .s-err { background: var(--tqr-er-b); color: var(--tqr-er-t); }
+body[data-cyber=touch][data-tqp] .bios > div { border-right-color: var(--tqr-ln); }
+body[data-cyber=touch][data-tqp] .bios-pe, body[data-cyber=touch][data-tqp] .bios-pe b, body[data-cyber=touch][data-tqp] .bios-pe .dir { background: var(--tqr-hd-b); color: var(--tqr-hd-t); }
+body[data-cyber=touch][data-tqp] .clip, body[data-cyber=touch][data-tqp] .mdl { background: var(--tqr-ky-b); color: var(--tqr-ky-t); }
+body[data-cyber=touch][data-tqp] .ferr { background: var(--tqr-tl-b); color: var(--tqr-tl-t); }
+body[data-cyber=touch][data-tqp] .ferr.ativa { background: var(--tqr-on-b); color: var(--tqr-on-t); outline: 2px solid var(--tqr-on-o); }
+body[data-cyber=touch][data-tqp] :is(.cfg select, .ef-menu select) { border-color: var(--tqr-ln); }
+body[data-cyber=touch][data-tqp] .acoes input { background: var(--tqr-me-b); color: var(--tqr-me-t); border-color: var(--tqr-me-t); }
+/* log: number and detail dim, the tool name in the ink of its role (per tool: inline, from monitor-tela.js), RUN and ERROR as marks */
+body[data-cyber=touch][data-tqp] .formulario .cln.tq-l.c-ferr > span:nth-child(2) { color: var(--tqr-tl-x); }
+body[data-cyber=touch][data-tqp] .formulario .cln.tq-l > span:nth-child(4) { color: var(--tq-dim); }
+body[data-cyber=touch][data-tqp] .formulario .cln.tq-l.tq-run > span:nth-child(4) { justify-self: end; padding: 0 4px; background: var(--tqr-on-b); color: var(--tqr-on-t); }
+body[data-cyber=touch][data-tqp] .formulario .cln.tq-l.tq-er > span:nth-child(4) { justify-self: end; padding: 0 4px; background: var(--tqr-er-b); color: var(--tqr-er-t); }

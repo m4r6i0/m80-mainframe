@@ -425,7 +425,7 @@ const VISUAIS = [
   }
 ];
 
-// ---------- Touch 150: one look, three palettes ----------
+// ---------- Touch 150: one look, three phosphor palettes (the five color palettes come right after) ----------
 // 2026-12-21: approved by the user, mockup .code/prototipos/2026-12-21-maquete-hp150.html (the palettes A, B and C are picked in the look).
 // Two brightness levels of the green phosphor, as on the machine of 1983: fg = full brightness, dim = half brightness, soft = the glow
 // behind a hover or a selection. touchui marks the look (Map, console, menu); everything else is derived from those four colors.
@@ -448,6 +448,56 @@ VISUAIS.push(...TOUCH.map(p => ({
     border: p.dim, focus: p.fg, input: [p.bg, p.fg], widget: [p.bg, p.fg], panel: p.bg, term: [p.bg, p.fg], activity: [p.bg, p.fg]
   }
 })));
+
+// ---------- Touch 150: five color palettes (1 to 5) ----------
+// 2026-12-21: all five approved by the user, mockup .code/prototipos/2026-12-21-touch150-5-cores.html (the colors come from its logica.js).
+// The look is the same; what changes is that each role has its own color, so that a color-blind person finds their way on the Map.
+// Roles in p, each pair is [background, text]: ag = agents, tl = tools (third value = the tool name written on the screen),
+// on = what runs now and the open tab (third value = outline, for the light palette), me = what you type, er = error,
+// ky = soft keys, hd = title bars, tab = tabs at rest, ch = VS Code title and status bars, ln = frames, pie = slices of the context pie,
+// ft (palette 2 only) = one color per tool. Checked in .scripts/testar-temas.js: contrast and distance under the three kinds of color blindness.
+const TOUCH_CORES = [
+  { l: '1', id: 'touch-1', nome: 'Blue and Orange', tipo: 'dark', info: 'agents in orange, tools in blue, white for what runs now, light blue for what you type',
+    bg: '#0F151C', fg: '#E8EEF4', dim: '#9BA9B8', soft: '#1D2733',
+    p: { ln: '#4A5868', hd: ['#4A5868', '#FFFFFF'], tab: ['#2B3847', '#E8EEF4'], ag: ['#FFA62B', '#1A1000'], tl: ['#2D6CC0', '#FFFFFF', '#8CBFFF'], on: ['#FFFFFF', '#000000', ''],
+      ky: ['#2B3847', '#E8EEF4'], me: ['#16202B', '#7FD4FF'], er: ['#FF5FA2', '#1A0010'], ch: ['#1D2733', '#C9D4DF'], pie: ['#2D6CC0', '#FFA62B', '#7FD4FF', '#E8EEF4', '#9BA9B8', '#B36B00'] } },
+  { l: '2', id: 'touch-2', nome: 'One Color per Tool', tipo: 'dark', info: 'each tool always in the same color, agents in gray, white for what runs now',
+    bg: '#0D0D0D', fg: '#BEBEBE', dim: '#A3A3A3', soft: '#262626',
+    p: { ln: '#555555', hd: ['#444444', '#FFFFFF'], tab: ['#2E2E2E', '#EDEDED'], ag: ['#585858', '#FFFFFF'], tl: ['#1F4FA3', '#FFFFFF', '#7FA6E8'], on: ['#FFFFFF', '#000000', ''],
+      ky: ['#262626', '#EDEDED'], me: ['#2A2A2A', '#FFFFFF'], er: ['#D6002F', '#FFFFFF'], ch: ['#1F1F1F', '#BDBDBD'], pie: ['#8FD0FF', '#E08E00', '#F0E442', '#2F8FE0', '#1F4FA3', '#585858'],
+      ft: { Bash: ['#E08E00', '#000000', '#E08E00'], Read: ['#8FD0FF', '#000000', '#8FD0FF'], Grep: ['#2F8FE0', '#000000', '#2F8FE0'], PowerShell: ['#F0E442', '#000000', '#F0E442'] } } },
+  { l: '3', id: 'touch-3', nome: 'Phosphor and Blue', tipo: 'dark', info: 'the green phosphor stays, tools in blue, white for what runs now, light blue for what you type, yellow for errors',
+    bg: '#10181C', fg: '#5CF2A8', dim: '#3FA878', soft: '#1A2C2C',
+    p: { ln: '#3FA878', hd: ['#5CF2A8', '#10181C'], tab: ['#1F3A34', '#5CF2A8'], ag: ['#3FA878', '#10181C'], tl: ['#2563EB', '#FFFFFF', '#8CB4FF'], on: ['#FFFFFF', '#10181C', ''],
+      ky: ['#1F3A34', '#5CF2A8'], me: ['#10181C', '#A5D8FF'], er: ['#FFE066', '#10181C'], ch: ['#3FA878', '#10181C'], pie: ['#5CF2A8', '#2563EB', '#FFFFFF', '#A5D8FF', '#3FA878', '#8CB4FF'] } },
+  { l: '4', id: 'touch-4', nome: 'Blue Screen', tipo: 'dark', info: 'blue background, yellow for what runs now and for what you type, agents in white, tools in cyan, errors in orange',
+    bg: '#0B1F7A', fg: '#FFFFFF', dim: '#B4C6FF', soft: '#1B3399',
+    p: { ln: '#6D86E0', hd: ['#06134F', '#FFFFFF'], tab: ['#2A46B8', '#FFFFFF'], ag: ['#FFFFFF', '#0B1F7A'], tl: ['#35B8E8', '#00131F', '#7FDBFF'], on: ['#FFD000', '#000000', ''],
+      ky: ['#2A46B8', '#FFFFFF'], me: ['#06134F', '#FFD000'], er: ['#FF5A1F', '#000000'], ch: ['#06134F', '#B4C6FF'], pie: ['#35B8E8', '#FFD000', '#FFFFFF', '#B4C6FF', '#2A46B8', '#6D86E0'] } },
+  { l: '5', id: 'touch-5', nome: 'Paper', tipo: 'light', info: 'light background and dark ink, agents in orange, tools in blue, yellow marker with a black outline for what runs now, blue ink for what you type',
+    bg: '#F3EFE2', fg: '#1A1A1A', dim: '#5A5A5A', soft: '#DAD4C2',
+    // band of Claude's answer in the Claude panel [ground, frame]: on the light paper the soft ground alone stood 1.29:1 from the screen
+    // (validator, 2026-12-22); a darker ground and a 1 px frame in the frames color (3.17:1) set it apart
+    resp: ['#D2CAB2', '#8A8676'],
+    p: { ln: '#8A8676', hd: ['#1A1A1A', '#F3EFE2'], tab: ['#DAD4C2', '#1A1A1A'], ag: ['#E07B00', '#000000'], tl: ['#1F5FA8', '#FFFFFF', '#1F5FA8'], on: ['#FFE500', '#000000', '#000000'],
+      ky: ['#B4AD96', '#1A1A1A'], me: ['#FFFFFF', '#0B4FB3'], er: ['#B00058', '#FFFFFF'], ch: ['#DAD4C2', '#1A1A1A'], pie: ['#1F5FA8', '#E07B00', '#1A1A1A', '#7FB2E5', '#8A8676', '#F2B866'] } }
+];
+VISUAIS.push(...TOUCH_CORES.map(q => {
+  const p = q.p;
+  return {
+    id: q.id, tecla: '', rotulo: 'TOUCH 150', nome: 'M80 Touch 150 ' + q.l + ' ' + q.nome, exibir: 'M80 Touch 150 · Palette ' + q.l + ' · ' + q.nome, dos: true,
+    touchui: { bg: q.bg, fg: q.fg, dim: q.dim, soft: q.soft, papeis: p, resp: q.resp || [q.soft, 'transparent'] },
+    descricao: 'Touchscreen of 1983 with one color per role, made for color-blind eyes: ' + q.info,
+    tipo: q.tipo, fonte: 'PxPlus IBM VGA 8x16', cursor: 'underline', piscar: 'blink', neutroSuave: q.tipo === 'light' ? '#F2EEE3' : q.soft,
+    ansi: ansiFosforo(q),
+    c: {
+      bg: q.bg, fg: q.fg, kw: q.fg, str: q.fg, num: q.fg, cm: q.dim, fn: q.fg, type: q.fg, sel: q.soft, cur: p.me[1], lineNo: q.dim,
+      title: p.ch, menu: p.tab, menuSel: [p.on[0], p.on[1]], status: p.ch, side: [q.bg, q.fg], sideHead: [q.bg, q.dim],
+      listSel: [p.on[0], p.on[1]], listIn: p.tab, hover: q.soft, tabs: q.bg, tabAct: [p.on[0], p.on[1]], tabIn: [q.bg, q.dim],
+      border: p.ln, focus: p.me[1], input: [p.me[0], q.fg], widget: [q.bg, q.fg], panel: q.bg, term: [q.bg, q.fg], activity: [q.bg, q.fg]
+    }
+  };
+}));
 
 // ---------- modern themes (no 80s reference) ----------
 // Mockup approved on 2026-11-22. Each theme is defined by a few base colors and converted to the same

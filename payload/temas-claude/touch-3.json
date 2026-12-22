@@ -1,0 +1,20 @@
+{
+  "name": "Touch 150 3 Phosphor and Blue",
+  "base": "dark",
+  "overrides": {
+    "claude": "#5CF2A8",
+    "claudeShimmer": "#BCFADB",
+    "text": "#5CF2A8",
+    "inactive": "#3FA878",
+    "subtle": "#3FA878",
+    "promptBorder": "#A5D8FF",
+    "permission": "#A5D8FF",
+    "suggestion": "#A5D8FF",
+    "success": "#22C55E",
+    "error": "#FFE066",
+    "warning": "#FACC15",
+    "diffAdded": "#15482E",
+    "diffRemoved": "#535031",
+    "userMessageBackground": "#10181C"
+  }
+}

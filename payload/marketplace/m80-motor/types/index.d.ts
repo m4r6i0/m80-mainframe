@@ -30,6 +30,6 @@ export type Controle = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'm80-motor': { painel: Painel; estilo: Estilo; base: string; layout: Layout; controle: Controle; salto: boolean }
+    'm80-motor': { painel: Painel; estilo: Estilo; base: string; layout: Layout; controle: Controle; salto: boolean; tema: string }
   }
 }

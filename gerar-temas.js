@@ -163,7 +163,7 @@ function cores(v) {
     'editorInfo.foreground': claro ? '#0000AA' : '#55FFFF',
     'minimap.background': c.bg,
     ...(v.ansi || CGA_ANSI),
-    ...(v.touchui ? coresFosforo(c) : {})
+    ...(v.touchui ? (v.touchui.papeis ? coresPapeis(v) : coresFosforo(c)) : {})
   };
 }
 
@@ -191,6 +191,23 @@ function coresFosforo(c) {
     'editorGutter.addedBackground': fg, 'editorGutter.modifiedBackground': dim, 'editorGutter.deletedBackground': dim,
     'diffEditor.insertedTextBackground': dim + '55', 'diffEditor.removedTextBackground': soft, 'diffEditor.insertedLineBackground': soft, 'diffEditor.removedLineBackground': bg,
     'progressBar.background': fg, 'charts.foreground': fg, 'textPreformat.background': soft, 'textCodeBlock.background': bg, 'textBlockQuote.background': soft
+  };
+}
+
+// Touch 150, color palettes 1 to 5 (mockup 2026-12-21-touch150-5-cores.html): the same rules as the phosphor, with the text color and the
+// dim text color in place of the two brightness levels, and the "now" colors on what is active. The active tab keeps a readable
+// pair of its own (the custom CSS of aparencia.js paints it with the "now" colors, read from activityBar.activeBackground/foreground).
+function coresPapeis(v) {
+  const c = v.c, p = v.touchui.papeis, on = p.on;
+  return {
+    ...coresFosforo({ fg: c.fg, bg: c.bg, status: [v.touchui.dim], sel: c.sel }),
+    'statusBarItem.hoverBackground': on[0], 'statusBarItem.hoverForeground': on[1],
+    'statusBar.debuggingBackground': p.er[0], 'statusBar.debuggingForeground': p.er[1],
+    'activityBar.foreground': on[1], 'activityBar.activeBackground': on[0], 'activityBarTop.foreground': on[1], 'activityBarTop.activeBackground': on[0],
+    'modernActivityBar.activeBackground': on[0], 'modernActivityBar.activeForeground': on[1], 'modernActivityBarItem.activeBackground': on[0], 'modernActivityBarItem.activeForeground': on[1],
+    'list.focusHighlightForeground': on[1],
+    'button.background': p.ky[0], 'button.foreground': p.ky[1], 'button.hoverBackground': c.sel,
+    'editor.findMatchBackground': on[0] + '40'
   };
 }
 
@@ -245,6 +262,25 @@ for (const v of VISUAIS.filter(x => x.moderno && !x.suave)) {
   fs.writeFileSync(path.join(dirClaude, v.id + '.json'), JSON.stringify(claude, null, 2) + '\n');
 }
 console.log('Claude themes generated:', VISUAIS.filter(x => x.moderno && !x.suave).length);
+// Touch 150, color palettes 1 to 5: the Claude (terminal) theme comes from the roles of the palette. The text of the answers is the text of
+// the screen, what you type and what asks for you takes the "you" color, the error takes the error color where it reads on the background.
+{
+  const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('').toUpperCase();
+  const lista = VISUAIS.filter(x => x.touchui && x.touchui.papeis && !x.suave);
+  for (const v of lista) {
+    const u = v.touchui, p = u.papeis, escuro = v.tipo !== 'light';
+    const claude = {
+      name: v.nome.replace(/^M80 /, ''), base: escuro ? 'dark' : 'light',
+      overrides: {
+        claude: u.fg, claudeShimmer: SPINNER[v.id].brilho, text: u.fg, inactive: u.dim, subtle: u.dim, promptBorder: p.me[1], permission: p.me[1], suggestion: p.me[1],
+        success: escuro ? '#22C55E' : '#1C7A45', error: contraste(p.er[0], u.bg) >= 4.5 ? p.er[0] : escuro ? '#EF4444' : '#B3261E', warning: escuro ? '#FACC15' : '#8A5A00',
+        diffAdded: mix(u.bg, escuro ? '#22C55E' : '#1C7A45', 0.28), diffRemoved: mix(u.bg, p.er[0], 0.28), userMessageBackground: p.me[0]
+      }
+    };
+    fs.writeFileSync(path.join(dirClaude, v.id + '.json'), JSON.stringify(claude, null, 2) + '\n');
+  }
+  console.log('Claude themes generated for the Touch 150 color palettes:', lista.length);
+}
 
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
 pkg.contributes.themes = VISUAIS.map(v => ({ label: v.nome, uiTheme: v.tipo === 'light' ? 'vs' : 'vs-dark', path: './themes/' + v.id + '.json' }));

@@ -286,7 +286,7 @@ body:is([data-forma=dvx], [data-forma=cockpit]) .mock-cy .jogo { align-self: sta
 .mock-touch { background: transparent; gap: 12px; }
 .mock-touch:not(.mock-touch-arc) { grid-template-columns: minmax(0, 748fr) minmax(0, 548fr); }
 /* the Map "?" sits at the end of the last line (mode and clock), which is empty there in the four Maps */
-.area.touch .q-mapa { top: auto; right: 0; bottom: 2px; left: auto; transform: scale(var(--tqk, 1)); transform-origin: 100% 100%; }
+.area.touch .q-mapa { top: auto; right: calc(12px * var(--tqk, 1)); bottom: calc(2px * var(--tqk, 1)); left: auto; transform: scale(var(--tqk, 1)); transform-origin: 100% 100%; }
 .tq-host { position: absolute; inset: 0; overflow: hidden; }
 .area.touch { background: var(--vscode-editor-background); }
 .mock.mock-touch .tq-jogo { width: auto; height: 100%; align-self: stretch; position: relative; display: block; overflow: hidden; border: 1px solid var(--vscode-editorLineNumber-foreground); background: var(--vscode-editor-background); }
@@ -295,3 +295,6 @@ body[data-forma=touch] .mock .jogo:not(.tq-jogo) { border: 1px solid var(--m-bar
 body[data-forma=touch] .mock .jogo:not(.tq-jogo) .ct { background: var(--m-tinta); color: var(--m-fundo); }
 body[data-forma=touch] .fxwin { border: 1px solid var(--m-barra); background: #000; }
 body[data-forma=touch] .fxwin .ft { background: var(--m-barra); color: var(--m-fundo); }
+/* Touch 150, color palettes 1 to 5 (approved on 2026-12-21): the frame of the window beside the Map in the color of the frames.
+   The role colors of the Map itself are written inline by the Touch module of monitor-mapa.js (tqCss). */
+body[data-tqp] .mock.mock-touch .tq-jogo { border-color: var(--tqr-ln); }

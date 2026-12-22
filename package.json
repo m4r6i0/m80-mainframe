@@ -2,7 +2,7 @@
   "name": "m80-mainframe",
   "displayName": "M80 Mainframe",
   "description": "Retro 80s and modern VS Code themes, a live console for Claude Code (map, arcade, costs, context) and a one-click installer for the M80 Claude Code components. Windows.",
-  "version": "1.27.2",
+  "version": "1.28.6",
   "publisher": "m80-mainframe-id",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -168,6 +168,31 @@
         "path": "./themes/touch-c.json"
       },
       {
+        "label": "M80 Touch 150 1 Blue and Orange",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-1.json"
+      },
+      {
+        "label": "M80 Touch 150 2 One Color per Tool",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-2.json"
+      },
+      {
+        "label": "M80 Touch 150 3 Phosphor and Blue",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-3.json"
+      },
+      {
+        "label": "M80 Touch 150 4 Blue Screen",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-4.json"
+      },
+      {
+        "label": "M80 Touch 150 5 Paper",
+        "uiTheme": "vs",
+        "path": "./themes/touch-5.json"
+      },
+      {
         "label": "M80 Graphite",
         "uiTheme": "vs-dark",
         "path": "./themes/graphite.json"
@@ -331,6 +356,31 @@
         "label": "M80 Touch 150 C Real Photo Soft",
         "uiTheme": "vs-dark",
         "path": "./themes/touch-c-suave.json"
+      },
+      {
+        "label": "M80 Touch 150 1 Blue and Orange Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-1-suave.json"
+      },
+      {
+        "label": "M80 Touch 150 2 One Color per Tool Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-2-suave.json"
+      },
+      {
+        "label": "M80 Touch 150 3 Phosphor and Blue Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-3-suave.json"
+      },
+      {
+        "label": "M80 Touch 150 4 Blue Screen Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/touch-4-suave.json"
+      },
+      {
+        "label": "M80 Touch 150 5 Paper Soft",
+        "uiTheme": "vs",
+        "path": "./themes/touch-5-suave.json"
       },
       {
         "label": "M80 Graphite Soft",
